@@ -619,6 +619,24 @@
   outline-offset: var(--border-width-strong);
 }
 
+/* Uso col mouse (.archivio--puntatore, js/archivio.js): nessun contorno
+   sull'elemento cliccato nel pannello e sul pulsante Filtri; torna al primo
+   tasto premuto. Gli anni (.filtri__pillola) lo tengono sempre mentre
+   hanno il focus */
+.filtri__pillola:focus {
+  outline: var(--border-width-strong) solid var(--color-main-light);
+  outline-offset: var(--border-width-strong);
+}
+
+.archivio--puntatore :is(.archivio__filtri, .archivio__filtri-pulsante) :focus-visible:not(.filtri__pillola),
+.archivio--puntatore .archivio__filtri-pulsante:focus-visible {
+  outline: none;
+}
+
+.archivio--puntatore .filtri__comprimi:focus-visible:not(:hover)::before {
+  background-image: url("../assets/archivio/comprimi.svg");
+}
+
 /* Sezione: titolo (legend) e sotto le opzioni. Niente flex sul fieldset:
    Safari non applica il gap al legend flottante e il titolo finiva
    attaccato alla prima opzione. Lo spazio è un padding esplicito */

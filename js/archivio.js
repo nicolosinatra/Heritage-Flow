@@ -542,6 +542,16 @@
     aggiornaFrecce(); // le frecce non compaiono sopra il pannello
   }
 
+  // Uso col mouse: niente contorno sugli elementi cliccati del pannello e
+  // sul pulsante Filtri (anche quando il focus vi è spostato da script).
+  // Basta un tasto per riaverlo, così resta mentre si scrive l'anno
+  main.addEventListener("pointerdown", function () {
+    main.classList.add("archivio--puntatore");
+  });
+  document.addEventListener("keydown", function () {
+    main.classList.remove("archivio--puntatore");
+  });
+
   pulsante.addEventListener("click", function () {
     var aperto = pannello.hidden;
     apriPannello(aperto);
