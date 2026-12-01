@@ -110,9 +110,9 @@
    degli indici e testo sul potenziale del patrimonio.
    Futuro potenziale: il contrario. Le fonti restano in entrambe */
 .caso--presente .caso__potenziale,
-.caso--presente .caso__presentazione > .caso__gruppo,
+.caso--presente .caso__espandibili--futuro,
 .caso--presente .caso__indici-voci,
-.caso--futuro .caso__espandibili {
+.caso--futuro .caso__espandibili:not(.caso__espandibili--futuro) {
   display: none;
 }
 
@@ -268,7 +268,7 @@
   .caso__descrizione                 { order: 1; }
   .caso__immagini                    { order: 2; }
   .caso__potenziale                  { order: 3; }
-  .caso__presentazione .caso__gruppo { order: 4; }
+  .caso__presentazione .caso__espandibili--futuro { order: 4; }
   .caso__presentazione .caso__indici-voci { order: 4; }
 }
 
@@ -472,7 +472,15 @@
 .caso__espandibili {
   display: flex;
   flex-direction: column;
+  /* sporge di 8px ai lati: le linee puntinate arrivano dove arriva il
+     fondo dell'hover; titoli e voci rientrano di 8px (allineati alla
+     colonna) */
+  margin-inline: calc(-1 * var(--space-fixed-xxs));
   border-top: var(--border-width) dotted var(--color-divider);
+}
+
+:is(.caso__gruppo--espandibile, .caso__gruppo--fisso) .caso__elenco .elenco__voce {
+  padding-inline: var(--space-fixed-xxs);
 }
 
 .caso__gruppo--espandibile {
@@ -506,13 +514,35 @@
   background-image: url("../assets/archivio/gruppo-meno.svg");
 }
 
-.caso__sommario:hover .caso__titolo-gruppo {
-  color: var(--color-main);
+/* Hover: la riga del titolo si colora di color-9 (come le righe
+   dell'archivio), da una linea puntinata all'altra */
+.caso__sommario {
+  padding-inline: var(--space-fixed-xxs);
+}
+
+.caso__sommario:hover {
+  background: var(--color-9);
 }
 
 .caso__sommario:focus-visible {
   outline: var(--border-width-strong) solid var(--color-main-light);
   outline-offset: var(--border-width-strong);
+}
+
+/* Potenziale del patrimonio (futuro): come un gruppo aperto, ma non si
+   chiude; il titolo è allineato come quello dei <summary> */
+.caso__gruppo--fisso {
+  gap: 0;
+}
+
+/* Senza la linea sopra il titolo */
+.caso__espandibili--futuro {
+  border-top: 0;
+}
+
+.caso__gruppo--fisso > .caso__titolo-gruppo {
+  margin: 0;
+  padding: var(--space-m) var(--space-fixed-xxs);
 }
 
 /* Aperta: la linea in fondo è quella dell'ultima voce (niente doppione) */
@@ -617,7 +647,7 @@
   .caso__scheda {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(7, auto) 1fr repeat(2, auto);
+    grid-template-rows: repeat(7, auto) 1fr repeat(3, auto);
     grid-template-areas:
       "torna       torna"
       "occhiello   ."
@@ -627,7 +657,8 @@
       "dati        immagini"
       "descrizione immagini"
       ".           immagini"
-      "sinistra    potenziale"
+      "potenziale  ."
+      "patrimonio  patrimonio"
       "indici      indici";
     align-items: start;
     gap: 0 var(--space-xl);
@@ -648,7 +679,12 @@
   .caso__immagini     { grid-area: immagini; margin-bottom: var(--space-xl); }
   .caso__potenziale   { grid-area: potenziale; }
 
-  .caso__scheda .caso__presentazione > .caso__gruppo { grid-area: sinistra; }
+  /* Potenziale di valorizzazione del patrimonio: a tutta larghezza, come
+     i gruppi del presente */
+  .caso__scheda .caso__presentazione > .caso__espandibili--futuro {
+    grid-area: patrimonio;
+    margin-top: var(--space-xl);
+  }
   .caso__scheda .caso__presentazione > .caso__indici-voci {
     grid-area: indici;
     margin-top: var(--space-xl);
@@ -667,7 +703,7 @@
      (come su mobile). La riga 1fr prende lo spazio se le immagini sono più
      alte dei testi, così i testi non si allargano */
   .caso__scheda--immagini {
-    grid-template-rows: repeat(9, auto) 1fr auto;
+    grid-template-rows: repeat(8, auto) 1fr repeat(2, auto);
     grid-template-areas:
       "torna       torna"
       "occhiello   ."
@@ -677,13 +713,9 @@
       "dati        immagini"
       "descrizione immagini"
       "potenziale  immagini"
-      "sinistra    immagini"
       ".           immagini"
+      "patrimonio  patrimonio"
       "indici      indici";
-  }
-
-  .caso__scheda--immagini .caso__potenziale {
-    margin-bottom: var(--space-xl);
   }
 
   .caso__scheda--immagini .caso__immagini {

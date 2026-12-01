@@ -524,12 +524,15 @@
   // sinistra della seconda riga del corpo
   function sviluppiEApertura(caso, casi) {
     var div = crea("div", "caso__presentazione");
-    GRUPPI.forEach(function (g, i) {
+    // Aspetto dei gruppi del presente (a tutta larghezza), ma sempre aperto
+    GRUPPI.forEach(function (g) {
       if (!g.inPresentazione) return;
       var s = gruppo(caso, g);
       if (!s) return;
-      s.querySelector("h2").className = "caso__titolo-gruppo text-h4";
-      div.appendChild(s);
+      s.classList.add("caso__gruppo--fisso");
+      var contenitore = crea("div", "caso__espandibili caso__espandibili--futuro");
+      contenitore.appendChild(s);
+      div.appendChild(contenitore);
     });
     var voci = vociIndici(caso, casi);
     if (voci) div.appendChild(voci);
