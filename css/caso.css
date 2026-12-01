@@ -469,18 +469,37 @@
    chiusi all'inizio, uno sotto l'altro separati dalla linea puntinata.
    Il titolo (summary) apre e chiude; a destra + / − come i gruppi del
    pannello filtri dell'archivio, in proporzione al titolo */
+/* Sporgenza fino al bordo della sezione (il suo margine laterale, come in
+   .section di style.css): linee puntinate e fondo dell'hover arrivano ai
+   margini della pagina, senza coprire la sfumatura; titoli e voci
+   rientrano dello stesso spazio (allineati alla colonna) */
+.caso__gruppi,
+.caso__espandibili {
+  --caso-sporgenza: var(--space-s);
+}
+
+@media (min-width: 576px) {
+  .caso__gruppi,
+  .caso__espandibili {
+    --caso-sporgenza: var(--space-l);
+  }
+}
+
 .caso__espandibili {
   display: flex;
   flex-direction: column;
-  /* sporge di 8px ai lati: le linee puntinate arrivano dove arriva il
-     fondo dell'hover; titoli e voci rientrano di 8px (allineati alla
-     colonna) */
-  margin-inline: calc(-1 * var(--space-fixed-xxs));
+  margin-inline: calc(-1 * var(--caso-sporgenza));
   border-top: var(--border-width) dotted var(--color-divider);
 }
 
-:is(.caso__gruppo--espandibile, .caso__gruppo--fisso) .caso__elenco .elenco__voce {
-  padding-inline: var(--space-fixed-xxs);
+/* Fonti (gruppo non espandibile sotto i gruppi del presente): il titolo
+   resta nella colonna, le linee delle voci arrivano ai margini */
+.caso__gruppi > .caso__gruppo:not(.caso__gruppo--espandibile) > .caso__elenco {
+  margin-inline: calc(-1 * var(--caso-sporgenza));
+}
+
+:is(.caso__gruppo--espandibile, .caso__gruppo--fisso, .caso__gruppi > .caso__gruppo) .caso__elenco .elenco__voce {
+  padding-inline: var(--caso-sporgenza);
 }
 
 .caso__gruppo--espandibile {
@@ -515,9 +534,9 @@
 }
 
 /* Hover: la riga del titolo si colora di color-9 (come le righe
-   dell'archivio), da una linea puntinata all'altra */
+   dell'archivio), da un margine della pagina all'altro */
 .caso__sommario {
-  padding-inline: var(--space-fixed-xxs);
+  padding-inline: var(--caso-sporgenza);
 }
 
 .caso__sommario:hover {
@@ -542,7 +561,7 @@
 
 .caso__gruppo--fisso > .caso__titolo-gruppo {
   margin: 0;
-  padding: var(--space-m) var(--space-fixed-xxs);
+  padding: var(--space-m) var(--caso-sporgenza);
 }
 
 /* Aperta: la linea in fondo è quella dell'ultima voce (niente doppione) */
