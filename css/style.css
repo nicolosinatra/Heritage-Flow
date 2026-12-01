@@ -638,6 +638,12 @@
   white-space: nowrap;
 }
 
+/* Chip di "A chi si rivolge" (About): 8px ai lati, fondo color-9 */
+.audience .chip {
+  padding-inline: var(--space-fixed-xxs);
+  background: var(--color-9);
+}
+
 /* Solo contorno, sfondo chiaro (Figma: tag dell'archivio). In Figma il
    bordo sta dentro la misura (26px): qui si toglie dal padding */
 .chip--contorno {
@@ -681,6 +687,11 @@
   border: var(--border-width-card) solid var(--color-border);
   border-radius: var(--radius-card);
   background: var(--color-main-light);
+}
+
+/* "Il progetto" (About): riquadri color-2 */
+.ambiti--progetto .card-ambito {
+  background: var(--color-2);
 }
 
 .flow-schema {
