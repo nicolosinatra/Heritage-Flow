@@ -957,6 +957,15 @@
     flex-grow: 0.65;
   }
 
+  /* Timeline tolta per il momento dalla navbar: le altre voci restano
+     larghe come prima. Lo spazio della voce tolta (0.5 più la distanza tra
+     le voci) va alla voce corrente; senza voce corrente (Info, About) le
+     tre voci sono larghe uguali. Non nella pagina Timeline, che ha ancora
+     la sua voce. Rimettendo la Timeline basta togliere questa regola */
+  .navbar:not(.navbar--open) .navbar__links:not(:has([href="timeline.html"])) .navbar__item[aria-current="page"] {
+    flex: 1.5 1 var(--space-fixed-xs);
+  }
+
   /* Menu aperto: le voci restano, senza pallino, con larghezze 1.3 / 1 / 1 / 1;
      il pulsante si allarga a 300px */
   .navbar--open .navbar__links {

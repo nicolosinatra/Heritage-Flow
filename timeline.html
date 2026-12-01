@@ -6,6 +6,7 @@
   <title>Heritage Flow — Timeline</title>
 
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/timeline.css">
 </head>
 <body class="page">
 
@@ -33,15 +34,48 @@
     </div>
   </header>
 
-  <main class="page__main">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="heading-group">
-        <p class="text-label">HERITAGE FLOW</p>
-        <h1 class="text-h1" id="page-title">Timeline</h1>
+  <!-- Timeline (Figma: Dataviz - 1 - Timeline): ogni rettangolo nero è un
+       caso studio, dal suo anno di inizio alla fine (o a oggi se è in
+       corso); le linee colorate sono i valori della categoria scelta in alto
+       (all'inizio i tipi di patrimonio). Sotto l'asse si scelgono gli anni
+       dell'intervallo. Rettangoli, legenda e menu li genera js/timeline.js -->
+  <main class="page__main timeline">
+    <h1 class="timeline__nascosto">Timeline dei casi studio</h1>
+
+    <div class="timeline__testa">
+      <label class="timeline__scelta text-h3">
+        <span class="timeline__nascosto">Le linee colorate mostrano</span>
+        <select class="timeline__select" data-timeline="categoria"></select>
+        <img class="timeline__freccia" src="assets/timeline/freccia-menu.svg" width="12" height="6" alt="">
+      </label>
+      <ul class="timeline__legenda" data-timeline="legenda" aria-label="Legenda"></ul>
+    </div>
+
+    <div class="timeline__grafico" data-timeline="grafico">
+      <ol class="timeline__casi" data-timeline="casi" aria-label="Casi studio nel tempo"></ol>
+      <div class="timeline__asse" aria-hidden="true">
+        <img class="timeline__tratteggio timeline__tratteggio--inizio" src="assets/timeline/asse-tratteggio.svg" width="43" height="5" alt="">
+        <img class="timeline__tratteggio timeline__tratteggio--fine" src="assets/timeline/asse-tratteggio.svg" width="43" height="5" alt="">
       </div>
-    </section>
+      <div class="timeline__anni">
+        <label class="timeline__scelta text-h3">
+          <span class="timeline__nascosto">Dal</span>
+          <select class="timeline__select" data-timeline="inizio"></select>
+          <img class="timeline__freccia" src="assets/timeline/freccia-menu.svg" width="12" height="6" alt="">
+        </label>
+        <label class="timeline__scelta text-h3">
+          <span class="timeline__nascosto">Al</span>
+          <select class="timeline__select" data-timeline="fine"></select>
+          <img class="timeline__freccia" src="assets/timeline/freccia-menu.svg" width="12" height="6" alt="">
+        </label>
+      </div>
+      <!-- Etichetta del caso sotto il puntatore (nome e anni) -->
+      <p class="timeline__etichetta text-h3" data-timeline="etichetta" aria-hidden="true" hidden></p>
+    </div>
   </main>
 
   <script src="js/navbar.js"></script>
+  <script src="js/dati-casi.js"></script>
+  <script src="js/timeline.js"></script>
 </body>
 </html>
