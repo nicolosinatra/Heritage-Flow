@@ -1,21 +1,52 @@
 /* ==========================================================================
    Heritage Flow — come nasce un flow (heritage-flow.html, js/flusso.js)
-   Lo schema del flow (Figma: Flow schema) in verticale. A sinistra una
-   colonna con i nodi (la linea puntinata dello schema, nel colore della
-   tappa), il ⊕ tra le tappe e la freccia prima del FLOW; accanto ai nodi
-   voci e opzioni. Gli archi arancioni (SVG) collegano le scelte
-   dell'esempio nel margine a sinistra della colonna.
-   Mobile-first: le opzioni sotto il nome della voce; da L nome della voce
-   e opzioni affiancati, nome della tappa e testo affiancati.
+   Figma: "Heritage Flow — Come nasce un flow". Lo schema del flow in
+   verticale. A sinistra una colonna con i nodi (la linea puntinata nel
+   colore della tappa); accanto al nome di ogni tappa un segno (cerchio
+   vuoto, ⊕, → prima del FLOW). Gli archi color-13 (SVG) collegano le
+   scelte dell'esempio nel margine a sinistra della colonna.
+   Mobile-first: il testo sotto il nome, le opzioni sotto il nome della
+   voce; da L tre colonne: nodi | nomi | testi e opzioni (1 : 3).
    ========================================================================== */
 
 .flusso {
   --flusso-colonna: 40px;          /* larghezza della colonna dei nodi */
   --flusso-nodo: 28px;             /* nodo di una voce */
-  --flusso-nodo-flow: 88px;        /* cerchio del FLOW */
+  --flusso-segno: 28px;            /* cerchio vuoto, ⊕ e → accanto ai nomi */
 }
 
-/* Spazio a sinistra per gli archi */
+/* --------------------------------------------------------------------------
+   Intestazione: titolo con FLOW in Brukt, testo e "Scorri per …"
+   -------------------------------------------------------------------------- */
+.flusso__brukt {
+  font-family: var(--font-family-brukt);
+}
+
+/* Spazi come in Figma a occhio: qui i testi sono rifilati (text-box),
+   in Figma no, quindi le distanze sono un po' più grandi */
+.flusso .section__intro {
+  gap: var(--space-xl);
+}
+
+.flusso__intro-testi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.flusso .section__lead,
+.flusso__scorri {
+  max-width: 750px;
+}
+
+/* Il titolo su una riga, come in Figma (da S in su c'è spazio) */
+.flusso .section__title {
+  max-width: none;
+}
+
+/* --------------------------------------------------------------------------
+   Schema: spazio a sinistra per gli archi
+   -------------------------------------------------------------------------- */
 .flusso__schema {
   position: relative;
   padding-left: calc(var(--space-s) + var(--space-xl));
@@ -29,17 +60,11 @@
   pointer-events: none;
 }
 
+/* Il percorso dell'esempio: si disegna scorrendo (stroke-dashoffset) */
 .flusso__linea {
   fill: none;
-  stroke: var(--color-7);
-  stroke-width: 1;
-  opacity: 0.35;
-}
-
-/* Il percorso dell'esempio: si disegna scorrendo (stroke-dashoffset) */
-.flusso__linea--flow {
-  stroke-width: 3;
-  opacity: 1;
+  stroke: var(--color-13);
+  stroke-width: var(--border-width-strong);
   stroke-linecap: round;
 }
 
@@ -47,46 +72,88 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  padding-top: var(--space-m);
 }
 
 /* --------------------------------------------------------------------------
-   Tappa: colonna dei nodi | contenuto
+   Tappa: intestazione, poi le voci. Lo spazio fino alla tappa successiva è
+   un padding, così la linea puntinata resta continua
    -------------------------------------------------------------------------- */
 .flusso__tappa {
   position: relative;
-  display: grid;
-  grid-template-columns: var(--flusso-colonna) minmax(0, 1fr);
-  column-gap: var(--space-s);
-  row-gap: var(--space-l);
-}
-
-/* La linea puntinata della tappa, al centro della colonna dei nodi */
-.flusso__tappa:not(.flusso__esito)::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--flusso-colonna) / 2 - var(--border-width-strong) / 2);
-  border-left: var(--border-width-strong) dotted var(--tappa-colore);
-}
-
-.flusso__testa {
-  grid-column: 2;
   display: flex;
   flex-direction: column;
-  gap: var(--space-s);
-  padding-top: var(--space-l);
+  gap: var(--space-xl);
+  padding-bottom: var(--space-xxl);
 }
 
+/* La linea puntinata della tappa, al centro della colonna dei nodi: dal
+   segno della tappa a quello della successiva (--linea-inizio e
+   --linea-altezza, calcolate da js/flusso.js). Puntini tondi come in Figma
+   (diametro --flusso-punto, passo --flusso-passo), con un gradiente
+   ripetuto */
+.flusso__tappa::before {
+  --flusso-punto: 4px;
+  --flusso-passo: 9px;
+  content: "";
+  position: absolute;
+  top: var(--linea-inizio, 0);
+  height: var(--linea-altezza, 100%);
+  left: calc(var(--flusso-colonna) / 2 - var(--flusso-punto) / 2);
+  width: var(--flusso-punto);
+  background: radial-gradient(circle closest-side, var(--tappa-colore) 98%, transparent)
+    center top / var(--flusso-punto) var(--flusso-passo) repeat-y;
+}
+
+/* Intestazione: segno | nome, testo sotto (da L accanto) */
+.flusso__testa {
+  display: grid;
+  grid-template-columns: var(--flusso-colonna) minmax(0, 1fr);
+  grid-template-areas:
+    "segno nome"
+    ".     testo";
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.flusso__testa > .flusso__nome  { grid-area: nome; }
+.flusso__testa > :last-child    { grid-area: testo; }
+
 .flusso__testo {
-  max-width: 560px;
+  max-width: 840px;
+}
+
+/* Cerchio vuoto, ⊕ e →: sopra la linea puntinata */
+.flusso__segno {
+  grid-area: segno;
+  justify-self: center;
+  position: relative;
+  display: block;
+  width: var(--flusso-segno);
+  height: var(--flusso-segno);
+  border-radius: 50%;
+  background: var(--color-light);
+}
+
+.flusso__segno img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.flusso__segno--vuoto {
+  border: var(--border-width-card) solid var(--color-border);
+}
+
+.flusso__segno--freccia img {
+  transform: rotate(180deg);
 }
 
 .flusso__voci {
-  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-l);
+  gap: var(--space-xl);
+  margin-top: calc(var(--space-xxl) - var(--space-xl));
 }
 
 /* Voce: nodo nella colonna, nome e opzioni accanto */
@@ -99,10 +166,11 @@
 }
 
 .flusso__nodo {
+  position: relative;
   justify-self: center;
   width: var(--flusso-nodo);
   height: var(--flusso-nodo);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width-strong) solid var(--color-border);
   border-radius: 50%;
   background: var(--tappa-colore);
 }
@@ -111,16 +179,18 @@
   grid-column: 2;
 }
 
+/* Le opzioni vanno a capo dopo circa 920px, come in Figma */
 .flusso__righe {
   grid-column: 2;
+  max-width: 920px;
   display: flex;
   flex-direction: column;
-  gap: var(--space-fixed-xs);
+  gap: var(--space-fixed-xxs);
 }
 
 .flusso__riga {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-fixed-xs);
 }
 
@@ -130,9 +200,15 @@
   min-width: 0;
 }
 
+/* Opzioni: contorno di 2px nel colore della tappa, dentro la misura del
+   chip (da L più alte, come in Figma) */
 .flusso__opzione {
   max-width: 100%;
+  padding: calc(var(--space-fixed-xxs) - var(--border-width-strong))
+    calc(var(--space-fixed-xs) - var(--border-width-strong));
+  border: var(--border-width-strong) solid var(--tappa-colore);
   white-space: normal;
+  transition: background-color 400ms ease, border-color 400ms ease;
 }
 
 .flusso__etichetta {
@@ -141,74 +217,46 @@
   opacity: var(--opacity-muted);
 }
 
-.flusso__opzione {
-  transition: background-color 400ms ease;
-}
-
-/* Le scelte dell'esempio si colorano quando la linea arriva alla tappa */
-.flusso__tappa.is-raggiunta .flusso__opzione.is-scelta {
+/* Le scelte dell'esempio si colorano quando l'arco arriva alla loro voce */
+.flusso__voce.is-raggiunta .flusso__opzione.is-scelta {
+  border-color: var(--color-border);
   background: var(--tappa-colore);
 }
 
-/* ⊕ tra una tappa e l'altra, → prima del FLOW (come nello schema) */
-.flusso__segno {
-  grid-column: 1;
-  justify-self: center;
-  position: relative;      /* sopra la linea puntinata */
-  display: block;
-  width: 28px;
-  height: 28px;
-  margin-block: var(--space-l);
-  border-radius: 50%;
-  background: var(--color-light);
-}
-
-.flusso__segno img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.flusso__segno--freccia img {
-  transform: rotate(180deg);
-}
-
 /* --------------------------------------------------------------------------
-   Il FLOW: cerchio, frase dell'esempio, link alla mappa
+   Il FLOW: → | FLOW | testo, frase dell'esempio, link alla mappa
    -------------------------------------------------------------------------- */
 .flusso__esito {
+  padding-bottom: 0;
+}
+
+/* La linea dell'ultima tappa arriva già alla freccia */
+.flusso__esito::before {
+  content: none;
+}
+
+.flusso__esito .flusso__testa {
   align-items: start;
 }
 
-.flusso__nodo--flow {
-  display: grid;
-  place-items: center;
-  width: var(--flusso-nodo-flow);
-  height: var(--flusso-nodo-flow);
-  background: var(--color-7);
-  transition: transform 400ms ease;
+/* Freccia a metà della riga di "FLOW" */
+.flusso__esito .flusso__segno {
+  margin-top: calc((var(--text-h2-size) * var(--text-h2-line-height) - var(--flusso-segno)) / 2);
 }
 
-.flusso__esito.is-raggiunta .flusso__nodo--flow {
-  transform: scale(1.08);
-}
-
-/* Il cerchio è più largo della colonna dei nodi (è centrato su di essa):
-   il testo comincia dopo il suo bordo destro */
 .flusso__esito-testo {
   display: flex;
   flex-direction: column;
-  gap: var(--space-m);
-  padding-top: var(--space-s);
-  padding-left: calc(var(--flusso-nodo-flow) / 2 - var(--flusso-colonna) / 2);
+  gap: var(--space-s);
 }
 
 .flusso__frase {
-  max-width: 640px;
+  max-width: 840px;
 }
 
 .flusso__link {
   align-self: flex-start;
+  margin-top: var(--space-fixed-xxs);
   padding: var(--space-fixed-xxs) var(--space-fixed-xs);
   background: var(--color-dark);
   color: var(--color-light);
@@ -217,7 +265,7 @@
 }
 
 .flusso__link:hover {
-  background: var(--color-main-light);
+  background: var(--color-9);
   color: var(--color-dark);
 }
 
@@ -226,17 +274,8 @@
   outline-offset: var(--border-width-strong);
 }
 
-/* XS, S: il testo del flow sotto il cerchio, per avere tutta la larghezza */
-@media (max-width: 767.98px) {
-  .flusso__esito-testo {
-    grid-row: 2;
-    grid-column: 2;
-    padding-left: 0;
-  }
-}
-
 /* --------------------------------------------------------------------------
-   Modo S — 576px: margini laterali come le altre sezioni
+   Modo S — 576px: più spazio per gli archi
    -------------------------------------------------------------------------- */
 @media (min-width: 576px) {
   .flusso__schema {
@@ -245,34 +284,49 @@
 }
 
 /* --------------------------------------------------------------------------
-   Modo L — 992px: nome della tappa e testo affiancati; nome della voce e
-   opzioni affiancati
+   Modo L — 992px: tre colonne (nodi | nomi | testi e opzioni, 1 : 3);
+   nodi da 45px come in Figma
    -------------------------------------------------------------------------- */
 @media (min-width: 992px) {
   .flusso {
-    --flusso-nodo: 36px;
-    --flusso-nodo-flow: 120px;
+    --flusso-nodo: 45px;           /* Figma: nodi delle voci (nessun token) */
+    --flusso-colonna: var(--flusso-nodo);
+  }
+
+  /* Margine per gli archi come in Figma (nodi a 195px dal bordo) */
+  .flusso__schema {
+    padding-left: calc(var(--space-xxl) + var(--space-xl) + var(--space-fixed-xs));
+  }
+
+  .flusso__testa,
+  .flusso__voce {
+    grid-template-columns: var(--flusso-colonna) minmax(0, 1fr) minmax(0, 3fr);
+    column-gap: var(--space-s);
   }
 
   .flusso__testa {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    align-items: baseline;
-    gap: var(--space-xl);
+    grid-template-areas: "segno nome testo";
   }
 
-  .flusso__voce {
-    grid-template-columns: var(--flusso-colonna) minmax(0, 1fr) minmax(0, 2fr);
+  .flusso__testa > :last-child {
+    margin-left: calc(var(--space-l) - var(--space-s));
+  }
+
+  /* Chip alti come in Figma (il testo qui è rifilato: 4px in più sopra e
+     sotto) */
+  .flusso__opzione {
+    padding: calc(var(--space-fixed-xxs) + var(--space-xxs) - var(--border-width-strong))
+      var(--space-fixed-xs);
   }
 
   .flusso__righe {
     grid-column: 3;
+    margin-left: calc(var(--space-l) - var(--space-s));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flusso__opzione,
-  .flusso__nodo--flow {
+  .flusso__opzione {
     transition: none;
   }
 }

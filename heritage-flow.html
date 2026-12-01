@@ -38,9 +38,9 @@
   <!-- Heritage Flow: come si genera un flow. Lo schema del flow (Figma:
        Flow schema, assets/heritage-flow/flow-schema.svg) messo in verticale:
        le quattro tappe (patrimonio, tempo, filiera, utenti) una sotto
-       l'altra con tutte le voci e le opzioni tra cui si sceglie; la linea
-       arancione collega le scelte di un esempio fino al FLOW e si disegna
-       scorrendo. Le tappe le genera js/flusso.js dalle voci di
+       l'altra con tutte le voci e le opzioni tra cui si sceglie; le linee
+       color-13 collegano le scelte di un esempio fino al FLOW e si
+       disegnano scorrendo (Figma: Heritage Flow — Come nasce un flow). Le tappe le genera js/flusso.js dalle voci di
        js/flow-campi.js (le stesse di "Genera" nella pagina Mappa) -->
   <main class="page__main flusso">
 
@@ -48,11 +48,14 @@
       <div class="section__intro">
         <div class="heading-group">
           <p class="text-label">HERITAGE FLOW · COME FUNZIONA</p>
-          <h1 class="section__title text-h2" id="flusso-titolo">Come nasce un flow</h1>
+          <h1 class="section__title text-h2" id="flusso-titolo">Cos’è e come nasce un <span class="flusso__brukt">FLOW</span></h1>
         </div>
-        <p class="section__lead text-body">
-          Un flow è un itinerario tra patrimoni che hanno qualcosa in comune. Si compone in quattro passi, scegliendo il patrimonio, il tempo, la filiera e gli utenti: ogni scelta restringe i casi studio e la mappa li collega in un percorso. Scorri per vedere tutte le possibilità e come si compone un esempio.
-        </p>
+        <div class="flusso__intro-testi">
+          <p class="section__lead text-body">
+            Un flow è un itinerario composto da patrimoni con delle caratteristiche che li accomunano. Si compone in quattro step: scegliendo una o più tipologie di patrimoni, un periodo temporale, una o più filiere di attività e le tipologie di utenti: ogni scelta restringe i casi studio e la mappa li collega in un percorso.
+          </p>
+          <p class="flusso__scorri text-h2-brukt">Scorri per osservare le possibili combinazioni.</p>
+        </div>
       </div>
     </section>
 

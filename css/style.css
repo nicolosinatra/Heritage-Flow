@@ -86,7 +86,7 @@
 
   /* H4 - Intestazioni terzarie */
   --text-h4-size: 1.25rem;              /* 20px */
-  --text-h4-line-height: 0.95;
+  --text-h4-line-height: 1;
   --text-h4-letter-spacing: 0;
 
   /* Voci opzioni flow */
@@ -99,9 +99,9 @@
   --text-menu-line-height: 0.95;
   --text-menu-letter-spacing: 0;
 
-  /* Body (uguale in tutti i modi) */
-  --text-body-size: 1.25rem;            /* 20px */
-  --text-body-line-height: 1.2;
+  /* Body: 18px su mobile (XS, S), 20px da M */
+  --text-body-size: 1.125rem;           /* 18px */
+  --text-body-line-height: 1.1;
   --text-body-letter-spacing: 0.02em;
 
   /* Body small — testi di hero, "A chi si rivolge" e card
@@ -181,6 +181,7 @@
     --text-flow-option-size: 2.25rem;   /* 36px */
     --text-menu-size: 1.125rem;         /* 18px */
     --text-button-size: 1.25rem;        /* 20px */
+    --text-body-size: 1.25rem;          /* 20px */
   }
 }
 

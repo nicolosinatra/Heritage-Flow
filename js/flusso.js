@@ -4,9 +4,9 @@
    filiera, utenti) i nodi delle voci, uno sotto l'altro su una colonna
    (la linea puntinata dello schema), e accanto tutte le opzioni. Le voci e
    le opzioni sono quelle di "Genera" (js/flow-campi.js).
-   Un esempio (ESEMPIO) sceglie un'opzione per tappa: la linea arancione
-   collega le scelte con archi a sinistra della colonna e arriva al FLOW;
-   si disegna man mano che la pagina scorre.
+   Un esempio (ESEMPIO) sceglie alcune opzioni: le linee color-13
+   collegano le voci scelte con archi a sinistra della colonna e arrivano
+   al FLOW; si disegnano man mano che la pagina scorre.
    ========================================================================== */
 
 (function () {
@@ -37,63 +37,67 @@
     return out;
   }
 
-  /* L'esempio: il percorso dello schema Figma (Tipologia → Periodo →
-     Macrosettore → Fasce d'età). scelta: indice della voce scelta nella
-     tappa e opzioni evidenziate */
+  /* L'esempio (Figma: Heritage Flow — Come nasce un flow): le opzioni
+     scelte in ogni voce; la linea passa dalle voci con almeno una scelta */
   var ESEMPIO = {
-    patrimonio: "industriale",
+    tipologia: ["artigianale", "industriale"],
+    natura: ["digitalizzato"],
+    secolo: "1900",
     dal: "1920",
     al: "oggi",
-    macrosettore: "industrie manifatturiere e produttive",
-    eta: "giovani adulti: 18–34"
+    settore: ["automotive"],
+    eta: ["giovani adulti: 18–34"]
   };
 
-  /* Le tappe dello schema, con i colori di Figma (Flow schema).
-     voci: { titolo, righe: [{ etichetta?, opzioni, scelte }] }, scelta:
-     true sulla voce da cui passa l'esempio */
+  function colore(id) {
+    return (campo(id) || {}).colore || "--color-dark";
+  }
+
+  /* Le tappe, con i colori dei campi (js/flow-campi.js) */
   var inizi = (campo("periodo") || {}).inizi || [];
   var TAPPE = [
     {
-      id: "patrimonio", nome: "patrimonio", colore: "--color-main-light",
-      testo: "Quale patrimonio? Si sceglie almeno una voce tra tipologia, natura e dimensione. Più voci si sommano: “industriale e museale”.",
+      id: "patrimonio", nome: "Patrimonio", colore: colore("patrimonio"),
+      testo: "Quale patrimonio? Come prima cosa si sceglie almeno una voce tra tipologia, natura e dimensione, con la possibilità di combinarle tra loro.",
       voci: [
-        { titolo: "Tipologia", scelta: true, righe: [{ opzioni: gruppo("patrimonio", 0), scelte: [ESEMPIO.patrimonio] }] },
-        { titolo: "Natura", righe: [{ opzioni: gruppo("patrimonio", 2), scelte: [] }] },
+        { titolo: "Tipologia", righe: [{ opzioni: gruppo("patrimonio", 0), scelte: ESEMPIO.tipologia }] },
+        { titolo: "Natura", righe: [{ opzioni: gruppo("patrimonio", 2), scelte: ESEMPIO.natura }] },
         { titolo: "Dimensione", righe: [{ opzioni: gruppo("patrimonio", 1), scelte: [] }] }
       ]
     },
     {
-      id: "tempo", nome: "tempo", colore: "--color-2",
-      testo: "In quale periodo? Un intervallo: prima il secolo, poi il decennio di inizio e di fine, fino a oggi. Entrano i casi studio attivi in almeno un anno dell’intervallo.",
+      id: "tempo", nome: "Periodo temporale", colore: colore("periodo"),
+      testo: "In quale periodo? Un intervallo: prima il secolo, poi il decennio di inizio e di fine, fino a oggi. Vengono inclusi i casi studio attivi in almeno un anno dell’intervallo.",
       voci: [
-        { titolo: "Periodo", scelta: true, righe: [
-          { etichetta: "secolo", opzioni: inizi, scelte: ["1900"] },
-          { etichetta: "dal", opzioni: decenni("1900"), scelte: [ESEMPIO.dal] },
-          { etichetta: "al", opzioni: decenni("1900").filter(function (a) { return +a > +ESEMPIO.dal; }).concat(["oggi"]), scelte: [ESEMPIO.al] }
+        { titolo: "Periodo", righe: [
+          { etichetta: "secolo", opzioni: inizi, scelte: [ESEMPIO.secolo] },
+          { etichetta: "dal", opzioni: decenni(ESEMPIO.secolo), scelte: [ESEMPIO.dal] },
+          { etichetta: "al", opzioni: decenni(ESEMPIO.secolo).filter(function (a) { return +a > +ESEMPIO.dal; }).concat(["oggi"]), scelte: [ESEMPIO.al] }
         ] }
       ]
     },
     {
-      id: "filiera", nome: "filiera", colore: "--color-3",
-      testo: "Quale filiera? Il macrosettore e il settore di attività in cui operano i patrimoni.",
+      id: "filiera", nome: "Filiera", colore: colore("settore"),
+      testo: "Quale filiera? Si può scegliere il macrosettore, il settore di attività, o entrambi, a cui appartengono i patrimoni.",
       voci: [
-        { titolo: "Macrosettore", scelta: true, righe: [{ opzioni: gruppo("settore", 0), scelte: [ESEMPIO.macrosettore] }] },
-        { titolo: "Settore", righe: [{ opzioni: gruppo("settore", 1), scelte: [] }] }
+        { titolo: "Macrosettore", righe: [{ opzioni: gruppo("settore", 0), scelte: [] }] },
+        { titolo: "Settore", righe: [{ opzioni: gruppo("settore", 1), scelte: ESEMPIO.settore }] }
       ]
     },
     {
-      id: "utenti", nome: "utenti", colore: "--color-8",
+      id: "utenti", nome: "Utenti", colore: colore("utenti"),
       testo: "Per chi? Le tipologie di pubblico e le fasce di età a cui si rivolge il flow.",
       voci: [
         { titolo: "Tipologie", righe: [{ opzioni: gruppo("utenti", 0), scelte: [] }] },
-        { titolo: "Fasce d’età", scelta: true, righe: [{ opzioni: gruppo("utenti", 1), scelte: [ESEMPIO.eta] }] }
+        { titolo: "Fasce d’età", righe: [{ opzioni: gruppo("utenti", 1), scelte: ESEMPIO.eta }] }
       ]
     }
   ];
 
-  var FRASE = "Flow sul patrimonio " + ESEMPIO.patrimonio + " dal " + ESEMPIO.dal +
+  var FRASE = "Flow sul patrimonio " + ESEMPIO.tipologia.join(" e ") + " " +
+    ESEMPIO.natura.join(" e ") + " dal " + ESEMPIO.dal +
     (ESEMPIO.al === "oggi" ? " ad oggi" : " al " + ESEMPIO.al) +
-    " del settore " + ESEMPIO.macrosettore + " per " + ESEMPIO.eta;
+    " del settore " + ESEMPIO.settore.join(" e ") + " per " + ESEMPIO.eta.join(" e ");
 
   /* ------------------------------------------------------------------------
      Costruzione
@@ -105,14 +109,27 @@
     return el;
   }
 
+  // Segno nella colonna dei nodi, accanto al nome della tappa: cerchio
+  // vuoto (prima tappa), ⊕ (le altre), → (FLOW)
   function segno(src, classe) {
     var s = crea("span", "flusso__segno " + (classe || ""));
     s.setAttribute("aria-hidden", "true");
-    var img = crea("img");
-    img.src = src;
-    img.alt = "";
-    s.appendChild(img);
+    if (src) {
+      var img = crea("img");
+      img.src = src;
+      img.alt = "";
+      s.appendChild(img);
+    }
     return s;
+  }
+
+  // Intestazione della tappa: segno | nome | testo
+  function testa(simbolo, nome, testo) {
+    var t = crea("div", "flusso__testa");
+    t.appendChild(simbolo);
+    t.appendChild(nome);
+    t.appendChild(testo);
+    return t;
   }
 
   TAPPE.forEach(function (tappa, i) {
@@ -120,14 +137,15 @@
     li.style.setProperty("--tappa-colore", "var(" + tappa.colore + ")");
     li.dataset.tappa = tappa.id;
 
-    var testa = crea("div", "flusso__testa");
-    testa.appendChild(crea("h2", "flusso__nome text-h2", tappa.nome));
-    testa.appendChild(crea("p", "flusso__testo text-body-small", tappa.testo));
-    li.appendChild(testa);
+    li.appendChild(testa(
+      i === 0 ? segno(null, "flusso__segno--vuoto") : segno("assets/mappa/genera-piu.svg"),
+      crea("h2", "flusso__nome text-h2", tappa.nome),
+      crea("p", "flusso__testo text-h4", tappa.testo)));
 
     var voci = crea("ul", "flusso__voci");
     tappa.voci.forEach(function (voce) {
-      var v = crea("li", "flusso__voce" + (voce.scelta ? " is-scelta" : ""));
+      var scelta = voce.righe.some(function (r) { return r.scelte.length; });
+      var v = crea("li", "flusso__voce" + (scelta ? " is-scelta" : ""));
       var nodo = crea("span", "flusso__nodo");
       nodo.setAttribute("aria-hidden", "true");
       v.appendChild(nodo);
@@ -138,10 +156,10 @@
         if (riga.etichetta) r.appendChild(crea("span", "flusso__etichetta text-label", riga.etichetta));
         var ul = crea("ul", "chips flusso__opzioni");
         riga.opzioni.forEach(function (o) {
-          var scelta = riga.scelte.indexOf(o) >= 0;
-          var chip = crea("li", "chip chip--contorno flusso__opzione text-label" + (scelta ? " is-scelta" : ""));
+          var sc = riga.scelte.indexOf(o) >= 0;
+          var chip = crea("li", "chip chip--contorno flusso__opzione text-label" + (sc ? " is-scelta" : ""));
           chip.appendChild(crea("span", null, o));
-          if (scelta) chip.setAttribute("aria-label", o + " (scelta dell’esempio)");
+          if (sc) chip.setAttribute("aria-label", o + " (scelta dell’esempio)");
           ul.appendChild(chip);
         });
         r.appendChild(ul);
@@ -151,37 +169,30 @@
       voci.appendChild(v);
     });
     li.appendChild(voci);
-
-    // ⊕ tra una tappa e l'altra, → prima del flow (come nello schema)
-    li.appendChild(i < TAPPE.length - 1
-      ? segno("assets/mappa/genera-piu.svg")
-      : segno("assets/mappa/genera-indietro.svg", "flusso__segno--freccia"));
     lista.appendChild(li);
   });
 
-  // Il flow: cerchio, frase dell'esempio e link per generarne uno
+  // Il FLOW: freccia, scritta FLOW, frase dell'esempio e link per generarne
+  // uno. La linea puntinata arriva alla freccia nel colore dell'ultima tappa
   var esito = crea("li", "flusso__tappa flusso__esito");
-  var nodoFlow = crea("span", "flusso__nodo flusso__nodo--flow text-h3-brukt", "FLOW");
-  nodoFlow.setAttribute("aria-hidden", "true");
-  esito.appendChild(nodoFlow);
+  esito.style.setProperty("--tappa-colore", "var(" + TAPPE[TAPPE.length - 1].colore + ")");
+  var nomeFlow = crea("h2", "flusso__nome text-h2-brukt", "FLOW");
   var corpo = crea("div", "flusso__esito-testo");
-  corpo.appendChild(crea("h2", "flusso__nome text-h2", "il flow"));
-  corpo.appendChild(crea("p", "flusso__testo text-body-small",
-    "La mappa tiene i casi studio che rispettano tutte le scelte (per ogni voce basta una delle opzioni scelte) e li collega in un itinerario, dal più a ovest passando ogni volta al più vicino. Con le scelte dell’esempio:"));
+  corpo.appendChild(crea("p", "flusso__testo text-body",
+    "La mappa mostra i casi studio che rispettano tutte le scelte (per ogni voce basta una delle opzioni scelte) e li collega in un itinerario. Con le scelte dell’esempio avremmo generato:"));
   corpo.appendChild(crea("p", "flusso__frase text-h4", FRASE));
   var link = crea("a", "flusso__link text-button", "Genera il tuo flow");
   link.href = "mappa.html";
   corpo.appendChild(link);
-  esito.appendChild(corpo);
+  esito.appendChild(testa(segno("assets/mappa/genera-indietro.svg", "flusso__segno--freccia"), nomeFlow, corpo));
   lista.appendChild(esito);
 
   /* ------------------------------------------------------------------------
-     Linee: archi a sinistra della colonna dei nodi. Sottili da ogni nodo
-     al nodo scelto della tappa successiva (come nello schema), arancione
-     spessa tra i nodi scelti fino al FLOW, disegnata scorrendo
+     Linee: archi color-13 a sinistra della colonna dei nodi, da ogni voce
+     scelta a quelle scelte della tappa successiva, fino alla freccia del
+     FLOW. Si disegnano scorrendo
      ------------------------------------------------------------------------ */
-  var principale = null;
-  var lunghezza = 0;
+  var principali = [];
 
   function centro(el, base) {
     var r = el.getBoundingClientRect();
@@ -191,7 +202,7 @@
   // Arco da a a b (b più in basso): parte e arriva in orizzontale verso
   // sinistra, curva nel margine; più lontani i nodi, più ampio l'arco
   function arco(a, b, margine) {
-    var largo = Math.min(margine, 12 + (b.y - a.y) * 0.12);
+    var largo = Math.min(margine, 12 + (b.y - a.y) * 0.25);
     return "M" + a.x + " " + a.y +
       " C" + (a.x - largo) + " " + a.y + " " + (b.x - largo) + " " + b.y + " " + b.x + " " + b.y;
   }
@@ -204,65 +215,99 @@
     return p;
   }
 
+  function centroY(t) {
+    var r = t.querySelector(".flusso__testa > .flusso__segno").getBoundingClientRect();
+    return r.top + r.height / 2;
+  }
+
+  // Nodi di una tappa (per il FLOW la freccia) e quelli scelti
+  function nodiDi(t) {
+    if (t.classList.contains("flusso__esito")) {
+      var f = t.querySelector(".flusso__segno--freccia");
+      return { tutti: [f], scelti: [f] };
+    }
+    var tutti = Array.prototype.slice.call(t.querySelectorAll(".flusso__voce > .flusso__nodo"));
+    var scelti = Array.prototype.slice.call(t.querySelectorAll(".flusso__voce.is-scelta > .flusso__nodo"));
+    return { tutti: tutti, scelti: scelti.length ? scelti : tutti.slice(0, 1) };
+  }
+
   function disegna() {
     var base = schema.getBoundingClientRect();
     svgLinee.setAttribute("width", base.width);
     svgLinee.setAttribute("height", base.height);
     svgLinee.textContent = "";
+    principali = [];
     var primoNodo = lista.querySelector(".flusso__nodo");
     var margine = Math.max(8, primoNodo.getBoundingClientRect().left - base.left - 4);
 
     var tappe = Array.prototype.slice.call(lista.querySelectorAll(".flusso__tappa"));
-    var scelti = [];
+
+    // Linea puntinata di ogni tappa: dal centro del suo segno al centro del
+    // segno della tappa successiva, come in Figma; la prima comincia sopra
+    // il cerchio vuoto, alta quanto un nodo
+    var sopra = primoNodo.offsetHeight;
     tappe.forEach(function (t, i) {
-      var nodi = Array.prototype.slice.call(t.querySelectorAll(".flusso__nodo"));
-      var scelto = t.querySelector(".is-scelta > .flusso__nodo") || nodi[0];
-      scelti.push(centro(scelto, base));
       var dopo = tappe[i + 1];
       if (!dopo) return;
-      var prossimo = dopo.querySelector(".is-scelta > .flusso__nodo") || dopo.querySelector(".flusso__nodo");
-      var b = centro(prossimo, base);
-      nodi.forEach(function (n) {
-        if (n === scelto) return;
-        path(arco(centro(n, base), b, margine * 0.6), "flusso__linea");
-      });
+      var top = t.getBoundingClientRect().top;
+      var inizio = centroY(t) - top - (i === 0 ? sopra : 0);
+      t.style.setProperty("--linea-inizio", inizio + "px");
+      t.style.setProperty("--linea-altezza", (centroY(dopo) - top - inizio) + "px");
     });
 
-    var d = "";
-    for (var i = 0; i < scelti.length - 1; i++) {
-      var tratto = arco(scelti[i], scelti[i + 1], margine);
-      d += i ? tratto.replace(/^M[^C]+/, "") : tratto;
-    }
-    principale = path(d, "flusso__linea flusso__linea--flow");
-    lunghezza = principale.getTotalLength();
-    principale.style.strokeDasharray = lunghezza;
+    tappe.forEach(function (t, i) {
+      var dopo = tappe[i + 1];
+      if (!dopo) return;
+      var qui = nodiDi(t);
+      var prossimi = nodiDi(dopo).scelti;
+      // Più archi verso lo stesso nodo (es. Tipologia e Natura → Periodo):
+      // quello che parte più in alto resta all'esterno, gli altri hanno un
+      // margine via via più stretto, così non si incrociano anche quando
+      // il margine è poco (mobile)
+      var n = qui.scelti.length;
+      qui.scelti.forEach(function (nodo, j) {
+        var a = centro(nodo, base);
+        var scala = 1 - (j / n) * 0.5;
+        prossimi.forEach(function (m) {
+          var p = path(arco(a, centro(m, base), margine * scala), "flusso__linea flusso__linea--flow");
+          var l = p.getTotalLength();
+          p.style.strokeDasharray = l;
+          principali.push({ p: p, l: l });
+        });
+      });
+    });
     aggiornaScorrimento();
   }
 
-  // La linea arriva fin dove è arrivata la metà dello schermo
+  // Le linee arrivano fin dove è arrivato il 60% dell'altezza dello schermo
   var ridotto = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function aggiornaScorrimento() {
-    if (!principale) return;
+    if (!principali.length) return;
+    // voci scelte: si colorano quando l'arco arriva al loro nodo
+    var voci = lista.querySelectorAll(".flusso__voce.is-scelta");
     if (ridotto.matches) {
-      principale.style.strokeDashoffset = 0;
-      lista.querySelectorAll(".flusso__tappa").forEach(function (t) { t.classList.add("is-raggiunta"); });
+      principali.forEach(function (o) { o.p.style.strokeDashoffset = 0; });
+      voci.forEach(function (v) { v.classList.add("is-raggiunta"); });
       return;
     }
     var r = schema.getBoundingClientRect();
     var punto = window.innerHeight * 0.6 - r.top;
-    var avanzamento = Math.min(Math.max(punto / r.height, 0), 1);
-    // si cerca il punto della linea all'altezza raggiunta
-    var basso = 0, alto = lunghezza;
-    var y = punto;
-    for (var k = 0; k < 20; k++) {
-      var m = (basso + alto) / 2;
-      if (principale.getPointAtLength(m).y < y) basso = m; else alto = m;
-    }
-    principale.style.strokeDashoffset = avanzamento >= 1 ? 0 : lunghezza - basso;
-    lista.querySelectorAll(".flusso__tappa").forEach(function (t) {
-      var top = t.getBoundingClientRect().top - r.top;
-      t.classList.toggle("is-raggiunta", top < punto);
+    // in fondo alla pagina tutto disegnato (il FLOW può non arrivare al 60%)
+    var root = document.documentElement;
+    if (window.innerHeight + window.scrollY >= root.scrollHeight - 2) punto = Infinity;
+    // per ogni arco il punto all'altezza raggiunta (la y cresce lungo l'arco)
+    principali.forEach(function (o) {
+      var basso = 0, alto = o.l;
+      for (var k = 0; k < 20; k++) {
+        var m = (basso + alto) / 2;
+        if (o.p.getPointAtLength(m).y < punto) basso = m; else alto = m;
+      }
+      o.p.style.strokeDashoffset = o.l - basso;
+    });
+    voci.forEach(function (v) {
+      var n = v.querySelector(".flusso__nodo").getBoundingClientRect();
+      v.classList.toggle("is-raggiunta", n.top + n.height / 2 - r.top <= punto);
     });
   }
 
