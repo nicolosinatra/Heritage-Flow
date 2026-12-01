@@ -916,8 +916,8 @@
   border-bottom: var(--border-width) dotted var(--color-divider);
 }
 
+/* Nota in fondo a Info: a tutta larghezza */
 .info-nota {
-  max-width: 670px;
   opacity: var(--opacity-muted);
 }
 
