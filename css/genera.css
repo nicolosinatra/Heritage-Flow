@@ -10,7 +10,7 @@
    ========================================================================== */
 
 .genera {
-  --genera-bordo: 3px;   /* bordo delle pillole */
+  --genera-bordo: var(--border-width-strong);   /* bordo delle pillole e delle voci: 2px come le chip */
   --genera-duration: 400ms;
 
   position: fixed;
@@ -398,16 +398,17 @@
   gap: var(--space-fixed-xxs);
 }
 
-/* Voci selezionabili: pieno e bordo del colore del campo */
+/* Voci selezionabili: solo il bordo del colore del campo; passandoci sopra
+   (o scelte) si riempiono del colore e il bordo diventa scuro */
 .genera__opzione {
   padding: var(--space-fixed-xxs) var(--space-fixed-xs);
   border: var(--genera-bordo) solid var(--genera-colore);
   border-radius: var(--radius-pill);
-  background: var(--genera-colore);
+  background: var(--color-light);
   color: var(--color-text);
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 200ms ease;
+  transition: border-color 200ms ease, background-color 200ms ease;
 }
 
 .genera__opzione--data {
@@ -417,6 +418,7 @@
 .genera__opzione:hover,
 .genera__opzione[aria-pressed="true"] {
   border-color: var(--color-border);
+  background: var(--genera-colore);
 }
 
 /* Invito + "Genera" */

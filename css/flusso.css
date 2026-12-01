@@ -63,8 +63,8 @@
 /* Il percorso dell'esempio: si disegna scorrendo (stroke-dashoffset) */
 .flusso__linea {
   fill: none;
-  stroke: var(--color-13);
-  stroke-width: var(--border-width-strong);
+  stroke: var(--color-7);
+  stroke-width: calc(var(--border-width-strong) + var(--border-width));   /* 3px */
   stroke-linecap: round;
 }
 
@@ -265,7 +265,7 @@
 }
 
 .flusso__link:hover {
-  background: var(--color-9);
+  background: var(--color-main-light);   /* come "Genera" nella Mappa */
   color: var(--color-dark);
 }
 

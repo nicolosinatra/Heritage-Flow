@@ -24,7 +24,7 @@ window.HF_FLOW_CAMPI = [
     inizi: ["1600", "1700", "1800", "1900", "2000"]
   },
   {
-    id: "settore", nome: "settore di attività", colore: "--color-7",
+    id: "settore", nome: "settore di attività", colore: "--color-3",
     prima: "del settore",
     multiplo: true,
     gruppi: [
