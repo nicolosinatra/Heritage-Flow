@@ -85,11 +85,11 @@
   /* I cinque indici (colori e nomi come nella pagina Info) */
   var INDICI = [
     // chiave: nome dell'indice in punteggi_voci (voci dell'indice esplose)
-    { id: "indice_digitale", chiave: "digitale", nome: "Maturità digitale", classe: "barra--digitale" },
-    { id: "indice_esperienza", chiave: "esperienza", nome: "Esperienza e design", classe: "barra--esperienza" },
-    { id: "indice_accessibilita", chiave: "accessibilita", nome: "Inclusività e accessibilità", classe: "barra--inclusivita" },
-    { id: "indice_ecosistema", chiave: "ecosistema", nome: "Connessione all’ecosistema", classe: "barra--ecosistema" },
-    { id: "indice_utenti", chiave: "utenti", nome: "Utenti e comunicazione", classe: "barra--comunicazione" }
+    { id: "indice_digitale", chiave: "digitale", nome: "Digitale", classe: "barra--digitale" },
+    { id: "indice_esperienza", chiave: "esperienza", nome: "Esperienza", classe: "barra--esperienza" },
+    { id: "indice_accessibilita", chiave: "accessibilita", nome: "Accessibilità", classe: "barra--inclusivita" },
+    { id: "indice_ecosistema", chiave: "ecosistema", nome: "Rete territoriale", classe: "barra--ecosistema" },
+    { id: "indice_utenti", chiave: "utenti", nome: "Pubblico", classe: "barra--comunicazione" }
   ];
 
   // "Patrimonio industriale" → "industriale" (come nell'archivio)

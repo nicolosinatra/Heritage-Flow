@@ -63,10 +63,10 @@ window.HF_MAPPA = {
   /* Profilo degli indici (Legenda 6): colori come nella pagina Info e nella
      scheda; sulla mappa ogni ente ha il colore del suo indice più alto */
   indici: [
-    { id: "digitale",      campo: "indice_digitale",      etichetta: "Maturità digitale",           breve: "Digitale",    colore: "--color-4" },
-    { id: "esperienza",    campo: "indice_esperienza",    etichetta: "Esperienza e design",         breve: "Esperienza",  colore: "--color-5" },
-    { id: "accessibilita", campo: "indice_accessibilita", etichetta: "Inclusività e accessibilità", breve: "Accessib.",   colore: "--color-6" },
-    { id: "ecosistema",    campo: "indice_ecosistema",    etichetta: "Connessione all’ecosistema",  breve: "Ecosistema",  colore: "--color-9" },
-    { id: "utenti",        campo: "indice_utenti",        etichetta: "Utenti e comunicazione",      breve: "Utenti",      colore: "--color-8" }
+    { id: "digitale",      campo: "indice_digitale",      etichetta: "Digitale",           breve: "Digitale",    colore: "--color-4" },
+    { id: "esperienza",    campo: "indice_esperienza",    etichetta: "Esperienza",         breve: "Esperienza",  colore: "--color-5" },
+    { id: "accessibilita", campo: "indice_accessibilita", etichetta: "Accessibilità", breve: "Accessib.",   colore: "--color-6" },
+    { id: "ecosistema",    campo: "indice_ecosistema",    etichetta: "Rete territoriale",  breve: "Rete terr.",  colore: "--color-9" },
+    { id: "utenti",        campo: "indice_utenti",        etichetta: "Pubblico",      breve: "Pubblico",    colore: "--color-8" }
   ]
 };
