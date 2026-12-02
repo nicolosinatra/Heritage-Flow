@@ -61,7 +61,7 @@
       { id: "sostenibilita", etichetta: "Sostenibilità", tipo: "tag" }
     ] },
     { titolo: "Ecosistema", espandibile: true, campi: [
-      { id: "connessioni_siti", etichetta: "Connessioni attive con altri siti", tipo: "testo" },
+      { id: "connessioni_siti", etichetta: "Connessioni attive con enti locali e istituzioni", tipo: "testo" },
       { id: "connessioni_stakeholder", etichetta: "Connessioni attive con stakeholder di riferimento", tipo: "testo" },
       { id: "connessioni_altri_patrimoni", etichetta: "Connessioni attive con altre tipologie di patrimoni", tipo: "tag" },
       { id: "eventi_collaterali", etichetta: "Eventi collaterali", tipo: "testo" }
