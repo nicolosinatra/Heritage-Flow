@@ -383,9 +383,9 @@
     return numeri.reduce(function (s, n) { return s + n; }, 0) / numeri.length;
   }
 
-  // Una voce: scala 0–100 con il caso (nero), la media dei casi simili
+  // Una voce: scala 0–100 con il caso (colore dell'indice), la media dei casi simili
   // (vuoto, unito al caso da un segmento) e il caso più vicino (cerchio
-  // --color-3). Se il caso più vicino coincide con il caso o con la media,
+  // --color-10). Se il caso più vicino coincide con il caso o con la media,
   // il suo cerchio è più grande e sta dietro: due cerchi concentrici
   var COINCIDONO = 1;   // punti di distanza sotto cui due segni coincidono
 

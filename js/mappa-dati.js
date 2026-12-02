@@ -62,9 +62,9 @@ window.HF_MAPPA = {
     { id: "senior",         etichetta: "Senior (65+)",          breve: "65+",   colore: "--color-11" }
   ],
 
-  /* Profilo degli indici (Legenda 6). Prova di colori (Figma, Frame 210):
-     per ora solo nella mappa; nella pagina Info e nella scheda restano i
-     vecchi (color-4, 5, 6, 9, 8) */
+  /* Profilo degli indici (Legenda 6). Colori (Figma, Frame 210) uguali a
+     quelli della pagina Info e della scheda (.indice--*, .barra--* in
+     css/style.css): se cambiano, vanno cambiati in entrambi i posti */
   indici: [
     { id: "digitale",      campo: "indice_digitale",      etichetta: "Digitale",           breve: "Digitale",    colore: "--color-main-light" },
     { id: "esperienza",    campo: "indice_esperienza",    etichetta: "Esperienza",         breve: "Esperienza",  colore: "--color-2" },

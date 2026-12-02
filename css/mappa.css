@@ -399,7 +399,8 @@
   /* il contenitore dei passi scorre (overflow) e taglierebbe le righe ai
      suoi bordi: si allarga anche lui, con il contenuto dove era */
   .mappa__steps,
-  .reti {
+  .reti,
+  .profilo {
     --reti-sporgenza: calc(var(--space-fixed-xs) - 1vw);
     margin-inline: calc(-1 * var(--reti-sporgenza));
   }
@@ -408,7 +409,8 @@
     padding-inline: var(--reti-sporgenza);
   }
 
-  .reti__riga {
+  .reti__riga,
+  .profilo__riga {
     padding-inline: var(--reti-sporgenza);
   }
 }
@@ -553,7 +555,8 @@
   grid-template-columns: minmax(0, 1fr) repeat(5, var(--profilo-cella));
   align-items: center;
   gap: var(--space-fixed-xxs);
-  padding: var(--space-xxs) 0;
+  /* 8px ai lati come le righe del grafico delle reti */
+  padding: var(--space-xxs) var(--space-fixed-xxs);
   border-bottom: var(--border-width) dotted var(--color-divider);
   transition: background-color 200ms ease;
 }
@@ -595,6 +598,7 @@
 /* nomi degli indici in verticale, per stare nelle colonne strette */
 .profilo__indice {
   justify-self: center;
+  align-self: end;   /* tutti appoggiati in basso, sopra le colonne */
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   opacity: var(--opacity-muted);

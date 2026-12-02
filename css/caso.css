@@ -428,15 +428,22 @@
   transform: translate(-50%, -50%);
 }
 
-/* Questo caso: nero; il colore dell'indice resta al segmento */
-.caso__scala-punto--caso  { background: var(--color-dark); }
+/* Questo caso: pieno, del colore dell'indice (come il segmento) */
+.caso__scala-punto--caso  { background: var(--indice-color, var(--color-dark)); }
+
+/* Nella legenda (fuori dagli indici) il punto del caso ha uno spicchio
+   per ogni colore degli indici (css/style.css) */
+.caso__scala-punto--caso.caso__scala-punto--legenda {
+  background: conic-gradient(var(--color-main-light) 0 20%, var(--color-2) 0 40%,
+    var(--color-5) 0 60%, var(--color-13) 0 80%, var(--color-4) 0);
+}
 .caso__scala-punto--media { background: var(--color-light); }
 
-/* Caso più vicino: cerchio di un altro colore (--color-3, diverso da
+/* Caso più vicino: cerchio di un altro colore (--color-10, diverso da
    quelli degli indici). Se coincide con il caso o con la media è più grande
    e sta dietro: due cerchi concentrici */
 .caso__scala-punto--vicino {
-  background: var(--color-3);
+  background: var(--color-10);
 }
 
 .caso__scala-punto--grande {

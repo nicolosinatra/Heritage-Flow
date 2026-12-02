@@ -710,12 +710,13 @@
    aggiunge le card degli indici, le barre dell'esempio e l'elenco puntinato
    ========================================================================== */
 
-/* Ogni indice ha un colore della palette, usato nella card e nelle barre */
-.indice--digitale,      .barra--digitale      { --indice-color: var(--color-4); }
-.indice--esperienza,    .barra--esperienza    { --indice-color: var(--color-5); }
-.indice--inclusivita,   .barra--inclusivita   { --indice-color: var(--color-6); }
-.indice--ecosistema,    .barra--ecosistema    { --indice-color: var(--color-9); }
-.indice--comunicazione, .barra--comunicazione { --indice-color: var(--color-8); }
+/* Ogni indice ha un colore della palette, usato nella card e nelle barre
+   (Info e scheda del caso). Gli stessi della mappa: js/mappa-dati.js */
+.indice--digitale,      .barra--digitale      { --indice-color: var(--color-main-light); }
+.indice--esperienza,    .barra--esperienza    { --indice-color: var(--color-2); }
+.indice--inclusivita,   .barra--inclusivita   { --indice-color: var(--color-5); }
+.indice--ecosistema,    .barra--ecosistema    { --indice-color: var(--color-13); }
+.indice--comunicazione, .barra--comunicazione { --indice-color: var(--color-4); }
 
 /* --------------------------------------------------------------------------
    Card degli indici: una colonna su mobile, poi quante ne stanno (min 280px)
