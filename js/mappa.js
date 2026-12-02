@@ -8,7 +8,7 @@
              tipologia   → punti per tipo di patrimonio (Figma: Dataviz-3)
              territorio  → gruppo "Numero aziende" dello stile Mapbox +
                            reti attive di ogni ente
-             area        → punti per area d'influenza
+             eta         → punti divisi per fasce di età del pubblico
              indici      → punti per indice più alto + profilo degli indici
    - I casi studio arrivano dal Google Sheet (js/dati-casi.js). Restano
      quelli che rispettano la frase di "Genera" (HFMappa.filtra, chiamata
@@ -100,8 +100,12 @@
       p.reti[r.id] = lista(caso[r.id]).length;
       p.retiTotale += p.reti[r.id];
     });
-    // Area d'influenza (testo del foglio, es. "Nazionale")
-    p.area = lista(caso.area_influenza)[0] || "";
+    // Fasce di età del fruitore attuale (id di DATI.eta presenti)
+    var fasce = lista(caso.fasce_eta_fruitore).map(function (v) {
+      return String(v).split(":")[0].trim().toLowerCase();
+    });
+    p.eta = (DATI.eta || []).filter(function (f) { return fasce.indexOf(f.id) >= 0; })
+      .map(function (f) { return f.id; });
     // Indici e indice più alto (a pari valore il primo dell'elenco)
     p.indici = {};
     p.forte = "";
@@ -444,6 +448,7 @@
     });
     var s = svg("svg", { preserveAspectRatio: "xMinYMin meet", viewBox: impacchetta(cerchi, rapportoSpazio(fig)), role: "img",
       "aria-label": "Punteggio di potenziale di valorizzazione per ciascun ente" });
+    s.setAttribute("role", "group");
     cerchi.forEach(function (c) {
       var p = c.p;
       var size = c.r >= 59 ? 32 : c.r >= 43 ? 24 : 16;
@@ -452,10 +457,59 @@
       var g = bolla(c.x, c.y, c.r, cssColor(classeDi(p.potenziale).colore),
         testo, size, p.nome + ": " + numero(p.potenziale) + " / 100");
       g.dataset.id = p.id;
+      // Click (o Invio / spazio): zoom sul caso studio nella mappa, come
+      // dal nome nell'elenco
+      g.classList.add("bolla--zoom");
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", p.nome + ": " + numero(p.potenziale) + " / 100. Mostra sulla mappa");
+      // La targhetta col nome prende il posto del cursore (title tolto:
+      // niente tooltip del browser sopra la targhetta)
+      var titolo = g.querySelector("title");
+      if (titolo) titolo.remove();
+      g.dataset.nome = p.nome;
+      g.addEventListener("click", function () { zoomSuEnte(p.id); });
+      g.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          zoomSuEnte(p.id);
+        }
+      });
       s.appendChild(g);
     });
     fig.appendChild(s);
+    targhettaBolle(s);
   }
+
+  /* Targhetta (Figma: targhette dei casi studio): passando su una bolla
+     del potenziale il nome del caso segue il cursore, in basso a destra
+     della manina (TARGHETTA_SCARTO) */
+  var TARGHETTA_SCARTO = 16;
+  var targhetta = null;
+
+  function targhettaBolle(s) {
+    if (!targhetta) {
+      targhetta = el("p", "bolla-targhetta text-label");
+      targhetta.setAttribute("aria-hidden", "true");
+      targhetta.hidden = true;
+      document.body.appendChild(targhetta);
+    }
+    s.addEventListener("pointermove", function (e) {
+      var g = e.target.closest && e.target.closest(".bolla--zoom");
+      if (!g || e.pointerType === "touch") {
+        targhetta.hidden = true;
+        return;
+      }
+      targhetta.textContent = g.dataset.nome;
+      targhetta.hidden = false;
+      // non oltre il bordo destro e inferiore della finestra
+      var x = Math.min(e.clientX + TARGHETTA_SCARTO, window.innerWidth - targhetta.offsetWidth);
+      var y = Math.min(e.clientY + TARGHETTA_SCARTO, window.innerHeight - targhetta.offsetHeight);
+      targhetta.style.transform = "translate(" + Math.max(0, x) + "px, " + Math.max(0, y) + "px)";
+    });
+    s.addEventListener("pointerleave", function () { targhetta.hidden = true; });
+  }
+  window.addEventListener("scroll", function () { if (targhetta) targhetta.hidden = true; }, { passive: true });
 
   // Figma: Data viz 4 — una bolla per tipo, percentuale sul totale. L'area
   // cresce con il numero di enti; la più grande ha il raggio di Figma
@@ -490,6 +544,7 @@
     var fig = root.querySelector('[data-grafico="territorio"]');
     if (!fig) return;
     fig.textContent = "";
+    if (mapReady) svuotaRetiMappa();
     if (!DATI.patrimoni.length) return;
     var massimo = Math.max.apply(null, DATI.patrimoni.map(function (p) { return p.retiTotale; })) || 1;
     var ul = el("ul", "reti");
@@ -504,16 +559,29 @@
         var pezzo = el("span", "reti__pezzo");
         pezzo.style.width = (p.reti[r.id] / massimo * 100) + "%";
         pezzo.style.background = "var(" + r.colore + ")";
+        pezzo.dataset.n = p.reti[r.id];
+        pezzo.dataset.colore = r.colore;
         barra.appendChild(pezzo);
       });
       li.appendChild(barra);
       var totale = el("span", "reti__totale text-label", String(p.retiTotale));
       totale.title = DATI.reti.map(function (r) { return p.reti[r.id] + " " + r.etichetta.toLowerCase(); }).join(", ");
       li.appendChild(totale);
-      li.setAttribute("aria-label", p.nome + ": " + totale.title);
+      li.setAttribute("aria-label", p.nome + ": " + totale.title + ". Mostra sulla mappa");
+      // Click (o Invio / spazio): zoom sul caso studio nella mappa
+      li.setAttribute("tabindex", "0");
+      li.setAttribute("role", "button");
+      li.addEventListener("click", function () { zoomSuEnte(p.id); });
+      li.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          zoomSuEnte(p.id);
+        }
+      });
       ul.appendChild(li);
     });
     fig.appendChild(ul);
+    bollaReti(ul);
     var legenda = el("p", "reti__legenda text-label");
     DATI.reti.forEach(function (r) {
       var v = el("span", "reti__voce");
@@ -526,23 +594,48 @@
     fig.appendChild(legenda);
   }
 
-  // Area d'influenza: una bolla per area, grande quanto il numero di enti
-  function renderGraficoAree() {
-    var fig = root.querySelector('[data-grafico="area"]');
+  /* Passando su un tratto della barra: al centro del tratto (anche in
+     altezza) una bolla chiara con il numero di collegamenti */
+  var retiBolla = null;
+
+  function bollaReti(ul) {
+    if (!retiBolla) {
+      retiBolla = el("span", "reti-bolla text-label");
+      retiBolla.setAttribute("aria-hidden", "true");
+      retiBolla.hidden = true;
+      document.body.appendChild(retiBolla);
+      window.addEventListener("scroll", function () { retiBolla.hidden = true; }, { passive: true, capture: true });
+    }
+    ul.addEventListener("pointermove", function (e) {
+      var pezzo = e.target.closest && e.target.closest(".reti__pezzo");
+      if (!pezzo || e.pointerType === "touch") { retiBolla.hidden = true; return; }
+      retiBolla.textContent = pezzo.dataset.n;
+      retiBolla.hidden = false;
+      var r = pezzo.getBoundingClientRect();
+      retiBolla.style.left = (r.left + r.width / 2) + "px";
+      retiBolla.style.top = (r.top + r.height / 2) + "px";
+    });
+    ul.addEventListener("pointerleave", function () { retiBolla.hidden = true; });
+  }
+
+  // Fasce di età: una bolla per fascia, grande quanto il numero di enti
+  // che la contano tra i fruitori attuali (un ente può averne più d'una)
+  function renderGraficoEta() {
+    var fig = root.querySelector('[data-grafico="eta"]');
     if (!fig) return;
     fig.textContent = "";
-    var conteggi = DATI.aree.map(function (a) {
-      return { area: a, chiave: a.id, n: DATI.patrimoni.filter(function (p) { return p.area === a.id; }).length };
+    var conteggi = DATI.eta.map(function (f) {
+      return { fascia: f, chiave: f.id, n: DATI.patrimoni.filter(function (p) { return p.eta.indexOf(f.id) >= 0; }).length };
     }).filter(function (c) { return c.n; });
     if (!conteggi.length) return;
     var massimo = Math.max.apply(null, conteggi.map(function (c) { return c.n; }));
     conteggi.forEach(function (c) { c.r = TIPI_RAGGIO_MAX * Math.sqrt(c.n / massimo); });
     var s = svg("svg", { preserveAspectRatio: "xMinYMin meet", viewBox: impacchetta(conteggi, rapportoSpazio(fig)), role: "img",
-      "aria-label": "Numero di enti per area d’influenza" });
+      "aria-label": "Numero di enti per fascia di età del pubblico attuale" });
     conteggi.forEach(function (c) {
       var size = c.r >= 100 ? 56 : c.r >= 50 ? 32 : 24;
-      s.appendChild(bolla(c.x, c.y, c.r, cssColor(c.area.colore), String(c.n), size,
-        c.area.etichetta + ": " + c.n + (c.n === 1 ? " ente" : " enti")));
+      s.appendChild(bolla(c.x, c.y, c.r, cssColor(c.fascia.colore), String(c.n), size,
+        c.fascia.etichetta + ": " + c.n + (c.n === 1 ? " ente" : " enti")));
     });
     fig.appendChild(s);
   }
@@ -664,11 +757,14 @@
     return {
       type: "FeatureCollection",
       features: DATI.patrimoni.map(function (p) {
+        var props = { id: p.id, nome: p.nome, prov: p.prov, potenziale: p.potenziale, tipo: p.tipo,
+          forte: p.forte, reti: p.retiTotale };
+        // una proprietà 1/0 per fascia di età (somme nei gruppi)
+        DATI.eta.forEach(function (f, i) { props["eta_" + i] = p.eta.indexOf(f.id) >= 0 ? 1 : 0; });
         return {
           type: "Feature",
           geometry: { type: "Point", coordinates: p.coordinate },
-          properties: { id: p.id, nome: p.nome, prov: p.prov, potenziale: p.potenziale, tipo: p.tipo,
-            area: p.area, forte: p.forte, reti: p.retiTotale }
+          properties: props
         };
       })
     };
@@ -810,7 +906,7 @@
     return expr;
   }
 
-  // Colore per valore di una proprietà (area, indice più alto)
+  // Colore per valore di una proprietà (indice più alto)
   function coloreDa(proprieta, voci) {
     var expr = ["match", ["get", proprieta]];
     voci.forEach(function (v) { expr.push(v.id, cssColor(v.colore)); });
@@ -851,10 +947,14 @@
     // Relazioni con il territorio: si accende il gruppo "Numero aziende"
     // pallini più piccoli (metà), per lasciare leggibili i comuni
     territorio: function () {
-      return { lineOpacity: 0, color: coloreUnico("--color-light"), aziende: true, raggio: PUNTO_RAGGIO / 2 };
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), aziende: true, raggio: raggioRetiExpr(),
+        nascosti: true };
     },
-    area: function () {
-      return { lineOpacity: 0, color: coloreDa("area", DATI.aree) };
+    // Fasce di età: ogni ente è una bolla divisa in spicchi uguali, uno per
+    // fascia (marker HTML, come nel passo "territorio"); il pallino resta
+    // trasparente sotto, per mouse e click
+    eta: function () {
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true };
     },
     indici: function () {
       return { lineOpacity: 0, color: coloreDa("forte", DATI.indici) };
@@ -943,8 +1043,9 @@
       .toLowerCase().replace(/[^a-z0-9]/g, "");
   }
 
-  // Piccola scheda del comune: aziende, casi studio del flow che vi si
-  // trovano, i loro stakeholder ed eventi (righe del foglio, senza doppioni)
+  // Piccola scheda del comune: aziende e le reti attive dei casi studio del
+  // flow che vi si trovano (eventi, luoghi e istituzioni, stakeholder:
+  // righe del foglio, senza doppioni), ognuna comprimibile
   function schedaComune(f) {
     var pr = f.properties || {};
     var k = chiaveComune(pr.comune);
@@ -973,18 +1074,27 @@
       box.appendChild(el("span", "mappa__popup-dato text-label", "Nessun caso studio del flow in questo comune"));
       return box;
     }
-    box.appendChild(el("span", "mappa__popup-dato text-label",
-      "Casi studio: " + casi.map(function (p) { return p.nome; }).join(", ")));
-    [["connessioni_stakeholder", "Stakeholder"], ["eventi_collaterali", "Eventi"]].forEach(function (g) {
-      var voci = unici(g[0]);
+    // Nomi delle reti come nel grafico (js/mappa-dati.js)
+    var nomi = {};
+    var colori = {};
+    DATI.reti.forEach(function (r) { nomi[r.id] = r.etichetta; colori[r.id] = r.colore; });
+    // nello stesso ordine del grafico: luoghi e istituzioni, stakeholder, eventi
+    DATI.reti.map(function (r) { return r.id; }).forEach(function (campo) {
+      var voci = unici(campo);
       if (!voci.length) return;
-      var sez = el("div", "mappa__popup-sezione");
-      sez.appendChild(el("span", "text-label", g[1] + " (" + voci.length + ")"));
+      var sez = el("details", "mappa__popup-sezione");
+      var titolo = el("summary", "mappa__popup-titolo text-label", nomi[campo] || campo);
+      // al passaggio del mouse la riga del titolo prende il colore della rete
+      if (colori[campo]) titolo.style.setProperty("--sezione-colore", "var(" + colori[campo] + ")");
+      sez.appendChild(titolo);
       var ul = el("ul", "mappa__popup-elenco");
       voci.forEach(function (v) { ul.appendChild(el("li", "text-label", v)); });
       sez.appendChild(ul);
       box.appendChild(sez);
     });
+    if (!box.querySelector(".mappa__popup-sezione")) {
+      box.appendChild(el("span", "mappa__popup-dato text-label", "Nessuna rete attiva dei casi studio del flow"));
+    }
     return box;
   }
 
@@ -1077,7 +1187,12 @@
     map.setPaintProperty("flow-linee", "line-opacity", s.lineOpacity);
     map.setPaintProperty("patrimoni-punti", "circle-color", s.color);
     map.setPaintProperty("patrimoni-punti", "circle-radius", conHover(s.raggio || PUNTO_RAGGIO));
+    // Passo "territorio": il pallino resta (mouse e click) ma trasparente,
+    // si vede solo la bolla delle reti (niente doppio bordo)
+    map.setPaintProperty("patrimoni-punti", "circle-opacity", s.nascosti ? 0 : 1);
+    map.setPaintProperty("patrimoni-punti", "circle-stroke-opacity", s.nascosti ? 0 : 1);
     mostraAziende(!!s.aziende);
+    aggiornaCluster();
     Object.keys(clusterMarkers).forEach(function (id) {
       disegnaCluster(clusterMarkers[id].node, clusterMarkers[id].props);
     });
@@ -1107,8 +1222,8 @@
     DATI.tipi.forEach(function (t) {
       props["tipo_" + t.id] = ["+", ["case", ["==", ["get", "tipo"], t.id], 1, 0]];
     });
-    DATI.aree.forEach(function (a, i) {
-      props["area_" + i] = ["+", ["case", ["==", ["get", "area"], a.id], 1, 0]];
+    DATI.eta.forEach(function (f, i) {
+      props["eta_" + i] = ["+", ["get", "eta_" + i]];
     });
     DATI.indici.forEach(function (ind) {
       props["forte_" + ind.id] = ["+", ["case", ["==", ["get", "forte"], ind.id], 1, 0]];
@@ -1127,9 +1242,9 @@
         return { colore: cssColor(t.colore), n: props["tipo_" + t.id] || 0 };
       });
     }
-    if (currentStep === "area") {
-      return DATI.aree.map(function (a, i) {
-        return { colore: cssColor(a.colore), n: props["area_" + i] || 0 };
+    if (currentStep === "eta") {
+      return DATI.eta.map(function (f, i) {
+        return { colore: cssColor(f.colore), n: props["eta_" + i] || 0 };
       });
     }
     if (currentStep === "indici") {
@@ -1142,11 +1257,19 @@
 
   function disegnaCluster(node, props) {
     var totale = props.point_count;
+    // Lato del gruppo: cresce con il numero di enti. Nel passo "territorio"
+    // non è mai più piccolo della bolla di un caso singolo più grande
+    var lato = Math.min(PUNTO_RAGGIO * 2 * totale, CLUSTER_LATO_MAX);
+    if (currentStep === "territorio") lato = Math.max(lato, 2 * RETI_RAGGIO_MAX);
+    node.style.setProperty("--cluster-lato", lato + "px");
     var stops = [];
     var da = 0;
-    spicchiCluster(props).forEach(function (s) {
+    var spicchi = spicchiCluster(props);
+    // le fasce di età si sommano oltre il numero di enti: angoli sul totale
+    var somma = spicchi.reduce(function (t, s) { return t + s.n; }, 0) || totale;
+    spicchi.forEach(function (s) {
       if (!s.n) return;
-      var a = da + (s.n / totale) * 360;
+      var a = da + (s.n / somma) * 360;
       stops.push(s.colore + " " + da + "deg " + a + "deg");
       da = a;
     });
@@ -1156,8 +1279,6 @@
   function creaCluster(id, props, coord) {
     var node = el("button", "mappa__cluster text-h4", String(props.point_count));
     node.type = "button";
-    var lato = Math.min(PUNTO_RAGGIO * 2 * props.point_count, CLUSTER_LATO_MAX);
-    node.style.setProperty("--cluster-lato", lato + "px");
     node.setAttribute("aria-label", props.point_count + " enti vicini: avvicina la mappa");
 
     // Mapbox posiziona il marker con "transform" sull'elemento esterno: il
@@ -1216,12 +1337,118 @@
     map.getSource("flow").setData(flowGeoJSON(posizioni));
   }
 
+  /* Prova: nel passo "territorio" ogni caso studio (non nei gruppi) è una
+     bolla divisa in spicchi, uno per tipo di rete attiva (colori del
+     grafico a destra), in proporzione al numero di collegamenti. Il
+     raggio va da RETI_RAGGIO_MIN (la rete meno ampia del flow) a
+     RETI_RAGGIO_MAX (la più ampia), in proporzione lineare tra le due:
+     i totali sono vicini (oggi 6-15, quasi tutti 11-15) e in proporzione
+     diretta le bolle sembrerebbero uguali. Il pallino del livello (stesso raggio, trasparente,
+     sotto la bolla) resta per mouse e click */
+  var RETI_RAGGIO_MAX = PUNTO_RAGGIO * 3;       // 36px
+  var RETI_RAGGIO_MIN = PUNTO_RAGGIO * 5 / 6;   // 10px
+  var retiMarkers = {};
+
+  // Totale minimo e massimo delle reti tra i casi del flow
+  function retiEstremi() {
+    var t = DATI.patrimoni.map(function (p) { return p.retiTotale; });
+    return t.length ? { min: Math.min.apply(null, t), max: Math.max.apply(null, t) } : { min: 0, max: 1 };
+  }
+
+  function raggioReti(totale) {
+    var e = retiEstremi();
+    if (e.max === e.min) return RETI_RAGGIO_MAX;
+    return RETI_RAGGIO_MIN + (RETI_RAGGIO_MAX - RETI_RAGGIO_MIN) * (totale - e.min) / (e.max - e.min);
+  }
+
+  // Lo stesso raggio come espressione per il livello dei pallini
+  function raggioRetiExpr() {
+    var e = retiEstremi();
+    if (e.max === e.min) return RETI_RAGGIO_MAX;
+    return ["interpolate", ["linear"], ["to-number", ["get", "reti"], 0],
+      e.min, RETI_RAGGIO_MIN, e.max, RETI_RAGGIO_MAX];
+  }
+
+  function creaRetiMarker(p) {
+    var nodo = el("div", "mappa__reti");
+    nodo.dataset.id = p.id;
+    nodo.setAttribute("aria-hidden", "true");
+    var lato = 2 * raggioReti(p.retiTotale);
+    nodo.style.setProperty("--reti-lato", lato + "px");
+    var stops = [];
+    var da = 0;
+    DATI.reti.forEach(function (r) {
+      var n = p.reti[r.id] || 0;
+      if (!n) return;
+      var a = da + n / p.retiTotale * 360;
+      stops.push("var(" + r.colore + ") " + da + "deg " + a + "deg");
+      da = a;
+    });
+    nodo.style.setProperty("--reti-spicchi", "conic-gradient(" + stops.join(", ") + ")");
+    return {
+      marker: new mapboxgl.Marker({ element: nodo }).setLngLat(p.coordinate),
+      onMap: false
+    };
+  }
+
+  // Si rifanno quando cambiano i casi del flow (renderGraficoReti)
+  function svuotaRetiMappa() {
+    Object.keys(retiMarkers).forEach(function (id) { retiMarkers[id].marker.remove(); });
+    retiMarkers = {};
+  }
+
+  // Passo "eta": bolla grande come un pallino, uno spicchio uguale per
+  // ogni fascia di età dell'ente
+  function creaEtaMarker(p) {
+    var nodo = el("div", "mappa__reti");
+    nodo.dataset.id = p.id;
+    nodo.setAttribute("aria-hidden", "true");
+    nodo.style.setProperty("--reti-lato", 2 * PUNTO_RAGGIO + "px");
+    var fasce = DATI.eta.filter(function (f) { return p.eta.indexOf(f.id) >= 0; });
+    var stops = fasce.map(function (f, i) {
+      return "var(" + f.colore + ") " + (i / fasce.length * 360) + "deg " + ((i + 1) / fasce.length * 360) + "deg";
+    });
+    nodo.style.setProperty("--reti-spicchi", stops.length ? "conic-gradient(" + stops.join(", ") + ")" : "var(--color-light)");
+    return {
+      marker: new mapboxgl.Marker({ element: nodo }).setLngLat(p.coordinate),
+      onMap: false
+    };
+  }
+
+  // Bolle divise in spicchi dei passi "territorio" e "eta" (una serie per
+  // passo: chiave passo + ente)
+  function aggiornaRetiMappa(singoli) {
+    var attivo = currentStep === "territorio" || currentStep === "eta";
+    if (attivo) {
+      Object.keys(singoli).forEach(function (id) {
+        var p = byId[id];
+        if (!p) return;
+        if (currentStep === "territorio" && !p.retiTotale) return;
+        var k = currentStep + ":" + id;
+        var m = retiMarkers[k] || (retiMarkers[k] = currentStep === "eta" ? creaEtaMarker(p) : creaRetiMarker(p));
+        if (!m.onMap) { m.marker.addTo(map); m.onMap = true; }
+      });
+    }
+    Object.keys(retiMarkers).forEach(function (k) {
+      var parti = k.split(":");
+      var resta = attivo && parti[0] === currentStep && singoli[parti.slice(1).join(":")];
+      if (!resta && retiMarkers[k].onMap) {
+        retiMarkers[k].marker.remove();
+        retiMarkers[k].onMap = false;
+      }
+    });
+  }
+
   function aggiornaCluster() {
     if (!mapReady || !map.isSourceLoaded("patrimoni")) return;
     var visibili = {};
+    var singoli = {};
     map.querySourceFeatures("patrimoni").forEach(function (f) {
       var props = f.properties;
-      if (!props.cluster) return;
+      if (!props.cluster) {
+        if (props.id) singoli[props.id] = true;
+        return;
+      }
       var id = props.cluster_id;
       if (visibili[id]) return;
       visibili[id] = true;
@@ -1235,6 +1462,7 @@
       }
     });
     aggiornaFlow(visibili);
+    aggiornaRetiMappa(singoli);
   }
 
   /* ------------------------------------------------------------------------
@@ -1253,7 +1481,9 @@
     else if (currentStep === "territorio") dato = "Reti attive: " + DATI.reti.map(function (r) {
       return p.reti[r.id] + " " + r.etichetta.toLowerCase();
     }).join(", ");
-    else if (currentStep === "area") dato = "Area d’influenza: " + (p.area || "non indicata");
+    else if (currentStep === "eta") dato = "Fasce di età: " + (DATI.eta.filter(function (f) {
+      return p.eta.indexOf(f.id) >= 0;
+    }).map(function (f) { return f.etichetta; }).join(", ") || "non indicate");
     else if (currentStep === "indici") {
       var forte = DATI.indici.filter(function (i) { return i.id === p.forte; })[0];
       dato = forte ? "Indice più alto: " + forte.etichetta + " " + Math.round(p.indici[forte.id]) : "";
@@ -1619,10 +1849,12 @@
     flowChiave = null;
     map.getSource("patrimoni").setData(puntiGeoJSON());
     map.getSource("flow").setData(flowGeoJSON());
+    // il raggio delle bolle delle reti dipende dal massimo dei casi nuovi
+    applyStepToMap(currentStep);
   }
 
   // Grafici a bolle: si ridispongono quando cambia il loro spazio
-  var BOLLE_GRAFICI = { potenziale: renderGraficoPotenziale, tipologia: renderGraficoTipologia, area: renderGraficoAree };
+  var BOLLE_GRAFICI = { potenziale: renderGraficoPotenziale, tipologia: renderGraficoTipologia, eta: renderGraficoEta };
   if ("ResizeObserver" in window) {
     var misureBolle = {};
     var attesaBolle = null;
@@ -1664,7 +1896,7 @@
     renderGraficoPotenziale();
     renderGraficoTipologia();
     renderGraficoReti();
-    renderGraficoAree();
+    renderGraficoEta();
     renderGraficoIndici();
     bindHighlight();
     if (map) aggiornaMappa();

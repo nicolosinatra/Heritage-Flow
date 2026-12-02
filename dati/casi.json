@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-01T15:45:49.753Z",
+  "aggiornato": "2026-12-02T10:03:20.392Z",
   "casi": [
     {
       "id": "stamperia-marchi",
@@ -46,7 +46,7 @@
         "Patrimonio materiale - tangibile",
         "Patrimonio immateriale - intangibile"
       ],
-      "dimensione_patrimonio": "Non accessibile in digitale",
+      "dimensione_patrimonio": "Patrimonio fisico",
       "macrosettore": [
         "Industrie culturali e creative"
       ],
@@ -851,7 +851,7 @@
     {
       "id": "museo-ducati",
       "titolo": "Museo Ducati",
-      "sottotitolo": "Novant'anni di moto da Borgo Panigale",
+      "sottotitolo": "Borgo Panigale Experience - Novant'anni di moto",
       "anno_inizio": 1998,
       "anno_fine": null,
       "in_corso": true,
@@ -860,14 +860,13 @@
       "comune": "Bologna",
       "provincia": "Bologna",
       "regione": "Emilia-Romagna",
-      "descrizione": "Museo aziendale di Ducati nello stabilimento di Borgo Panigale: ripercorre la storia dal Cucciolo (1946) alle moto da corsa e di serie fino ai modelli più recenti, tra prototipi, motori e pezzi unici. Il percorso si combina con la visita alla fabbrica e al Ducati Dream Tour.",
+      "descrizione": "Museo d'impresa di Ducati situato all'interno dello stabilimento di Borgo Panigale. Racconta la storia dell'azienda attraverso quattro percorsi espositivi dedicati alle origini dell'impresa, allo sviluppo tecnologico, alle motociclette stradali e alle competizioni sportive. Integra l'esperienza museale con visite guidate alla fabbrica.",
       "tipologia_apertura": "Permanente",
       "periodi_apertura": "Tutto l'anno",
-      "orari_apertura": "Tutti i giorni 9:00-18:00, chiuso il mercoledì (ultimo ingresso 30 minuti prima della chiusura); ingresso con prenotazione online. Visita guidata alla fabbrica su prenotazione. Verificare sul sito eventuali chiusure per lavori.",
+      "orari_apertura": "Tutti i giorni 9:00-18:00, chiuso il mercoledì (ultimo ingresso 30 minuti prima della chiusura); ingresso con prenotazione online. Visita guidata alla fabbrica su prenotazione.",
       "scala": [
         "Edificio",
         "Installazione espositiva",
-        "Artefatto",
         "Spazio privato"
       ],
       "immagine_1": "museo-ducati-1.jpg",
@@ -885,25 +884,23 @@
       ],
       "tipo_patrimonio": [
         "Patrimonio industriale",
-        "Patrimonio museale",
-        "Patrimonio artigianale"
+        "Patrimonio museale"
       ],
       "natura_patrimonio": [
-        "Patrimonio materiale - tangibile"
+        "Patrimonio materiale - tangibile",
+        "Patrimonio immateriale - intangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio digitalizzato",
+      "dimensione_patrimonio": "Patrimonio fisico",
       "macrosettore": [
         "Industrie manifatturiere e produttive"
       ],
       "settore_attivita": [
-        "Automotive",
-        "Design del prodotto"
+        "Automotive"
       ],
       "forme_valorizzazione_attuali": [
         "musealizzazione",
         "mostre e curatela",
         "esperienze immersive",
-        "itinerari",
         "contenuti social"
       ],
       "tipo_fruizione": [
@@ -1022,28 +1019,28 @@
       ],
       "ampiezza_orari": "Sei giorni su sette",
       "monitoraggio_visitatori": "Assente",
-      "indice_digitale": 46.5,
-      "indice_esperienza": 72,
+      "indice_digitale": 34,
+      "indice_esperienza": 67.9,
       "indice_accessibilita": 66.5,
       "indice_ecosistema": 72,
       "indice_utenti": 50.9,
-      "indice_media": 61.6,
-      "potenziale_valorizzazione": 15.8,
-      "classifica_potenziale": 9,
-      "potenziale_digitale": 23.3,
-      "potenziale_esperienza": 8.4,
+      "indice_media": 58.3,
+      "potenziale_valorizzazione": 19.1,
+      "classifica_potenziale": 7,
+      "potenziale_digitale": 35.8,
+      "potenziale_esperienza": 12.5,
       "potenziale_accessibilita": 6.8,
       "potenziale_ecosistema": 16.3,
       "potenziale_utenti": 24.3,
       "punteggi_voci": {
         "digitale": {
-          "Accessibilità digitale": 50,
+          "Accessibilità digitale": 0,
           "Tecnologie digitali": 40,
           "Fruizione digitale": 50,
           "Valorizzazione digitale": 50
         },
         "esperienza": {
-          "Forme di valorizzazione": 83.3,
+          "Forme di valorizzazione": 66.7,
           "Tipi di fruizione": 66.7,
           "Discipline del design": 66.7,
           "Impatto e obiettivi": 71.4
@@ -1254,7 +1251,7 @@
       "indice_utenti": 57.1,
       "indice_media": 60.5,
       "potenziale_valorizzazione": 16.9,
-      "classifica_potenziale": 8,
+      "classifica_potenziale": 9,
       "potenziale_digitale": 23.3,
       "potenziale_esperienza": 8.4,
       "potenziale_accessibilita": 13.5,
@@ -1339,7 +1336,7 @@
       "natura_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "dimensione_patrimonio": "Non accessibile in digitale",
+      "dimensione_patrimonio": "Patrimonio fisico",
       "macrosettore": [
         "Terzo settore e associazionismo"
       ],
@@ -1787,7 +1784,7 @@
       "natura_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "dimensione_patrimonio": "Non accessibile in digitale",
+      "dimensione_patrimonio": "Patrimonio fisico",
       "macrosettore": [
         "Industrie manifatturiere e produttive"
       ],
@@ -2350,7 +2347,7 @@
       "indice_utenti": 50.9,
       "indice_media": 59.6,
       "potenziale_valorizzazione": 17.8,
-      "classifica_potenziale": 7,
+      "classifica_potenziale": 8,
       "potenziale_digitale": 23.3,
       "potenziale_esperienza": 16.1,
       "potenziale_accessibilita": 9.5,

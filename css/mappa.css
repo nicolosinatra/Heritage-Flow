@@ -103,7 +103,7 @@
 .mappa[data-step="potenziale"] [data-legenda="potenziale"],
 .mappa[data-step="tipologia"]  [data-legenda="tipologia"],
 .mappa[data-step="territorio"] [data-legenda="territorio"],
-.mappa[data-step="area"]       [data-legenda="area"],
+.mappa[data-step="eta"]        [data-legenda="eta"],
 .mappa[data-step="indici"]     [data-legenda="indici"] {
   opacity: 1;
   visibility: visible;
@@ -203,13 +203,8 @@
 
 /* Il cerchio sta dentro .mappa__cluster-marker (posizionato da Mapbox):
    l'ingrandimento resta centrato sul punto */
-/* Passo "territorio": gruppi grandi la metà, come i pallini (js/mappa.js) */
-.mappa[data-step="territorio"] .mappa__cluster {
-  width: calc(var(--cluster-lato, 48px) / 2);
-  height: calc(var(--cluster-lato, 48px) / 2);
-  font-size: var(--text-label-size);
-  line-height: 1;
-}
+/* Passo "territorio": i gruppi non sono più piccoli della bolla più
+   grande di un caso singolo (lato in js/mappa.js) */
 
 .mappa__cluster.is-highlighted,
 .mappa__cluster:hover {
@@ -265,9 +260,14 @@
   align-items: center;
   gap: var(--space-fixed-xs);
   padding: var(--space-fixed-xxs) 0;
-  border-top: 0.5px solid var(--color-border);
-  border-bottom: 0.5px solid var(--color-border);
+  /* Una sola linea da 1px tra due righe, come una traccia al centro in
+     Figma (prima 0,5px sopra e sotto: tra le righe 1px, ai bordi 0,5px) */
+  border-bottom: var(--border-width) solid var(--color-border);
   transition: background-color 200ms ease;
+}
+
+.enti li:first-child {
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 /* La freccia della scheda rientra dal margine destro: 16px, in XS e S 8px */
@@ -295,6 +295,11 @@
   background: var(--color-2);
 }
 
+/* Sulla freccia si colora solo il suo cerchio, non la riga */
+.enti li.is-highlighted:has(.enti__scheda:hover) {
+  background: transparent;
+}
+
 /* Nome e provincia: pulsante che fa zoom sul caso studio (js/mappa.js) */
 .enti__zoom {
   display: flex;
@@ -310,17 +315,24 @@
   cursor: pointer;
 }
 
-/* Freccia in fondo alla riga: apre la scheda del caso studio */
+/* Freccia in fondo alla riga: apre la scheda del caso studio. Prova: la
+   freccia nel cerchio di genera-indietro.svg (come "Torna all'archivio"),
+   girata verso destra, alta quanto la navbar; al passaggio il cerchio si
+   riempie di color-9 come nella scheda.
+   Senza cerchio: assets/mappa/freccia-scheda.svg, misura
+   calc(var(--navbar-height) * 9.024 / 21.25) */
 .enti__scheda {
   flex: none;
-  width: 20px;
-  height: 20px;
-  background: url("../assets/archivio/freccia-destra.svg") center / 14px auto no-repeat;
-  transition: transform 200ms ease;
+  width: var(--navbar-height);
+  height: var(--navbar-height);
+  border-radius: 50%;
+  background: url("../assets/mappa/genera-indietro.svg") center / 100% 100% no-repeat;
+  transform: scaleX(-1);
+  transition: background-color 200ms ease;
 }
 
 .enti__scheda:hover {
-  transform: translateX(var(--space-xxs));
+  background-color: var(--color-9);
 }
 
 .enti__zoom:focus-visible,
@@ -340,7 +352,7 @@
 }
 
 /* Grafici a bolle (SVG generati da js/mappa.js) */
-/* Testo sotto il titolo dei passi nuovi (territorio, area, indici) */
+/* Testo sotto il titolo dei passi nuovi (territorio, eta, indici) */
 .step__testo {
   max-width: 520px;
   margin-top: calc(var(--space-m) - var(--space-xl));
@@ -360,19 +372,63 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 2ch;
   align-items: center;
   gap: var(--space-fixed-xs);
-  padding: var(--space-fixed-xxs) 0;
+  /* uno spazio uguale ai lati: il nome e il totale non toccano il
+     riempimento (hover) né la sfumatura verde del bordo pagina */
+  padding: var(--space-fixed-xxs);
   border-bottom: var(--border-width) dotted var(--color-divider);
   transition: background-color 200ms ease;
 }
 
+/* Riga cliccabile: zoom sul caso studio nella mappa (js/mappa.js).
+   Evidenziata in color-9: il color-2 è il colore di "Luoghi e istituzioni" */
+.reti__riga {
+  cursor: pointer;
+}
+
 .reti__riga.is-highlighted {
-  background: var(--color-2);
+  background: var(--color-9);
+}
+
+/* Sotto L (grafico sotto la mappa, a tutta larghezza): riempimento e
+   linee tratteggiate arrivano al bordo della pagina, fino alla sfumatura
+   verde (1% della larghezza, .page in style.css); nomi e totali restano
+   allineati al contenuto */
+@media (max-width: 991.98px) {
+  /* il contenitore dei passi scorre (overflow) e taglierebbe le righe ai
+     suoi bordi: si allarga anche lui, con il contenuto dove era */
+  .mappa__steps,
+  .reti {
+    --reti-sporgenza: calc(var(--space-fixed-xs) - 1vw);
+    margin-inline: calc(-1 * var(--reti-sporgenza));
+  }
+
+  .mappa__steps {
+    padding-inline: var(--reti-sporgenza);
+  }
+
+  .reti__riga {
+    padding-inline: var(--reti-sporgenza);
+  }
+}
+
+.reti__riga:focus {
+  outline: none;
+}
+
+.reti__riga:focus-visible {
+  outline: var(--border-width-strong) solid var(--color-main-light);
+  outline-offset: calc(-1 * var(--border-width-strong));
 }
 
 .reti__nome {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* Il testo è tagliato all'altezza delle maiuscole (text-box): con
+     overflow hidden sparivano le discendenti (g, p). Spazio sopra e sotto
+     per vederle, annullato dal margine negativo: la riga non cambia */
+  padding-block: 0.3em;
+  margin-block: -0.3em;
 }
 
 .reti__barra {
@@ -387,6 +443,52 @@
 
 .reti__pezzo + .reti__pezzo {
   border-left: 0;
+}
+
+/* Prova: bolla del caso studio divisa per tipo di rete (passo
+   "territorio", js/mappa.js). Non intercetta il mouse: sotto c'è il
+   pallino della mappa, grande uguale */
+.mappa__reti {
+  pointer-events: none;
+}
+
+.mappa__reti::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: var(--reti-lato);
+  height: var(--reti-lato);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+  background: var(--reti-spicchi, var(--color-light));
+  transition: transform 200ms ease;
+}
+
+.mappa__reti.is-highlighted::before {
+  transform: scale(1.15);
+}
+
+/* Bolla col numero del tratto sotto il mouse (js/mappa.js): al centro
+   del tratto, chiara */
+.reti-bolla {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--navbar-height);
+  height: var(--navbar-height);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-light);
+  color: var(--color-text);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.reti-bolla[hidden] {
+  display: none;
 }
 
 .reti__totale {
@@ -517,6 +619,44 @@
   transition: opacity 200ms ease;
 }
 
+/* Bolle del potenziale: cliccabili (zoom sul caso studio). Accanto al
+   cursore la targhetta col nome (js/mappa.js) */
+.bolla--zoom {
+  cursor: pointer;
+}
+
+/* Targhetta (Figma): fondo scuro, testo chiaro 16px, padding 8px; i nomi
+   lunghi vanno a capo come in Figma (larghezza massima fissa) */
+.bolla-targhetta {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  max-width: 186px;              /* Figma: "Collezione Auto Bandini" su una riga */
+  margin: 0;
+  padding: var(--space-fixed-xxs);
+  box-sizing: border-box;
+  background: var(--color-dark);
+  color: var(--color-light);
+  letter-spacing: var(--text-body-letter-spacing);
+  line-height: 1.2;
+  font-feature-settings: "dlig" 1;
+  pointer-events: none;
+}
+
+.bolla-targhetta[hidden] {
+  display: none;
+}
+
+.bolla--zoom:focus {
+  outline: none;
+}
+
+.bolla--zoom:focus-visible circle {
+  stroke: var(--color-main-light);
+  stroke-width: var(--border-width-strong);
+}
+
 .bolla text {
   fill: var(--color-text);
   font-family: var(--font-family);
@@ -574,7 +714,8 @@
   outline-offset: var(--border-width-strong);
 }
 
-.mappa[data-step="indici"] .mappa__scroll-hint {
+/* Ultimo passo (territorio): niente invito a scorrere */
+.mappa[data-step="territorio"] .mappa__scroll-hint {
   opacity: 0;
 }
 
@@ -590,7 +731,7 @@
   overflow-y: hidden;
 }
 
-.mappa[data-step="indici"] .mappa__avanti {
+.mappa[data-step="territorio"] .mappa__avanti {
   pointer-events: none;
 }
 
@@ -652,8 +793,9 @@
   opacity: var(--opacity-muted);
 }
 
-/* Scheda del comune (passo "territorio"): aziende, casi studio, stakeholder
-   ed eventi; gli elenchi lunghi scorrono */
+/* Scheda del comune (passo "territorio"): aziende ed eventi, luoghi e
+   istituzioni, stakeholder (comprimibili, chiusi all'inizio); gli elenchi
+   lunghi scorrono */
 .mappa__popup--comune {
   max-width: 280px;
   padding-block: 2px;   /* lo scorrimento non taglia le maiuscole rifilate */
@@ -661,12 +803,73 @@
   overscroll-behavior: contain;
 }
 
+/* Il titolo (con il suo padding) parte dalla linea tratteggiata: il
+   riempimento all'hover va da una linea all'altra */
 .mappa__popup-sezione {
   display: flex;
   flex-direction: column;
   gap: var(--space-fixed-xxs);
-  padding-top: var(--space-fixed-xxs);
   border-top: var(--border-width) dotted var(--color-divider);
+}
+
+/* Sezioni attaccate una all'altra (niente gap della scheda tra loro) e
+   una linea anche sotto l'ultima: ogni titolo sta tra due linee */
+.mappa__popup-sezione + .mappa__popup-sezione {
+  margin-top: calc(-1 * var(--space-fixed-xxs));
+}
+
+.mappa__popup-sezione:last-child {
+  border-bottom: var(--border-width) dotted var(--color-divider);
+}
+
+/* Voci allineate al titolo; sotto l'ultima lo stesso spazio */
+.mappa__popup-sezione > .mappa__popup-elenco {
+  padding: 0 var(--space-fixed-xxs) var(--space-fixed-xxs);
+}
+
+.mappa__popup-sezione:not([open]) {
+  gap: 0;
+}
+
+/* Titolo della sezione: si apre e si chiude, + / − a destra (come i
+   gruppi della scheda del caso studio) */
+.mappa__popup-titolo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-fixed-xs);
+  /* come le righe del grafico delle reti: 8px intorno al testo, il
+     riempimento (hover) arriva alle linee tratteggiate */
+  padding: var(--space-fixed-xxs);
+  list-style: none;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.mappa__popup-titolo::-webkit-details-marker {
+  display: none;
+}
+
+/* + / − come maschera: prende il colore del testo */
+.mappa__popup-titolo::after {
+  content: "";
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  background: currentColor;
+  -webkit-mask: url("../assets/archivio/gruppo-piu.svg") center / contain no-repeat;
+  mask: url("../assets/archivio/gruppo-piu.svg") center / contain no-repeat;
+}
+
+.mappa__popup-sezione[open] > .mappa__popup-titolo::after {
+  -webkit-mask-image: url("../assets/archivio/gruppo-meno.svg");
+  mask-image: url("../assets/archivio/gruppo-meno.svg");
+}
+
+/* Al passaggio del mouse la riga del titolo si riempie del colore della
+   rete nel grafico (js/mappa.js) */
+.mappa__popup-titolo:hover {
+  background: var(--sezione-colore, var(--color-9));
 }
 
 .mappa__popup-elenco {

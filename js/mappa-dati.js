@@ -10,7 +10,7 @@
      di valorizzazione rispetto al caso migliore)
    - tipo: dalla forma di accesso (colonna dimensione_patrimonio):
      "Patrimonio digitale" → digitale, "Patrimonio digitalizzato" →
-     digitalizzato, "Non accessibile in digitale" o vuoto → fisico
+     digitalizzato, "Patrimonio fisico" (prima "Non accessibile in digitale") o vuoto → fisico
    ========================================================================== */
 
 window.HF_MAPPA = {
@@ -46,18 +46,20 @@ window.HF_MAPPA = {
   /* Reti attive del grafico "Relazioni con il territorio" (righe di testo
      del foglio) */
   reti: [
-    { id: "connessioni_siti",        etichetta: "Siti",        colore: "--color-9" },
-    { id: "connessioni_stakeholder", etichetta: "Stakeholder", colore: "--color-12" },
-    { id: "eventi_collaterali",      etichetta: "Eventi",      colore: "--color-6" }
+    { id: "connessioni_siti",        etichetta: "Luoghi e istituzioni", colore: "--color-2" },
+    { id: "connessioni_stakeholder", etichetta: "Stakeholder", colore: "--color-8" },
+    { id: "eventi_collaterali",      etichetta: "Eventi",      colore: "--color-3" }
   ],
 
-  /* Area d'influenza (Legenda 5): valori del foglio, da locale a globale */
-  aree: [
-    { id: "Locale",       etichetta: "Locale",       breve: "Locale",   colore: "--color-6" },
-    { id: "Regionale",    etichetta: "Regionale",    breve: "Region.",  colore: "--color-7" },
-    { id: "Nazionale",    etichetta: "Nazionale",    breve: "Naz.",     colore: "--color-3" },
-    { id: "Continentale", etichetta: "Continentale", breve: "Contin.",  colore: "--color-10" },
-    { id: "Globale",      etichetta: "Globale",      breve: "Globale",  colore: "--color-11" }
+  /* Fasce di età del fruitore attuale (Legenda 5): una voce per fascia,
+     dalla più giovane; id = parola prima dei due punti nel foglio
+     ("Giovani adulti: 18-34" → "giovani adulti") */
+  eta: [
+    { id: "bambini",        etichetta: "Bambini (0–10)",        breve: "0–10",  colore: "--color-6" },
+    { id: "adolescenti",    etichetta: "Adolescenti (11–17)",   breve: "11–17", colore: "--color-7" },
+    { id: "giovani adulti", etichetta: "Giovani adulti (18–34)", breve: "18–34", colore: "--color-3" },
+    { id: "adulti",         etichetta: "Adulti (35–64)",        breve: "35–64", colore: "--color-10" },
+    { id: "senior",         etichetta: "Senior (65+)",          breve: "65+",   colore: "--color-11" }
   ],
 
   /* Profilo degli indici (Legenda 6): colori come nella pagina Info e nella
