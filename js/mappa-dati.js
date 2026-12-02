@@ -56,19 +56,20 @@ window.HF_MAPPA = {
      ("Giovani adulti: 18-34" → "giovani adulti") */
   eta: [
     { id: "bambini",        etichetta: "Bambini (0–10)",        breve: "0–10",  colore: "--color-6" },
-    { id: "adolescenti",    etichetta: "Adolescenti (11–17)",   breve: "11–17", colore: "--color-7" },
-    { id: "giovani adulti", etichetta: "Giovani adulti (18–34)", breve: "18–34", colore: "--color-3" },
+    { id: "adolescenti",    etichetta: "Adolescenti (11–17)",   breve: "11–17", colore: "--color-2" },
+    { id: "giovani adulti", etichetta: "Giovani adulti (18–34)", breve: "18–34", colore: "--color-8" },
     { id: "adulti",         etichetta: "Adulti (35–64)",        breve: "35–64", colore: "--color-10" },
     { id: "senior",         etichetta: "Senior (65+)",          breve: "65+",   colore: "--color-11" }
   ],
 
-  /* Profilo degli indici (Legenda 6): colori come nella pagina Info e nella
-     scheda; sulla mappa ogni ente ha il colore del suo indice più alto */
+  /* Profilo degli indici (Legenda 6). Prova di colori (Figma, Frame 210):
+     per ora solo nella mappa; nella pagina Info e nella scheda restano i
+     vecchi (color-4, 5, 6, 9, 8) */
   indici: [
-    { id: "digitale",      campo: "indice_digitale",      etichetta: "Digitale",           breve: "Digitale",    colore: "--color-4" },
-    { id: "esperienza",    campo: "indice_esperienza",    etichetta: "Esperienza",         breve: "Esperienza",  colore: "--color-5" },
-    { id: "accessibilita", campo: "indice_accessibilita", etichetta: "Accessibilità", breve: "Accessib.",   colore: "--color-6" },
-    { id: "ecosistema",    campo: "indice_ecosistema",    etichetta: "Rete territoriale",  breve: "Rete terr.",  colore: "--color-9" },
-    { id: "utenti",        campo: "indice_utenti",        etichetta: "Pubblico",      breve: "Pubblico",    colore: "--color-8" }
+    { id: "digitale",      campo: "indice_digitale",      etichetta: "Digitale",           breve: "Digitale",    colore: "--color-main-light" },
+    { id: "esperienza",    campo: "indice_esperienza",    etichetta: "Esperienza",         breve: "Esperienza",  colore: "--color-2" },
+    { id: "accessibilita", campo: "indice_accessibilita", etichetta: "Accessibilità", breve: "Accessib.",   colore: "--color-5" },
+    { id: "ecosistema",    campo: "indice_ecosistema",    etichetta: "Rete territoriale",  breve: "Rete terr.",  colore: "--color-13" },
+    { id: "utenti",        campo: "indice_utenti",        etichetta: "Pubblico",      breve: "Pubblico",    colore: "--color-4" }
   ]
 };

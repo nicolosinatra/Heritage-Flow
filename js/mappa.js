@@ -591,6 +591,22 @@
       v.appendChild(document.createTextNode(r.etichetta));
       legenda.appendChild(v);
     });
+    // Grandezza delle bolle sulla mappa: la più piccola e la più grande del
+    // flow, alle misure reali, con il numero di collegamenti
+    var e = retiEstremi();
+    var dim = el("span", "reti__voce reti__dimensione");
+    dim.appendChild(el("span", "reti__dimensione-testo", "Grandezza delle circonferenze dei casi studio:"));
+    var valori = e.min === e.max ? [e.max] : [e.min, e.max];
+    valori.forEach(function (n, i) {
+      var coppia = el("span", "reti__voce");
+      var c = el("span", "reti__cerchio");
+      c.style.setProperty("--reti-lato", 2 * raggioReti(n) + "px");
+      coppia.appendChild(c);
+      // "collegamenti" dopo l'ultimo valore, sulla stessa riga
+      coppia.appendChild(document.createTextNode(String(n) + (i === valori.length - 1 ? " collegamenti" : "")));
+      dim.appendChild(coppia);
+    });
+    legenda.appendChild(dim);
     fig.appendChild(legenda);
   }
 
@@ -665,6 +681,16 @@
       var riga = el("div", "profilo__riga");
       riga.setAttribute("role", "row");
       riga.dataset.id = p.id;
+      // Click (o Invio / spazio): zoom sul caso studio nella mappa
+      riga.setAttribute("tabindex", "0");
+      riga.setAttribute("aria-description", "Mostra sulla mappa");
+      riga.addEventListener("click", function () { zoomSuEnte(p.id); });
+      riga.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          zoomSuEnte(p.id);
+        }
+      });
       var nome = el("span", "profilo__nome text-label", p.nome);
       nome.setAttribute("role", "rowheader");
       riga.appendChild(nome);
@@ -761,6 +787,8 @@
           forte: p.forte, reti: p.retiTotale };
         // una proprietà 1/0 per fascia di età (somme nei gruppi)
         DATI.eta.forEach(function (f, i) { props["eta_" + i] = p.eta.indexOf(f.id) >= 0 ? 1 : 0; });
+        // punteggio di ogni indice (somme nei gruppi)
+        DATI.indici.forEach(function (ind) { props["ind_" + ind.id] = Math.max(p.indici[ind.id] || 0, 0); });
         return {
           type: "Feature",
           geometry: { type: "Point", coordinates: p.coordinate },
@@ -956,8 +984,10 @@
     eta: function () {
       return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true };
     },
+    // Indici: come le fasce di età, ogni ente è una bolla divisa in spicchi,
+    // uno per indice, in proporzione al punteggio
     indici: function () {
-      return { lineOpacity: 0, color: coloreDa("forte", DATI.indici) };
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true };
     }
   };
 
@@ -1181,8 +1211,55 @@
     return map.queryRenderedFeatures(point, { layers: livelli })[0] || null;
   }
 
+  /* Sorgente dei casi studio e livello dei pallini. Prova: nel passo
+     "territorio" niente gruppi, si vedono tutti i pallini (bolle delle
+     reti): la sorgente si rifà senza clustering (Mapbox non lo cambia su
+     una sorgente esistente) e il livello si rimette con lo stesso id, così
+     gli eventi legati a "patrimoni-punti" restano */
+  var raggruppati = true;
+
+  function sorgentePatrimoni(cluster) {
+    var o = { type: "geojson", data: puntiGeoJSON(), promoteId: "id", cluster: cluster };
+    if (cluster) {
+      o.clusterRadius = CLUSTER_RAGGIO;
+      o.clusterMaxZoom = CLUSTER_MAX_ZOOM;
+      o.clusterProperties = clusterProperties();
+    }
+    return o;
+  }
+
+  function livelloPunti() {
+    return {
+      id: "patrimoni-punti",
+      type: "circle",
+      source: "patrimoni",
+      filter: ["!", ["has", "point_count"]],   // i gruppi sono marker HTML
+      paint: {
+        "circle-radius": conHover(PUNTO_RAGGIO),
+        "circle-color": coloreUnico("--color-light"),
+        "circle-stroke-width": 1,
+        "circle-stroke-color": cssColor("--color-dark"),
+        "circle-radius-transition": TRANSITION,
+        "circle-color-transition": TRANSITION
+      }
+    };
+  }
+
+  function impostaRaggruppamento(si) {
+    if (si === raggruppati || !map.getSource("patrimoni")) return;
+    raggruppati = si;
+    if (map.getLayer("patrimoni-punti")) map.removeLayer("patrimoni-punti");
+    map.removeSource("patrimoni");
+    map.addSource("patrimoni", sorgentePatrimoni(si));
+    map.addLayer(livelloPunti());
+    Object.keys(clusterMarkers).forEach(function (id) { clusterMarkers[id].marker.remove(); });
+    clusterMarkers = {};
+    flowChiave = null;
+  }
+
   function applyStepToMap(step) {
     if (!mapReady || !STEP_STYLES[step]) return;
+    impostaRaggruppamento(step !== "territorio");
     var s = STEP_STYLES[step]();
     map.setPaintProperty("flow-linee", "line-opacity", s.lineOpacity);
     map.setPaintProperty("patrimoni-punti", "circle-color", s.color);
@@ -1226,7 +1303,7 @@
       props["eta_" + i] = ["+", ["get", "eta_" + i]];
     });
     DATI.indici.forEach(function (ind) {
-      props["forte_" + ind.id] = ["+", ["case", ["==", ["get", "forte"], ind.id], 1, 0]];
+      props["ind_" + ind.id] = ["+", ["get", "ind_" + ind.id]];
     });
     return props;
   }
@@ -1249,7 +1326,7 @@
     }
     if (currentStep === "indici") {
       return DATI.indici.map(function (ind) {
-        return { colore: cssColor(ind.colore), n: props["forte_" + ind.id] || 0 };
+        return { colore: cssColor(ind.colore), n: props["ind_" + ind.id] || 0 };
       });
     }
     return [{ colore: cssColor("--color-light"), n: props.point_count }];
@@ -1345,7 +1422,7 @@
      i totali sono vicini (oggi 6-15, quasi tutti 11-15) e in proporzione
      diretta le bolle sembrerebbero uguali. Il pallino del livello (stesso raggio, trasparente,
      sotto la bolla) resta per mouse e click */
-  var RETI_RAGGIO_MAX = PUNTO_RAGGIO * 3;       // 36px
+  var RETI_RAGGIO_MAX = PUNTO_RAGGIO * 2;       // 24px
   var RETI_RAGGIO_MIN = PUNTO_RAGGIO * 5 / 6;   // 10px
   var retiMarkers = {};
 
@@ -1415,17 +1492,43 @@
     };
   }
 
-  // Bolle divise in spicchi dei passi "territorio" e "eta" (una serie per
-  // passo: chiave passo + ente)
+  // Passo "indici": bolla grande come un pallino, uno spicchio per indice
+  // in proporzione al punteggio
+  function creaIndiciMarker(p) {
+    var nodo = el("div", "mappa__reti");
+    nodo.dataset.id = p.id;
+    nodo.setAttribute("aria-hidden", "true");
+    nodo.style.setProperty("--reti-lato", 2 * PUNTO_RAGGIO + "px");
+    var totale = DATI.indici.reduce(function (t, ind) { return t + Math.max(p.indici[ind.id] || 0, 0); }, 0);
+    var stops = [];
+    var da = 0;
+    DATI.indici.forEach(function (ind) {
+      var v = Math.max(p.indici[ind.id] || 0, 0);
+      if (!v) return;
+      var a = da + v / totale * 360;
+      stops.push("var(" + ind.colore + ") " + da + "deg " + a + "deg");
+      da = a;
+    });
+    nodo.style.setProperty("--reti-spicchi", stops.length ? "conic-gradient(" + stops.join(", ") + ")" : "var(--color-light)");
+    return {
+      marker: new mapboxgl.Marker({ element: nodo }).setLngLat(p.coordinate),
+      onMap: false
+    };
+  }
+
+  var CREA_SPICCHI = { territorio: creaRetiMarker, eta: creaEtaMarker, indici: creaIndiciMarker };
+
+  // Bolle divise in spicchi dei passi "territorio", "eta" e "indici" (una
+  // serie per passo: chiave passo + ente)
   function aggiornaRetiMappa(singoli) {
-    var attivo = currentStep === "territorio" || currentStep === "eta";
+    var attivo = !!CREA_SPICCHI[currentStep];
     if (attivo) {
       Object.keys(singoli).forEach(function (id) {
         var p = byId[id];
         if (!p) return;
         if (currentStep === "territorio" && !p.retiTotale) return;
         var k = currentStep + ":" + id;
-        var m = retiMarkers[k] || (retiMarkers[k] = currentStep === "eta" ? creaEtaMarker(p) : creaRetiMarker(p));
+        var m = retiMarkers[k] || (retiMarkers[k] = CREA_SPICCHI[currentStep](p));
         if (!m.onMap) { m.marker.addTo(map); m.onMap = true; }
       });
     }
@@ -1643,15 +1746,7 @@
     map.on("load", function () {
       // tolerance 0: Mapbox non semplifica le linee, gli archi restano curvi
       map.addSource("flow", { type: "geojson", data: flowGeoJSON(), tolerance: 0 });
-      map.addSource("patrimoni", {
-        type: "geojson",
-        data: puntiGeoJSON(),
-        promoteId: "id",
-        cluster: true,
-        clusterRadius: CLUSTER_RAGGIO,
-        clusterMaxZoom: CLUSTER_MAX_ZOOM,
-        clusterProperties: clusterProperties()
-      });
+      map.addSource("patrimoni", sorgentePatrimoni(true));
 
       map.addLayer({
         id: "flow-linee",
@@ -1666,20 +1761,7 @@
         }
       });
 
-      map.addLayer({
-        id: "patrimoni-punti",
-        type: "circle",
-        source: "patrimoni",
-        filter: ["!", ["has", "point_count"]],   // i gruppi sono marker HTML
-        paint: {
-          "circle-radius": conHover(PUNTO_RAGGIO),
-          "circle-color": coloreUnico("--color-light"),
-          "circle-stroke-width": 1,
-          "circle-stroke-color": cssColor("--color-dark"),
-          "circle-radius-transition": TRANSITION,
-          "circle-color-transition": TRANSITION
-        }
-      });
+      map.addLayer(livelloPunti());
 
       aggiungiConfineComune();
       mapReady = true;

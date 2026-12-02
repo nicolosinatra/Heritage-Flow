@@ -270,9 +270,11 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
-/* La freccia della scheda rientra dal margine destro: 16px, in XS e S 8px */
+/* La freccia della scheda rientra dal margine destro: 16px, in XS e S 8px.
+   A sinistra 8px, come nei grafici: il nome non tocca il riempimento */
 .enti li {
   padding-right: var(--space-fixed-xs);
+  padding-left: var(--space-fixed-xxs);
 }
 
 @media (max-width: 767.98px) {
@@ -287,12 +289,12 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-m);
-  padding-block: 0;
+  padding: 0;
   border: 0;
 }
 
 .enti li.is-highlighted {
-  background: var(--color-2);
+  background: var(--color-9);
 }
 
 /* Sulla freccia si colora solo il suo cerchio, non la riga */
@@ -502,6 +504,27 @@
   margin-top: var(--space-fixed-xs);
 }
 
+/* Voce della grandezza: su una riga sua, cerchi vuoti alle misure delle
+   bolle sulla mappa (js/mappa.js) */
+.reti__dimensione {
+  flex-basis: 100%;
+  flex-wrap: wrap;
+}
+
+/* la descrizione su una riga, i cerchi con i valori sotto */
+.reti__dimensione-testo {
+  flex-basis: 100%;
+}
+
+.reti__cerchio {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--reti-lato);
+  height: var(--reti-lato);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 50%;
+}
+
 .reti__voce {
   display: inline-flex;
   align-items: center;
@@ -539,14 +562,34 @@
   border-bottom: 0;
 }
 
+/* Righe dei casi cliccabili: zoom sul caso nella mappa (js/mappa.js).
+   Evidenziate in color-9 come nel grafico delle reti (il color-2 è ora il
+   colore di Esperienza) */
+.profilo__riga:not(.profilo__riga--testa) {
+  cursor: pointer;
+}
+
 .profilo__riga.is-highlighted {
-  background: var(--color-2);
+  background: var(--color-9);
+}
+
+.profilo__riga:focus {
+  outline: none;
+}
+
+.profilo__riga:focus-visible {
+  outline: var(--border-width-strong) solid var(--color-main-light);
+  outline-offset: calc(-1 * var(--border-width-strong));
 }
 
 .profilo__nome {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* come in .reti__nome: spazio per le discendenti (g, y), annullato dal
+     margine negativo */
+  padding-block: 0.3em;
+  margin-block: -0.3em;
 }
 
 /* nomi degli indici in verticale, per stare nelle colonne strette */

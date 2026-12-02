@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-02T10:03:20.392Z",
+  "aggiornato": "2026-12-02T14:02:20.610Z",
   "casi": [
     {
       "id": "stamperia-marchi",
@@ -283,7 +283,10 @@
         "amatori",
         "studenti"
       ],
-      "fasce_eta_fruitore": [],
+      "fasce_eta_fruitore": [
+        "Adulti: 35-64",
+        "Adolescenti: 11-17"
+      ],
       "tecnologie_digitali": [
         "siti web"
       ],
@@ -360,15 +363,15 @@
       "indice_esperienza": 19.6,
       "indice_accessibilita": 48.5,
       "indice_ecosistema": 42.7,
-      "indice_utenti": 37.1,
-      "indice_media": 29.6,
-      "potenziale_valorizzazione": 47.8,
+      "indice_utenti": 47.1,
+      "indice_media": 31.6,
+      "potenziale_valorizzazione": 45.8,
       "classifica_potenziale": 1,
       "potenziale_digitale": 69.8,
       "potenziale_esperienza": 60.8,
       "potenziale_accessibilita": 24.8,
       "potenziale_ecosistema": 45.6,
-      "potenziale_utenti": 38.1,
+      "potenziale_utenti": 28.1,
       "punteggi_voci": {
         "digitale": {
           "Accessibilità digitale": 0,
@@ -398,7 +401,7 @@
         },
         "utenti": {
           "Tipologie di fruitori": 71.4,
-          "Fasce di età": 0,
+          "Fasce di età": 40,
           "Comunicazione e promozione": 62.5,
           "Monitoraggio visitatori": 0
         }
