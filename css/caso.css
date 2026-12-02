@@ -55,7 +55,7 @@
 .caso__switch-leva {
   --leva-h: 20px;
   --leva-w: 120px;
-  --leva-cursore-w: 48px;
+  --leva-cursore-w: 32px;
   --leva-cursore-h: calc(var(--leva-h) * 16.88 / 28);
   --leva-spazio: calc(var(--leva-h) * 5.56 / 28);
   position: relative;
@@ -97,7 +97,7 @@
   }
 
   .caso__switch-leva {
-    --leva-cursore-w: 32px;
+    --leva-cursore-w: 24px;
   }
 }
 
