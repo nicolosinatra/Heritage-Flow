@@ -46,6 +46,8 @@
 .archivio__barra {
   display: flex;
   justify-content: flex-start;
+  align-items: stretch;         /* Cerca alta quanto Filtri, come in Figma */
+  gap: var(--space-fixed-xs);   /* Figma: 16px tra Filtri e Cerca */
   padding-bottom: var(--space-s); /* Figma XL: 32px fino alle intestazioni */
 }
 
@@ -74,6 +76,54 @@
 }
 
 .archivio__filtri-pulsante:focus-visible {
+  outline: var(--border-width-strong) solid var(--color-main-light);
+  outline-offset: var(--border-width-strong);
+}
+
+/* Ricerca accanto al pulsante Filtri (Figma: 396px, bordo scuro, angoli
+   a pillola, lente 12px a 16px dal bordo e a 6px dal testo, testo come
+   Filtri). Fissa in alto con la testata: sfondo color-light */
+.archivio__cerca {
+  flex: 0 1 396px;              /* larghezza Figma, nessun token */
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 0;
+  /* in verticale l'altezza la dà il pulsante Filtri (padding 8px e testo
+     senza interlinea): un campo non può tagliare l'interlinea */
+  padding: 0 var(--space-fixed-xs) 0 calc(var(--space-fixed-xs) + 12px + 6px);
+  /* traccia esterna (come in Figma "outside"): non conta nell'altezza */
+  border: 0;
+  box-shadow: 0 0 0 var(--border-width) var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-light) url("../assets/archivio/icona-cerca.svg")
+    var(--space-fixed-xs) center / 11.9924px 12px no-repeat;
+  color: var(--color-text);
+  line-height: 1.2;
+  font-feature-settings: "dlig" 1;
+  appearance: none;
+  pointer-events: auto;
+}
+
+.archivio__cerca::placeholder {
+  color: var(--color-text);
+  opacity: 1;
+}
+
+.archivio__cerca::-webkit-search-decoration {
+  appearance: none;
+}
+
+/* Crocetta per svuotare la ricerca: scura come il testo */
+.archivio__cerca::-webkit-search-cancel-button {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(45deg, transparent 43%, var(--color-dark) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--color-dark) 43% 57%, transparent 57%);
+  cursor: pointer;
+}
+
+.archivio__cerca:focus-visible {
   outline: var(--border-width-strong) solid var(--color-main-light);
   outline-offset: var(--border-width-strong);
 }

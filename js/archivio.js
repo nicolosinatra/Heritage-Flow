@@ -31,6 +31,7 @@
   var intestazioni = main.querySelector(".archivio__intestazioni");
   var pulsante = main.querySelector(".archivio__filtri-pulsante");
   var pannello = main.querySelector(".archivio__filtri");
+  var cerca = main.querySelector(".archivio__cerca");
   var contenitoreVoci = pannello.querySelector('[data-filtri="voci"]');
 
   var tabella = main.querySelector(".archivio__tabella");
@@ -240,6 +241,31 @@
     return true;
   }
 
+  // Ricerca: senza maiuscole, accenti e apostrofi; ogni parola cercata
+  // deve comparire nel nome, nel luogo o in una voce del caso
+  function normalizza(t) {
+    return String(t).toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/[’'`]/g, " ");
+  }
+
+  function testoCaso(caso) {
+    if (!caso._testo) {
+      var parti = [];
+      Object.keys(caso).forEach(function (k) {
+        var v = caso[k];
+        if (typeof v === "string") parti.push(v);
+        else if (Array.isArray(v)) parti.push(v.join(" "));
+      });
+      caso._testo = normalizza(parti.join(" "));
+    }
+    return caso._testo;
+  }
+
+  function trovato(caso, parole) {
+    var t = testoCaso(caso);
+    return parole.every(function (p) { return t.indexOf(p) !== -1; });
+  }
+
   function render() {
     var f = pannello.elements;
     var attivi = CAMPI.filter(function (campo) {
@@ -280,8 +306,10 @@
       return attivi.some(function (campo) { return campo.id === f.campo; });
     });
 
+    var parole = normalizza(cerca.value).split(/\s+/).filter(Boolean);
     var visibili = casi
       .filter(function (caso) { return nelPeriodo(caso, inizio, fine); })
+      .filter(function (caso) { return trovato(caso, parole); })
       .filter(function (caso) {
         return filtriTag.every(function (f) {
           return valori(caso, perId[f.campo]).indexOf(f.valore) !== -1;
@@ -295,7 +323,8 @@
     visibili.forEach(function (caso) { frammento.appendChild(voce(caso, attivi)); });
     if (!visibili.length) {
       frammento.appendChild(crea("li", "archivio__messaggio text-label",
-        "Nessun caso studio corrisponde ai filtri scelti."));
+        parole.length ? "Nessun caso studio corrisponde alla ricerca e ai filtri scelti."
+          : "Nessun caso studio corrisponde ai filtri scelti."));
     }
     lista.replaceChildren(frammento);
     aggiornaScorrimento();
@@ -532,6 +561,7 @@
 
   pannello.addEventListener("input", function () { if (casi.length) render(); });
   pannello.addEventListener("submit", function (e) { e.preventDefault(); });
+  cerca.addEventListener("input", function () { if (casi.length) render(); });
 
   /* ------------------------------------------------------------------------
      Pannello a comparsa: pulsante, Esc, click fuori
