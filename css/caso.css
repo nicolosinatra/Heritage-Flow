@@ -482,10 +482,10 @@
    rientrano dello stesso spazio (allineati alla colonna) */
 .caso__gruppi,
 .caso__espandibili {
-  --caso-sporgenza: var(--space-s);
+  --caso-sporgenza: 0px;           /* XS, S: la sezione non ha margine laterale */
 }
 
-@media (min-width: 576px) {
+@media (min-width: 768px) {
   .caso__gruppi,
   .caso__espandibili {
     --caso-sporgenza: var(--space-l);

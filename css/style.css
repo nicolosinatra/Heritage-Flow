@@ -561,23 +561,47 @@
   padding-top: 60px;
 }
 
+/* XS, S: come il pannello Genera (css/genera.css), i contenuti cominciano
+   16px sotto la navbar (bordo pagina + navbar + --space-fixed-xs); solo in
+   XS (mobile) 32px. Archivio e Mappa hanno spaziature proprie */
+@media (max-width: 767.98px) {
+  .page__main:not(.archivio, .mappa) {
+    padding-top: calc(var(--space-fixed-xs) + var(--navbar-height));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .page__main:not(.archivio, .mappa) {
+    padding-top: calc(2 * var(--space-fixed-xs) + var(--navbar-height));
+  }
+}
+
 /* --------------------------------------------------------------------------
    Hero
    -------------------------------------------------------------------------- */
 /* --------------------------------------------------------------------------
-   Spaziature comuni a tutte le sezioni (pagine heritage-flow e info)
-   - ai lati: --space-s su mobile, --space-l da S (576px)
-   - sopra e sotto: --space-xl (la prima sezione sopra: --space-m)
+   Spaziature comuni a tutte le sezioni (heritage-flow, about, info, scheda
+   del caso), come il pannello Genera (css/genera.css):
+   - ai lati: nessuno in XS e S (resta solo il bordo della pagina, 16px),
+     --space-l da M (768px)
+   - sopra e sotto: --space-xl (la prima sezione sopra: niente in XS e S,
+     dove lo spazio sotto la navbar è in .page__main; --space-m da M)
    - tra intestazione e contenuto: --space-xl
    -------------------------------------------------------------------------- */
 .hero,
 .audience,
 .section {
-  padding: var(--space-xl) var(--space-s);
+  padding: var(--space-xl) 0;
 }
 
 .page__main > :first-child {
   padding-top: var(--space-m);
+}
+
+@media (max-width: 767.98px) {
+  .page__main:not(.archivio, .mappa) > :first-child {
+    padding-top: 0;
+  }
 }
 
 .hero {
@@ -938,9 +962,9 @@
 }
 
 /* --------------------------------------------------------------------------
-   Modo S — 576px
+   Modo M — 768px: margini laterali delle sezioni come il pannello Genera
    -------------------------------------------------------------------------- */
-@media (min-width: 576px) {
+@media (min-width: 768px) {
   .hero,
   .audience,
   .section {

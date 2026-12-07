@@ -7,10 +7,13 @@
    scelte dell'esempio nel margine a sinistra della colonna.
    Mobile-first: il testo sotto il nome, le opzioni sotto il nome della
    voce; da L tre colonne: nodi | nomi | testi e opzioni (1 : 3).
+   Su mobile (sotto M) lo schema va da un margine all'altro: gli archi
+   curvano in una striscia a sinistra dentro la colonna dei nodi.
    ========================================================================== */
 
 .flusso {
-  --flusso-colonna: 40px;          /* larghezza della colonna dei nodi */
+  --flusso-colonna: var(--flusso-nodo);  /* larghezza della colonna dei nodi */
+  --flusso-archi: var(--space-m);  /* striscia per gli archi nella colonna (mobile) */
   --flusso-nodo: 28px;             /* nodo di una voce */
   --flusso-segno: 28px;            /* cerchio vuoto, ⊕ e → accanto ai nomi */
 }
@@ -45,11 +48,11 @@
 }
 
 /* --------------------------------------------------------------------------
-   Schema: spazio a sinistra per gli archi
+   Schema: su mobile solo i margini della sezione (gli archi stanno nella
+   colonna dei nodi); da M spazio in più a sinistra per gli archi
    -------------------------------------------------------------------------- */
 .flusso__schema {
   position: relative;
-  padding-left: calc(var(--space-s) + var(--space-xl));
 }
 
 .flusso__linee {
@@ -99,7 +102,7 @@
   position: absolute;
   top: var(--linea-inizio, 0);
   height: var(--linea-altezza, 100%);
-  left: calc(var(--flusso-colonna) / 2 - var(--flusso-punto) / 2);
+  left: calc(var(--flusso-archi) + var(--flusso-colonna) / 2 - var(--flusso-punto) / 2);
   width: var(--flusso-punto);
   background: radial-gradient(circle closest-side, var(--tappa-colore) 98%, transparent)
     center top / var(--flusso-punto) var(--flusso-passo) repeat-y;
@@ -108,7 +111,7 @@
 /* Intestazione: segno | nome, testo sotto (da L accanto) */
 .flusso__testa {
   display: grid;
-  grid-template-columns: var(--flusso-colonna) minmax(0, 1fr);
+  grid-template-columns: calc(var(--flusso-archi) + var(--flusso-colonna)) minmax(0, 1fr);
   grid-template-areas:
     "segno nome"
     ".     testo";
@@ -129,6 +132,7 @@
   justify-self: center;
   position: relative;
   display: block;
+  margin-left: var(--flusso-archi);
   width: var(--flusso-segno);
   height: var(--flusso-segno);
   border-radius: 50%;
@@ -160,7 +164,7 @@
 .flusso__voce {
   position: relative;
   display: grid;
-  grid-template-columns: var(--flusso-colonna) minmax(0, 1fr);
+  grid-template-columns: calc(var(--flusso-archi) + var(--flusso-colonna)) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-fixed-xs) var(--space-s);
 }
@@ -168,6 +172,7 @@
 .flusso__nodo {
   position: relative;
   justify-self: center;
+  margin-left: var(--flusso-archi);
   width: var(--flusso-nodo);
   height: var(--flusso-nodo);
   border: var(--border-width-strong) solid var(--color-border);
@@ -275,9 +280,14 @@
 }
 
 /* --------------------------------------------------------------------------
-   Modo S — 576px: più spazio per gli archi
+   Modo M — 768px: colonna dei nodi da 40px, archi nel margine a sinistra
    -------------------------------------------------------------------------- */
-@media (min-width: 576px) {
+@media (min-width: 768px) {
+  .flusso {
+    --flusso-colonna: 40px;
+    --flusso-archi: 0px;
+  }
+
   .flusso__schema {
     padding-left: calc(var(--space-l) + var(--space-xl));
   }

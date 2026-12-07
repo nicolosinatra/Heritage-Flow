@@ -238,7 +238,15 @@
     svgLinee.textContent = "";
     principali = [];
     var primoNodo = lista.querySelector(".flusso__nodo");
-    var margine = Math.max(8, primoNodo.getBoundingClientRect().left - base.left - 4);
+    var rNodo = primoNodo.getBoundingClientRect();
+    var margine = Math.max(8, rNodo.left - base.left - 4);
+    // Su mobile gli archi stanno nella striscia a sinistra della colonna dei
+    // nodi (--flusso-archi): possono arrivare fino al bordo del contenuto
+    // (la curva va a sinistra di 3/4 del margine), senza uscire dai margini
+    if (parseFloat(getComputedStyle(lista).getPropertyValue("--flusso-archi")) > 0) {
+      var bordo = base.left + parseFloat(getComputedStyle(schema).paddingLeft);
+      margine = Math.max(8, (rNodo.left + rNodo.width / 2 - bordo - 2) / 0.75);
+    }
 
     var tappe = Array.prototype.slice.call(lista.querySelectorAll(".flusso__tappa"));
 

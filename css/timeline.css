@@ -13,7 +13,7 @@
   --timeline-linea: 12px;          /* altezza di una linea */
   --timeline-barra-minima: 56px;   /* un caso breve resta leggibile */
   --timeline-asse: 5px;            /* spessore dell'asse (Figma) */
-  --timeline-margine: var(--space-s);
+  --timeline-margine: 0px;         /* XS, S: solo il bordo della pagina; da M --space-l (come Genera) */
 
   display: flex;
   flex-direction: column;
@@ -221,6 +221,15 @@
 @media (prefers-reduced-motion: reduce) {
   .timeline__barra {
     transition: none;
+  }
+}
+
+/* Da M margini come il pannello Genera: --space-l ai lati, --space-m
+   sopra (il primo figlio di .page__main è il titolo nascosto) */
+@media (min-width: 768px) {
+  .timeline {
+    --timeline-margine: var(--space-l);
+    padding-top: calc(60px + var(--space-m));
   }
 }
 

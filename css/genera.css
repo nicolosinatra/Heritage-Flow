@@ -83,6 +83,15 @@
   }
 }
 
+/* XS (mobile): la frase comincia 32px sotto la navbar, come le altre
+   pagine (.page__main in style.css) */
+@media (max-width: 575.98px) {
+  .genera {
+    top: calc(var(--space-fixed-xs) * 3 + var(--navbar-height) - var(--space-xs));
+    height: calc(100dvh - var(--space-fixed-xs) * 3 - var(--navbar-height) + var(--space-xs));
+  }
+}
+
 /* Aperta (classe su <html> da js/genera.js): la pagina sotto non scorre */
 .genera-aperta {
   overflow: hidden;

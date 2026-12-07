@@ -1869,11 +1869,21 @@
 
   /* ------------------------------------------------------------------------
      Scorrimento: il passo che attraversa la metà dell'area che scorre è
-     attivo. Da L scorre la pagina; sotto L scorre solo il contenitore dei
-     passi (css/mappa.css), quindi si osserva quello.
+     attivo. Da L scorre la pagina; in S e M scorre solo il contenitore dei
+     passi (css/mappa.css), quindi si osserva quello. In XS scorre di nuovo
+     la pagina (il browser nasconde le sue barre), con titolo, mappa e
+     legenda fermi in alto: la metà è quella dello spazio sotto di loro.
      ------------------------------------------------------------------------ */
   var modoL = window.matchMedia("(min-width: 992px)");
+  var modoXS = window.matchMedia("(max-width: 575.98px)");
   var stepObserver = null;
+  var stage = root.querySelector(".mappa__stage");
+  var altezzaStage = 0;
+
+  // L'area che scorre: la pagina (L, XS) o il contenitore dei passi
+  function areaScorrimento() {
+    return modoL.matches || modoXS.matches ? null : root.querySelector(".mappa__steps");
+  }
   function setStep(step) {
     if (!step || step === currentStep) return;
     currentStep = step;
@@ -1888,20 +1898,44 @@
     var steps = root.querySelectorAll(".step");
     if (!("IntersectionObserver" in window)) return;
     if (stepObserver) stepObserver.disconnect();
+    var margine = "-50% 0px -50% 0px";
+    if (modoXS.matches) {
+      // metà dello spazio sotto la parte ferma
+      var meta = Math.round(altezzaStage + (window.innerHeight - altezzaStage) / 2);
+      margine = -meta + "px 0px " + -(window.innerHeight - meta) + "px 0px";
+    }
     stepObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) setStep(entry.target.dataset.step);
       });
     }, {
-      root: modoL.matches ? null : root.querySelector(".mappa__steps"),
-      rootMargin: "-50% 0px -50% 0px",
+      root: areaScorrimento(),
+      rootMargin: margine,
       threshold: 0
     });
     steps.forEach(function (s) { stepObserver.observe(s); });
   }
 
-  // Passando da L a M (o viceversa) cambia l'area che scorre
+  // Passando da L a M, o da S a XS (o viceversa) cambia l'area che scorre
   modoL.addEventListener("change", observeSteps);
+  modoXS.addEventListener("change", observeSteps);
+
+  // XS: altezza della parte ferma (per i passi in css/mappa.css e per la
+  // metà osservata qui); cambia con il titolo del flow e la legenda
+  function misuraStage() {
+    var h = stage ? Math.round(stage.getBoundingClientRect().height) : 0;
+    var cambiata = h !== altezzaStage;
+    altezzaStage = h;
+    document.documentElement.style.setProperty("--mappa-stage-altezza", h + "px");
+    if (cambiata && modoXS.matches) observeSteps();
+  }
+  if (stage && "ResizeObserver" in window) new ResizeObserver(misuraStage).observe(stage);
+  var attesaAltezza = null;
+  window.addEventListener("resize", function () {
+    if (!modoXS.matches) return;
+    clearTimeout(attesaAltezza);
+    attesaAltezza = setTimeout(observeSteps, 150);
+  });
 
   // Freccia in basso: porta al passo successivo (lo scorrimento si aggancia
   // al suo inizio, css/mappa.css)
@@ -1970,7 +2004,7 @@
     var vuoto = !DATI.patrimoni.length;
     root.classList.toggle("mappa--vuota", vuoto);
     if (vuoto) {
-      var area = modoL.matches ? document.scrollingElement : root.querySelector(".mappa__steps");
+      var area = areaScorrimento() || document.scrollingElement;
       if (area) area.scrollTop = 0;
       setStep("flow");
     }

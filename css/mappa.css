@@ -225,8 +225,8 @@
 }
 
 /* Un passo alla volta: ogni passo è alto quanto l'area che scorre e lo
-   scorrimento si aggancia al suo inizio (scroll-snap: da L sulla pagina,
-   sotto L sul contenitore dei passi). Si vede solo il passo attivo (quello
+   scorrimento si aggancia al suo inizio (scroll-snap, solo da L, sulla
+   pagina; sotto L lo scorrimento è libero). Si vede solo il passo attivo (quello
    che attraversa la metà dell'area, js/mappa.js): gli altri sono
    trasparenti e compaiono quando diventano attivi */
 .step {
@@ -1022,9 +1022,13 @@
   }
 
   /* Stesse proporzioni di L, ma rispetto al contenitore. flex: none: il
-     contenitore ha altezza fissa e altrimenti schiaccerebbe i passi */
+     contenitore ha altezza fissa e altrimenti schiaccerebbe i passi.
+     Scorrimento libero (niente aggancio): con l'aggancio (mandatory) un
+     passo più alto dell'area tornava al suo inizio appena si scorreva un
+     po' (Safari iPhone), e la parte in basso non si poteva leggere né
+     usare. Il passo attivo resta quello che attraversa la metà dell'area
+     (js/mappa.js); scroll-padding-top vale per la freccia "avanti" */
   .mappa__steps {
-    scroll-snap-type: y mandatory;
     scroll-padding-top: var(--mappa-sfumatura);
   }
 
@@ -1079,6 +1083,74 @@
       mask-image: linear-gradient(to bottom, transparent 0, #000 var(--mappa-sfumatura),
         #000 calc(100% - var(--mappa-sfumatura-basso)), transparent 100%);
     }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Modo XS — sotto 576px: scorre la pagina, non il contenitore dei passi,
+   così il browser nasconde le sue barre (indirizzi e strumenti) e i
+   contenuti hanno più spazio. Titolo, mappa e legenda restano fermi in
+   alto (sticky, su fondo chiaro che sfuma in basso); i passi scorrono
+   sotto. js/mappa.js osserva la pagina e scrive l'altezza della parte
+   ferma in --mappa-stage-altezza (su <html>)
+   -------------------------------------------------------------------------- */
+@media (max-width: 575.98px) {
+  .page--mappa {
+    height: auto;
+    overflow: visible;
+  }
+
+  .mappa {
+    height: auto;
+    /* lo spazio sotto la navbar è nella parte ferma (padding qui sotto) */
+    padding-top: 0;
+  }
+
+  /* Ferma dal bordo dello schermo: copre anche il bordo pagina e lo spazio
+     della navbar (che le sta sopra), così i passi non si vedono passare.
+     Selettore come quello che in alto annulla il padding (.mappa > …) */
+  .mappa > .mappa__stage {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    margin-top: calc(-1 * var(--space-fixed-xs));
+    padding-top: calc(var(--space-fixed-xs) + var(--mappa-top));
+    background: var(--color-light);
+  }
+
+  /* Sfumatura sotto la legenda: i passi svaniscono invece di essere
+     tagliati (come la maschera del contenitore negli altri modi) */
+  .mappa__stage::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: var(--space-l);
+    background: linear-gradient(to bottom, var(--color-light), rgb(248 248 248 / 0));
+    pointer-events: none;
+  }
+
+  /* altezza fissa (svh): non cambia quando il browser nasconde le barre */
+  .mappa__map {
+    height: 26svh;
+  }
+
+  .mappa__steps {
+    flex: none;
+    min-height: auto;
+    overflow: visible;
+    container-type: normal;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: var(--space-l);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* Ogni passo alto quanto lo spazio sotto la parte ferma */
+  .step {
+    min-height: calc(100svh - var(--mappa-stage-altezza, 50svh));
   }
 }
 
