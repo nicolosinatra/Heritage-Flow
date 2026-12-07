@@ -355,24 +355,54 @@
   /* ------------------------------------------------------------------------
      Fondo della riga sotto il mouse (o il dito): i .archivio__fondo-riga
      stanno dietro la tabella, fuori dalla sua maschera. Cambiando riga, il
-     fondo della riga lasciata perde .is-attivo e svanisce (500ms, CSS);
-     sulla riga nuova va un altro fondo, quello lasciato da più tempo (sono
-     FONDI, così anche passando veloce su più righe ognuna svanisce da sé).
+     fondo della riga lasciata perde .is-attivo e svanisce (--archivio-uscita,
+     CSS) insieme a nome e pillole; sulla riga nuova va un fondo che ha già
+     finito di svanire, o uno nuovo se non ce ne sono: passando veloce su
+     tante righe nessun fondo viene spostato mentre svanisce.
      Quando si vede lo decide il CSS (:hover / :active)
      ------------------------------------------------------------------------ */
   var corpo = main.querySelector(".archivio__corpo");
-  var FONDI = 4;
-  var fondi = [corpo.querySelector(".archivio__fondo-riga")];
-  while (fondi.length < FONDI) {
-    fondi.push(corpo.insertBefore(fondi[0].cloneNode(false), fondi[0]));
-  }
+  var modello = corpo.querySelector(".archivio__fondo-riga");
+  var fondi = [modello];
   var fondoAttivo = null;
   var rigaSotto = null;
+
+  // Durata dell'uscita in ms (da --archivio-uscita, es. "500ms" o "0.5s")
+  function durataUscita() {
+    var v = getComputedStyle(corpo).getPropertyValue("--archivio-uscita").trim();
+    var n = parseFloat(v) || 0;
+    return /ms$/.test(v) ? n : n * 1000;
+  }
+
+  // Un fondo libero: non attivo e svanito del tutto (libero dal tempo
+  // segnato in liberoDa); se non c'è, uno nuovo
+  function fondoLibero() {
+    var ora = performance.now();
+    for (var k = 0; k < fondi.length; k++) {
+      var f = fondi[k];
+      if (f !== fondoAttivo && (f.liberoDa || 0) <= ora) return f;
+    }
+    var nuovo = modello.cloneNode(false);
+    nuovo.removeAttribute("style");
+    nuovo.classList.remove("is-attivo");
+    corpo.insertBefore(nuovo, modello);
+    fondi.push(nuovo);
+    return nuovo;
+  }
 
   function posizionaFondo(fondo, riga) {
     var r = riga.getBoundingClientRect();
     fondo.style.setProperty("--riga-y", (r.top - corpo.getBoundingClientRect().top) + "px");
     fondo.style.setProperty("--riga-alto", r.height + "px");
+  }
+
+  // Il fondo attivo svanisce: resta occupato per la durata dell'uscita
+  // (con un piccolo margine)
+  function lasciaFondo() {
+    if (!fondoAttivo) return;
+    fondoAttivo.classList.remove("is-attivo");
+    fondoAttivo.liberoDa = performance.now() + durataUscita() + 50;
+    fondoAttivo = null;
   }
 
   function seguiRiga(e) {
@@ -384,10 +414,8 @@
       return;
     }
     rigaSotto = riga;
-    if (fondoAttivo) fondoAttivo.classList.remove("is-attivo");
-    // il fondo lasciato da più tempo è il primo dell'elenco
-    fondoAttivo = fondi.shift();
-    fondi.push(fondoAttivo);
+    lasciaFondo();
+    fondoAttivo = fondoLibero();
     posizionaFondo(fondoAttivo, riga);
     fondoAttivo.classList.add("is-attivo");
   }
@@ -397,7 +425,7 @@
   lista.addEventListener("pointerdown", seguiRiga);
   // Fuori dalla tabella il fondo svanisce (CSS, niente :hover); rientrando
   // sulla stessa riga ne compare uno nuovo
-  lista.addEventListener("pointerleave", function () { rigaSotto = null; });
+  lista.addEventListener("pointerleave", function () { rigaSotto = null; lasciaFondo(); });
 
   /* ------------------------------------------------------------------------
      Tag nella tabella come filtri: click = mostra solo i casi con quel
