@@ -531,7 +531,7 @@
      mentre un altro compare sulla riga nuova.
      Niente :has() dentro :has() (non valido: la regola verrebbe scartata) */
   .archivio:not(.archivio--griglia) .archivio__corpo {
-    --archivio-uscita: 500ms;
+    --archivio-uscita: var(--riga-uscita);
     position: relative;
   }
 

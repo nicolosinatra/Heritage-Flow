@@ -269,7 +269,8 @@
   /* Una sola linea da 1px tra due righe, come una traccia al centro in
      Figma (prima 0,5px sopra e sotto: tra le righe 1px, ai bordi 0,5px) */
   border-bottom: var(--border-width) solid var(--color-border);
-  transition: background-color 200ms ease;
+  /* il colore arriva subito, lasciata la riga svanisce (--riga-uscita) */
+  transition: background-color var(--riga-uscita) ease;
 }
 
 .enti li:first-child {
@@ -301,6 +302,7 @@
 
 .enti li.is-highlighted {
   background: var(--color-9);
+  transition: none;
 }
 
 /* Sulla freccia si colora solo il suo cerchio, non la riga */
@@ -392,7 +394,7 @@
      riempimento (hover) né la sfumatura verde del bordo pagina */
   padding: var(--space-fixed-xxs);
   border-bottom: var(--border-width) dotted var(--color-divider);
-  transition: background-color 200ms ease;
+  transition: background-color var(--riga-uscita) ease;
 }
 
 /* Riga cliccabile: zoom sul caso studio nella mappa (js/mappa.js).
@@ -403,6 +405,7 @@
 
 .reti__riga.is-highlighted {
   background: var(--color-9);
+  transition: none;
 }
 
 /* Sotto L (grafico sotto la mappa, a tutta larghezza): riempimento e
@@ -572,7 +575,7 @@
   /* 8px ai lati come le righe del grafico delle reti */
   padding: var(--space-xxs) var(--space-fixed-xxs);
   border-bottom: var(--border-width) dotted var(--color-divider);
-  transition: background-color 200ms ease;
+  transition: background-color var(--riga-uscita) ease;
 }
 
 .profilo__riga--testa {
@@ -588,6 +591,7 @@
 
 .profilo__riga.is-highlighted {
   background: var(--color-9);
+  transition: none;
 }
 
 .profilo__riga:focus {
@@ -910,7 +914,7 @@
   padding: var(--space-fixed-xxs);
   list-style: none;
   cursor: pointer;
-  transition: background-color 200ms ease;
+  transition: background-color var(--riga-uscita) ease;
 }
 
 .mappa__popup-titolo::-webkit-details-marker {
@@ -937,11 +941,13 @@
    rete nel grafico (js/mappa.js) */
 .mappa__popup-titolo:active {
   background: var(--sezione-colore, var(--color-9));
+  transition: none;
 }
 
 @media (hover: hover) {
   .mappa__popup-titolo:hover {
     background: var(--sezione-colore, var(--color-9));
+    transition: none;
   }
 }
 

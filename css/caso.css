@@ -550,15 +550,19 @@
    dell'archivio), da un margine della pagina all'altro */
 .caso__sommario {
   padding-inline: var(--caso-sporgenza);
+  /* il colore arriva subito, lasciata la riga svanisce (--riga-uscita) */
+  transition: background-color var(--riga-uscita) ease;
 }
 
 .caso__sommario:active {
   background: var(--color-9);
+  transition: none;
 }
 
 @media (hover: hover) {
   .caso__sommario:hover {
     background: var(--color-9);
+    transition: none;
   }
 }
 

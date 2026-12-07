@@ -147,6 +147,11 @@
   --navbar-duration: 300ms;
   --navbar-ease: cubic-bezier(0.65, 0, 0.35, 1);
 
+  /* Righe degli elenchi (archivio, scheda del caso, mappa): il colore del
+     passaggio del mouse arriva subito e, lasciata la riga, svanisce in
+     questo tempo */
+  --riga-uscita: 500ms;
+
   /* ------------------------------------------------------------------------
      Altri valori ricorrenti nei frame (non sono variabili Figma)
      ------------------------------------------------------------------------ */
