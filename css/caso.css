@@ -131,7 +131,8 @@
   width: var(--navbar-height);
   height: var(--navbar-height);
   border-radius: 50%;
-  transition: background-color 200ms ease;
+  /* il colore arriva subito, lasciato il pulsante svanisce (--riga-uscita) */
+  transition: background-color var(--riga-uscita) ease;
 }
 
 .caso__torna img {
@@ -142,11 +143,13 @@
 
 .caso__torna:active .caso__torna-cerchio {
   background: var(--color-9);
+  transition: none;
 }
 
 @media (hover: hover) {
   .caso__torna:hover .caso__torna-cerchio {
     background: var(--color-9);
+    transition: none;
   }
 }
 

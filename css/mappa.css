@@ -340,16 +340,19 @@
   border-radius: 50%;
   background: url("../assets/mappa/genera-indietro.svg") center / 100% 100% no-repeat;
   transform: scaleX(-1);
-  transition: background-color 200ms ease;
+  /* il colore arriva subito, lasciata la freccia svanisce (--riga-uscita) */
+  transition: background-color var(--riga-uscita) ease;
 }
 
 .enti__scheda:active {
   background-color: var(--color-9);
+  transition: none;
 }
 
 @media (hover: hover) {
   .enti__scheda:hover {
     background-color: var(--color-9);
+    transition: none;
   }
 }
 
