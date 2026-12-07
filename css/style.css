@@ -46,6 +46,7 @@
   --color-13: #ad796c;        /* Color 13 */
   --color-14: #a79b92;        /* Color 14 */
   --color-15: #86193e;        /* Color 15 */
+  --color-indice-digitale: #00b384; /* Indice digitale (mappa, Info, scheda) */
   --color-dark: #0c0c0c;      /* Dark */
   --color-light: #f5f5f5;     /* Light */
 
@@ -822,7 +823,7 @@
 
 /* Ogni indice ha un colore della palette, usato nella card e nelle barre
    (Info e scheda del caso). Gli stessi della mappa: js/mappa-dati.js */
-.indice--digitale,      .barra--digitale      { --indice-color: var(--color-main-light); }
+.indice--digitale,      .barra--digitale      { --indice-color: var(--color-indice-digitale); }
 .indice--esperienza,    .barra--esperienza    { --indice-color: var(--color-2); }
 .indice--inclusivita,   .barra--inclusivita   { --indice-color: var(--color-5); }
 .indice--ecosistema,    .barra--ecosistema    { --indice-color: var(--color-13); }
@@ -986,7 +987,7 @@
 /* Margine: i colori dei cinque indici (.indice--*, .barra--* qui sopra) */
 .esempio__chiave--margine {
   background: linear-gradient(90deg,
-    var(--color-main-light) 0 20%, var(--color-2) 20% 40%, var(--color-5) 40% 60%,
+    var(--color-indice-digitale) 0 20%, var(--color-2) 20% 40%, var(--color-5) 40% 60%,
     var(--color-13) 60% 80%, var(--color-4) 80% 100%);
 }
 

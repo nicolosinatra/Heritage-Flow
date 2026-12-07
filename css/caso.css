@@ -440,7 +440,7 @@
 /* Nella legenda (fuori dagli indici) il punto del caso ha uno spicchio
    per ogni colore degli indici (css/style.css) */
 .caso__scala-punto--caso.caso__scala-punto--legenda {
-  background: conic-gradient(var(--color-main-light) 0 20%, var(--color-2) 0 40%,
+  background: conic-gradient(var(--color-indice-digitale) 0 20%, var(--color-2) 0 40%,
     var(--color-5) 0 60%, var(--color-13) 0 80%, var(--color-4) 0);
 }
 .caso__scala-punto--media { background: var(--color-light); }

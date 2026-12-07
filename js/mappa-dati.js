@@ -66,7 +66,7 @@ window.HF_MAPPA = {
      quelli della pagina Info e della scheda (.indice--*, .barra--* in
      css/style.css): se cambiano, vanno cambiati in entrambi i posti */
   indici: [
-    { id: "digitale",      campo: "indice_digitale",      etichetta: "Digitale",           breve: "Digitale",    colore: "--color-main-light" },
+    { id: "digitale",      campo: "indice_digitale",      etichetta: "Digitale",           breve: "Digitale",    colore: "--color-indice-digitale" },
     { id: "esperienza",    campo: "indice_esperienza",    etichetta: "Esperienza",         breve: "Esperienza",  colore: "--color-2" },
     { id: "accessibilita", campo: "indice_accessibilita", etichetta: "Accessibilità", breve: "Accessib.",   colore: "--color-5" },
     { id: "ecosistema",    campo: "indice_ecosistema",    etichetta: "Rete territoriale",  breve: "Rete terr.",  colore: "--color-13" },
