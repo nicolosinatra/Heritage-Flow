@@ -165,16 +165,33 @@
   margin-bottom: calc(var(--space-fixed-xxs) - var(--space-fixed-xs));
 }
 
+/* XS: il nome occupa tutta la larghezza (entro i margini) e la riga sotto
+   (periodo, luogo) è più distante: 16px (il row-gap) invece di 8px */
+@media (max-width: 575.98px) {
+  .archivio__nome {
+    max-width: none;
+    margin-bottom: 0;
+  }
+}
+
 /* Nome: link alla scheda del caso studio (caso.html) */
 .archivio__link {
   color: inherit;
   text-decoration: none;
 }
 
-.archivio__link:hover {
+.archivio__link:active {
   text-decoration: underline;
   text-decoration-thickness: var(--border-width);
   text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .archivio__link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-width);
+    text-underline-offset: 0.2em;
+  }
 }
 
 .archivio__link:focus-visible {
@@ -503,17 +520,35 @@
 
   /* Sopra una pillola si colora solo la pillola (filtra, non apre la
      scheda); altrove si colora tutta la riga, pillole comprese */
-  .archivio:not(.archivio--griglia) .archivio__voce:hover:not(:has(.chip--filtro:hover)) {
+  .archivio:not(.archivio--griglia) .archivio__voce:active:not(:has(.chip--filtro:active)) {
     background: var(--color-9);
   }
 
-  .archivio:not(.archivio--griglia) .archivio__voce:hover:not(:has(.chip--filtro:hover)) :is(.archivio__nome, .chip--filtro) {
+  @media (hover: hover) {
+    .archivio:not(.archivio--griglia) .archivio__voce:hover:not(:has(.chip--filtro:hover)) {
+      background: var(--color-9);
+    }
+  }
+
+  .archivio:not(.archivio--griglia) .archivio__voce:active:not(:has(.chip--filtro:active)) :is(.archivio__nome, .chip--filtro) {
     background: var(--color-9);
+  }
+
+  @media (hover: hover) {
+    .archivio:not(.archivio--griglia) .archivio__voce:hover:not(:has(.chip--filtro:hover)) :is(.archivio__nome, .chip--filtro) {
+      background: var(--color-9);
+    }
   }
 
   /* Il nome non si sottolinea: si colora già tutta la riga */
-  .archivio:not(.archivio--griglia) .archivio__link:hover {
+  .archivio:not(.archivio--griglia) .archivio__link:active {
     text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .archivio:not(.archivio--griglia) .archivio__link:hover {
+      text-decoration: none;
+    }
   }
 }
 
@@ -655,9 +690,15 @@
   background: url("../assets/archivio/comprimi.svg") center / contain no-repeat;
 }
 
-.filtri__comprimi:hover::before,
-.filtri__comprimi:focus-visible::before {
+.filtri__comprimi:focus-visible::before,
+.filtri__comprimi:active::before {
   background-image: url("../assets/archivio/comprimi-hover.svg");
+}
+
+@media (hover: hover) {
+  .filtri__comprimi:hover::before {
+    background-image: url("../assets/archivio/comprimi-hover.svg");
+  }
 }
 
 .filtri__comprimi span {
@@ -853,9 +894,15 @@
   transition: background-color 150ms ease;
 }
 
-.chip--filtro:hover,
-.chip--filtro[aria-pressed="true"] {
+.chip--filtro[aria-pressed="true"],
+.chip--filtro:active {
   background: var(--color-9);
+}
+
+@media (hover: hover) {
+  .chip--filtro:hover {
+    background: var(--color-9);
+  }
 }
 
 .chip--filtro:focus-visible {

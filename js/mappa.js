@@ -771,8 +771,9 @@
 
   function bindHighlight() {
     root.querySelectorAll(".mappa__steps [data-id]").forEach(function (node) {
-      node.addEventListener("mouseenter", function () { highlight(node.dataset.id); });
-      node.addEventListener("mouseleave", function () { highlight(null); });
+      // solo con il mouse: sui touch il tap lascerebbe la riga colorata
+      node.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") highlight(node.dataset.id); });
+      node.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") highlight(null); });
     });
   }
 

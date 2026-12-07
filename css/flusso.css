@@ -269,9 +269,16 @@
   transition: background-color 200ms ease, color 200ms ease;
 }
 
-.flusso__link:hover {
+.flusso__link:active {
   background: var(--color-main-light);   /* come "Genera" nella Mappa */
   color: var(--color-dark);
+}
+
+@media (hover: hover) {
+  .flusso__link:hover {
+    background: var(--color-main-light);   /* come "Genera" nella Mappa */
+    color: var(--color-dark);
+  }
 }
 
 .flusso__link:focus-visible {

@@ -155,8 +155,10 @@
 }
 
 /* Passandoci sopra gli altri casi si attenuano */
-.timeline__casi:has(.timeline__barra:hover) .timeline__barra:not(:hover) {
-  opacity: 0.4;
+@media (hover: hover) {
+  .timeline__casi:has(.timeline__barra:hover) .timeline__barra:not(:hover) {
+    opacity: 0.4;
+  }
 }
 
 .timeline__barra {

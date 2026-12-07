@@ -220,8 +220,14 @@
 }
 
 /* Passandoci sopra (per sostituire la voce) si riempie del colore del campo */
-.genera__pillola:not(:disabled):hover .genera__pillola-testo {
+.genera__pillola:not(:disabled):active .genera__pillola-testo {
   background: var(--genera-colore);
+}
+
+@media (hover: hover) {
+  .genera__pillola:not(:disabled):hover .genera__pillola-testo {
+    background: var(--genera-colore);
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -424,10 +430,17 @@
   padding-inline: var(--space-s);
 }
 
-.genera__opzione:hover,
-.genera__opzione[aria-pressed="true"] {
+.genera__opzione[aria-pressed="true"],
+.genera__opzione:active {
   border-color: var(--color-border);
   background: var(--genera-colore);
+}
+
+@media (hover: hover) {
+  .genera__opzione:hover {
+    border-color: var(--color-border);
+    background: var(--genera-colore);
+  }
 }
 
 /* Invito + "Genera" */
@@ -447,9 +460,16 @@
   transition: background-color 200ms ease, color 200ms ease;
 }
 
-.genera__bottone:hover {
+.genera__bottone:active {
   background: var(--color-main-light);
   color: var(--color-dark);
+}
+
+@media (hover: hover) {
+  .genera__bottone:hover {
+    background: var(--color-main-light);
+    color: var(--color-dark);
+  }
 }
 
 /* --------------------------------------------------------------------------

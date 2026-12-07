@@ -207,8 +207,14 @@
    grande di un caso singolo (lato in js/mappa.js) */
 
 .mappa__cluster.is-highlighted,
-.mappa__cluster:hover {
+.mappa__cluster:active {
   transform: scale(1.15);
+}
+
+@media (hover: hover) {
+  .mappa__cluster:hover {
+    transform: scale(1.15);
+  }
 }
 
 .mappa__cluster:focus-visible {
@@ -298,8 +304,10 @@
 }
 
 /* Sulla freccia si colora solo il suo cerchio, non la riga */
-.enti li.is-highlighted:has(.enti__scheda:hover) {
-  background: transparent;
+@media (hover: hover) {
+  .enti li.is-highlighted:has(.enti__scheda:hover) {
+    background: transparent;
+  }
 }
 
 /* Nome e provincia: pulsante che fa zoom sul caso studio (js/mappa.js) */
@@ -333,8 +341,14 @@
   transition: background-color 200ms ease;
 }
 
-.enti__scheda:hover {
+.enti__scheda:active {
   background-color: var(--color-9);
+}
+
+@media (hover: hover) {
+  .enti__scheda:hover {
+    background-color: var(--color-9);
+  }
 }
 
 .enti__zoom:focus-visible,
@@ -752,8 +766,14 @@
   transition: border-color 200ms ease;
 }
 
-.mappa__avanti:hover {
+.mappa__avanti:active {
   border-color: var(--color-border);
+}
+
+@media (hover: hover) {
+  .mappa__avanti:hover {
+    border-color: var(--color-border);
+  }
 }
 
 .mappa__avanti:focus-visible {
@@ -915,8 +935,14 @@
 
 /* Al passaggio del mouse la riga del titolo si riempie del colore della
    rete nel grafico (js/mappa.js) */
-.mappa__popup-titolo:hover {
+.mappa__popup-titolo:active {
   background: var(--sezione-colore, var(--color-9));
+}
+
+@media (hover: hover) {
+  .mappa__popup-titolo:hover {
+    background: var(--sezione-colore, var(--color-9));
+  }
 }
 
 .mappa__popup-elenco {
@@ -943,8 +969,14 @@
   text-underline-offset: 0.2em;
 }
 
-.mappa__popup-link:hover {
+.mappa__popup-link:active {
   color: var(--color-main);
+}
+
+@media (hover: hover) {
+  .mappa__popup-link:hover {
+    color: var(--color-main);
+  }
 }
 
 /* --------------------------------------------------------------------------

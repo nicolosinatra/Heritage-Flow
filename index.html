@@ -6,6 +6,7 @@
   <title>Heritage Flow</title>
   <meta name="description" content="Una piattaforma per la lettura del patrimonio culturale e creativo in Emilia-Romagna">
 
+  <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/home.css">
 </head>
@@ -13,7 +14,8 @@
   <!-- data-state: "default" | "sx" | "dx" (aggiornato da js/home.js) -->
   <main class="home" data-state="default">
 
-    <!-- Mappa di sfondo -->
+    <!-- Mappa di sfondo: Mapbox (js/home-mappa.js, prova), l'immagine resta
+         finché la mappa non è pronta o se Mapbox non si carica -->
     <div class="home__map" aria-hidden="true">
       <img src="assets/img/Mappa.jpg" alt="">
     </div>
@@ -62,6 +64,9 @@
 
   <!-- test connessione github -->
 
+  <script src="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.js"></script>
+  <script src="js/mapbox-config.js"></script>
+  <script src="js/home-mappa.js"></script>
   <script src="js/home.js"></script>
 </body>
 </html>

@@ -267,6 +267,34 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* XS: le sfumature ai lati (1%, meno di 6px) si allargano a 8px */
+@media (max-width: 575.98px) {
+  .page {
+    background-image: linear-gradient(
+      90deg,
+      var(--color-9) 0,
+      var(--color-light) 8px,
+      var(--color-light) calc(100% - 8px),
+      var(--color-9) 100%
+    );
+  }
+
+  /* In alto le sfumature svaniscono nel chiaro (sotto la barra di Safari,
+     che ha un colore unito, non c'è più il taglio netto). Fissa allo
+     schermo, alta quanto la fascia della navbar, sotto la navbar (z 10) */
+  .page::before {
+    content: "";
+    position: fixed;
+    z-index: 9;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(var(--space-fixed-xs) * 2 + var(--navbar-height));
+    background: linear-gradient(to bottom, var(--color-light), rgb(245 245 245 / 0));
+    pointer-events: none;
+  }
+}
+
 .page *,
 .page *::before,
 .page *::after {
@@ -516,36 +544,94 @@
   outline-offset: calc(var(--border-width-strong) * -1);
 }
 
-/* Mobile, menu aperto: la barra delle voci si comprime mentre il menu
-   si espande fino a occupare la riga (flex-grow 1 → 0 e 0 → 1 insieme,
-   così la somma resta costante e il movimento è continuo). Al secondo
-   click lo stesso movimento al contrario */
+/* Mobile, menu aperto: la voce della pagina resta sempre al suo posto,
+   visibile; il menu le si allarga intorno (verso sinistra, fino a occupare
+   la riga) e si allunga verso il basso. Il pannello si posiziona sulla
+   navbar (non sul contenitore da 80px) e anima il bordo sinistro.
+   In due tempi: 1. il menu si espande, 2. le voci compaiono (dissolvenza
+   di --navbar-fade). Chiudendo al contrario: le voci svaniscono, poi il
+   menu si richiude */
 @media (max-width: 767px) {
+  .navbar {
+    --navbar-fade: calc(var(--navbar-duration) * 2 / 3);
+    /* il rettangolo del menu: più veloce (240ms) e con un'uscita morbida
+       (parte deciso e rallenta all'arrivo) */
+    --navbar-menu-duration: calc(var(--navbar-duration) * 0.8);
+    --navbar-menu-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* La voce della pagina sopra il pannello del menu */
   .navbar__links {
-    overflow: hidden;
-    transition: flex-grow var(--navbar-duration) var(--navbar-ease),
-                margin-right var(--navbar-duration) var(--navbar-ease),
-                visibility 0s linear;
+    position: relative;
+    z-index: 2;
   }
 
-  .navbar--open .navbar__links {
-    flex-grow: 0;
-    margin-right: calc(-1 * var(--space-fixed-xs)); /* annulla il gap */
-    visibility: hidden; /* a fine animazione: voci non raggiungibili col Tab */
-    transition: flex-grow var(--navbar-duration) var(--navbar-ease),
-                margin-right var(--navbar-duration) var(--navbar-ease),
-                visibility 0s linear var(--navbar-duration);
+  .navbar__menu-box {
+    position: static;
   }
 
-  .navbar--open .navbar__menu-box {
-    flex-grow: 1;
+  /* chiuso: largo quanto il pulsante; si richiude (in diagonale) dopo che
+     le voci sono svanite */
+  .navbar__menu-panel {
+    z-index: 1;
+    top: var(--space-fixed-xs);   /* il padding in alto della navbar */
+    left: calc(100% - var(--navbar-menu-width));
+    transition: left var(--navbar-menu-duration) var(--navbar-menu-ease) var(--navbar-fade),
+                grid-template-rows var(--navbar-menu-duration) var(--navbar-menu-ease) var(--navbar-fade);
+  }
+
+  .navbar__dropdown {
+    transition: visibility 0s linear calc(var(--navbar-fade) + var(--navbar-menu-duration));
+  }
+
+  .navbar__dropdown-links {
+    opacity: 0;
+    transition: opacity var(--navbar-fade) ease;
+  }
+
+  /* aperto: prima il menu si espande (subito), poi compaiono le voci */
+  .navbar--open .navbar__menu-panel {
+    left: 0;
+    transition: left var(--navbar-menu-duration) var(--navbar-menu-ease),
+                grid-template-rows var(--navbar-menu-duration) var(--navbar-menu-ease);
+  }
+
+  .navbar--open .navbar__dropdown-links {
+    opacity: 1;
+    transition: opacity var(--navbar-fade) ease var(--navbar-menu-duration);
+  }
+
+  /* Le voci salgono nella riga della X (margine negativo, niente spazio
+     sopra): la prima è quella della pagina, nascosta ma al suo posto, sotto
+     la voce della barra; sotto le altre. Il pulsante resta largo solo
+     quanto la X, a destra e sopra le voci, così si può ancora cliccare */
+  .navbar__menu-item[aria-current="page"] {
+    order: -1;
+    visibility: hidden;
+  }
+
+  .navbar__dropdown {
+    margin-top: calc(-1 * var(--navbar-height));
+  }
+
+  .navbar__dropdown-links {
+    padding-top: 0;
+  }
+
+  .navbar__menu {
+    z-index: 1;
+    justify-self: end;
+    width: var(--navbar-menu-width);
   }
 }
 
 /* Le voci della navbar copiate nel menu (js/navbar.js) servono solo su
-   mobile, dove nella barra si vede solo la voce corrente */
+   mobile, dove nella barra si vede solo la voce corrente. Al contrario la
+   voce del menu copiata nella barra (Info, About: js/navbar.js) serve solo
+   su mobile, al posto del logo */
 @media (min-width: 768px) {
-  .navbar__menu-item--mobile {
+  .navbar__menu-item--mobile,
+  .navbar__item--menu {
     display: none;
   }
 }
@@ -917,8 +1003,14 @@
   text-underline-offset: 0.2em;
 }
 
-.esempio__link:hover {
+.esempio__link:active {
   color: var(--color-main);
+}
+
+@media (hover: hover) {
+  .esempio__link:hover {
+    color: var(--color-main);
+  }
 }
 
 .esempio__link:focus-visible {

@@ -14,6 +14,11 @@
 (function () {
   "use strict";
 
+  // Safari su iPhone applica :active (il colore durante il tocco, al posto
+  // di :hover che sui touch resta dopo il tap: css con @media (hover: hover))
+  // solo se la pagina ascolta i tocchi
+  document.addEventListener("touchstart", function () {}, { passive: true });
+
   var navbar = document.querySelector(".navbar");
   var button = navbar && navbar.querySelector(".navbar__menu");
   if (!button) return;
@@ -23,6 +28,25 @@
   var items = navbar.querySelectorAll(".navbar__item");
   var initialCurrent = navbar.querySelector('.navbar__item[aria-current="page"]');
   var navigating = false;
+
+  /* ------------------------------------------------------------------------
+     Pagina del menu (Info, About): su mobile la sua voce, con il pallino,
+     va nella barra al posto del logo (nascosta da M in su, css/style.css)
+     ------------------------------------------------------------------------ */
+  var linksBar = navbar.querySelector(".navbar__links");
+  var correnteMenu = menuLinks && menuLinks.querySelector('.navbar__menu-item[aria-current="page"]');
+  if (!initialCurrent && correnteMenu && linksBar) {
+    var voceBarra = document.createElement("a");
+    voceBarra.className = "navbar__item navbar__item--menu text-menu";
+    voceBarra.href = correnteMenu.getAttribute("href");
+    voceBarra.innerHTML = correnteMenu.innerHTML;
+    voceBarra.setAttribute("aria-current", "page");
+    linksBar.appendChild(voceBarra);
+    voceBarra.addEventListener("click", function (event) {
+      // già nella pagina: non serve ricaricarla
+      if (event.button === 0 && !event.metaKey && !event.ctrlKey) event.preventDefault();
+    });
+  }
 
   /* ------------------------------------------------------------------------
      Copie delle voci della navbar in cima al menu (visibili solo su mobile)
@@ -79,8 +103,11 @@
      voce cliccata diventa la corrente (desktop: si espande con il pallino e
      quella di prima si comprime). Finita l'animazione si apre la pagina.
      ------------------------------------------------------------------------ */
+  // Solo le voci della barra: le copie nel menu restano come sono, così la
+  // voce corrente non cambia posto (in cima al menu su mobile) mentre il
+  // menu si chiude
   function setCurrent(index) {
-    [items, mobileItems].forEach(function (list) {
+    [items].forEach(function (list) {
       Array.prototype.forEach.call(list, function (el, i) {
         if (i === index) el.setAttribute("aria-current", "page");
         else el.removeAttribute("aria-current");
@@ -88,11 +115,20 @@
     });
   }
 
-  // Durata della transizione, letta dalla variabile CSS --navbar-duration
+  // Durata della transizione, letta dalla variabile CSS --navbar-duration;
+  // su mobile chiudendo prima svaniscono le voci (--navbar-fade)
+  function msDi(nome) {
+    var el = document.createElement("div");
+    el.style.transitionDuration = "var(" + nome + ", 0s)";
+    navbar.appendChild(el);
+    var value = getComputedStyle(el).transitionDuration;
+    el.remove();
+    var n = parseFloat(value) || 0;
+    return /ms$/.test(value) ? n : n * 1000;
+  }
+
   function transitionDuration() {
-    var value = getComputedStyle(navbar).getPropertyValue("--navbar-duration").trim();
-    var ms = parseFloat(value) || 0;
-    return /ms$/.test(value) ? ms : ms * 1000;
+    return msDi("--navbar-duration") + msDi("--navbar-fade");
   }
 
   // index: posizione tra le voci della navbar (-1 per Info, About, …)

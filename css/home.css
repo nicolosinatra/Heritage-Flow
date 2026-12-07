@@ -78,6 +78,28 @@ body {
   object-position: center;
 }
 
+/* Prova: mappa Mapbox al posto dell'immagine (js/home-mappa.js). Sta
+   sopra l'immagine, invisibile finché non è disegnata; poi l'immagine si
+   nasconde. Non interattiva; pulsanti, logo e attribuzione nascosti */
+.home__mapbox {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.home__map--mapbox .home__mapbox {
+  opacity: 1;
+}
+
+.home__map--mapbox img {
+  visibility: hidden;
+}
+
+.home__map .mapboxgl-control-container {
+  display: none;
+}
+
 /* Dissolvenza chiara: da --color-light a trasparente, in diagonale */
 .home__fade {
   position: absolute;
@@ -271,6 +293,11 @@ body {
 
   .home__label {
     font-size: var(--text-h3-size);
+  }
+
+  /* Cursore un po' più largo: 25% dello switch (24px) invece del 16% */
+  .switch {
+    --thumb-w: calc(var(--home-switch-width) * 0.25);
   }
 
   /* Mobile: pagina bloccata, nessuno scorrimento verticale (né rimbalzo)
