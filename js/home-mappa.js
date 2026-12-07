@@ -69,10 +69,17 @@
     });
   });
 
+  // Desktop (da L): un po' più vicino alla regione
+  var desktop = window.matchMedia("(min-width: 992px)");
+  var ZOOM_DESKTOP = 0.2;   // livelli di zoom in più
+
   function inquadra() {
     map.resize();
     map.fitBounds(REGIONE, { padding: margini(), animate: false });
+    if (desktop.matches) map.setZoom(map.getZoom() + ZOOM_DESKTOP);
   }
+
+  inquadra();
 
   var attesa = null;
   window.addEventListener("resize", function () {

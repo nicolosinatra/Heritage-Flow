@@ -1122,6 +1122,20 @@
     flex-grow: 0;
     width: var(--navbar-menu-open-width);
   }
+
+  /* Passando con il mouse su una voce che porta a un'altra pagina, la voce
+     si allarga leggermente (flex-grow +0.15, con la transizione della
+     voce); la voce della pagina corrente resta com'è */
+  @media (hover: hover) {
+    .navbar:not(.navbar--open) .navbar__item:not([aria-current="page"]):hover {
+      flex-grow: 0.65;
+    }
+
+    /* il logo, quando la pagina è Mappa o Archivio, è già a 0.65 */
+    .navbar:not(.navbar--open) .navbar__links:has(.navbar__item--secondary[aria-current="page"]) .navbar__item--logo:hover {
+      flex-grow: 0.8;
+    }
+  }
 }
 
 /* --------------------------------------------------------------------------
