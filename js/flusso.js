@@ -58,7 +58,7 @@
   var TAPPE = [
     {
       id: "patrimonio", nome: "Patrimonio", colore: colore("patrimonio"),
-      testo: "Quale patrimonio? Come prima cosa si sceglie almeno una voce tra tipologia, natura e dimensione, con la possibilità di combinarle tra loro.",
+      testo: "Il primo step consiste nella scelta di almeno una voce tra quelle presenti all'interno di tipologia, natura e dimensione del patrimonio, con la possibilità di combinarle tra loro.",
       voci: [
         { titolo: "Tipologia", righe: [{ opzioni: gruppo("patrimonio", 0), scelte: ESEMPIO.tipologia }] },
         { titolo: "Natura", righe: [{ opzioni: gruppo("patrimonio", 2), scelte: ESEMPIO.natura }] },
@@ -67,7 +67,7 @@
     },
     {
       id: "tempo", nome: "Periodo temporale", colore: colore("periodo"),
-      testo: "In quale periodo? Un intervallo: prima il secolo, poi il decennio di inizio e di fine, fino a oggi. Vengono inclusi i casi studio attivi in almeno un anno dell’intervallo.",
+      testo: "Qui viene richiesto di indicare un intervallo: prima il secolo, poi il decennio di inizio e di fine, fino a oggi. Vengono inclusi i casi studio attivi in almeno un anno dell’intervallo.",
       voci: [
         { titolo: "Periodo", righe: [
           { etichetta: "secolo", opzioni: inizi, scelte: [ESEMPIO.secolo] },
@@ -78,7 +78,7 @@
     },
     {
       id: "filiera", nome: "Filiera", colore: colore("settore"),
-      testo: "Quale filiera? Si può scegliere il macrosettore, il settore di attività, o entrambi, a cui appartengono i patrimoni.",
+      testo: "In questa sezione si può scegliere il macrosettore e/o il settore di attività a cui appartengono i patrimoni.",
       voci: [
         { titolo: "Macrosettore", righe: [{ opzioni: gruppo("settore", 0), scelte: [] }] },
         { titolo: "Settore", righe: [{ opzioni: gruppo("settore", 1), scelte: ESEMPIO.settore }] }
@@ -86,7 +86,7 @@
     },
     {
       id: "utenti", nome: "Utenti", colore: colore("utenti"),
-      testo: "Per chi? Le tipologie di pubblico e le fasce di età a cui si rivolge il flow.",
+      testo: "Infine si può decidere quali patrimoni prendere in considerazione in relazione alle tipologie di pubblico e alle fasce di età.",
       voci: [
         { titolo: "Tipologie", righe: [{ opzioni: gruppo("utenti", 0), scelte: [] }] },
         { titolo: "Fasce d’età", righe: [{ opzioni: gruppo("utenti", 1), scelte: ESEMPIO.eta }] }
@@ -179,7 +179,7 @@
   var nomeFlow = crea("h2", "flusso__nome text-h2-brukt", "FLOW");
   var corpo = crea("div", "flusso__esito-testo");
   corpo.appendChild(crea("p", "flusso__testo text-body",
-    "La mappa mostra i casi studio che rispettano tutte le scelte (per ogni voce basta una delle opzioni scelte) e li collega in un itinerario. Con le scelte dell’esempio avremmo generato:"));
+    "Le scelte fatte formano un flow, comprendente i casi studio che rispettano i parametri selezionati e li mostra su una mappa. Con le scelte dell’esempio avremmo generato:"));
   corpo.appendChild(crea("p", "flusso__frase text-h4", FRASE));
   var link = crea("a", "flusso__link text-button", "Genera il tuo flow");
   link.href = "mappa.html";

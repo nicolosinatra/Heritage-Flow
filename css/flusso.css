@@ -193,9 +193,11 @@
   gap: var(--space-fixed-xxs);
 }
 
+/* Su mobile le opzioni vanno a capo: l'etichetta (secolo, dal, al) resta in
+   alto, allineata al testo della prima fila di chip */
 .flusso__riga {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-fixed-xs);
 }
 
@@ -219,6 +221,7 @@
 .flusso__etichetta {
   flex: none;
   width: 4em;
+  padding-top: var(--space-fixed-xxs);
   opacity: var(--opacity-muted);
 }
 
@@ -297,6 +300,14 @@
 
   .flusso__schema {
     padding-left: calc(var(--space-l) + var(--space-xl));
+  }
+
+  .flusso__riga {
+    align-items: center;
+  }
+
+  .flusso__etichetta {
+    padding-top: 0;
   }
 }
 
