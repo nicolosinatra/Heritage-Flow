@@ -102,8 +102,14 @@
            h2.archivio__nome                      titolo
            p.archivio__campo--breve               periodo / luogo
            div.archivio__gruppo + h3 + contenuto  gli altri campi (tag o testo) -->
-    <div class="archivio__tabella archivio__scorre">
-      <ul class="archivio__lista" aria-busy="true"></ul>
+    <!-- .archivio__fondo-riga: il fondo colorato della riga sotto il mouse,
+         fuori dalla maschera della tabella, così le sfumature ai bordi
+         passano al colore della riga e non al fondo della pagina -->
+    <div class="archivio__corpo">
+      <div class="archivio__fondo-riga" aria-hidden="true"></div>
+      <div class="archivio__tabella archivio__scorre">
+        <ul class="archivio__lista" aria-busy="true"></ul>
+      </div>
     </div>
 
     <!-- L/XL, tabella più larga dello schermo: frecce che compaiono con il

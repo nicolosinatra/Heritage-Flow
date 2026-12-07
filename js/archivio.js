@@ -353,6 +353,53 @@
   }
 
   /* ------------------------------------------------------------------------
+     Fondo della riga sotto il mouse (o il dito): i .archivio__fondo-riga
+     stanno dietro la tabella, fuori dalla sua maschera. Cambiando riga, il
+     fondo della riga lasciata perde .is-attivo e svanisce (500ms, CSS);
+     sulla riga nuova va un altro fondo, quello lasciato da più tempo (sono
+     FONDI, così anche passando veloce su più righe ognuna svanisce da sé).
+     Quando si vede lo decide il CSS (:hover / :active)
+     ------------------------------------------------------------------------ */
+  var corpo = main.querySelector(".archivio__corpo");
+  var FONDI = 4;
+  var fondi = [corpo.querySelector(".archivio__fondo-riga")];
+  while (fondi.length < FONDI) {
+    fondi.push(corpo.insertBefore(fondi[0].cloneNode(false), fondi[0]));
+  }
+  var fondoAttivo = null;
+  var rigaSotto = null;
+
+  function posizionaFondo(fondo, riga) {
+    var r = riga.getBoundingClientRect();
+    fondo.style.setProperty("--riga-y", (r.top - corpo.getBoundingClientRect().top) + "px");
+    fondo.style.setProperty("--riga-alto", r.height + "px");
+  }
+
+  function seguiRiga(e) {
+    var riga = e.target.closest && e.target.closest(".archivio__voce");
+    if (!riga) return;
+    if (riga === rigaSotto) {
+      // stessa riga (es. tocco dopo un ridisegno): solo la posizione
+      if (e.type === "pointerdown" && fondoAttivo) posizionaFondo(fondoAttivo, riga);
+      return;
+    }
+    rigaSotto = riga;
+    if (fondoAttivo) fondoAttivo.classList.remove("is-attivo");
+    // il fondo lasciato da più tempo è il primo dell'elenco
+    fondoAttivo = fondi.shift();
+    fondi.push(fondoAttivo);
+    posizionaFondo(fondoAttivo, riga);
+    fondoAttivo.classList.add("is-attivo");
+  }
+
+  lista.addEventListener("pointerover", seguiRiga);
+  lista.addEventListener("pointermove", seguiRiga);
+  lista.addEventListener("pointerdown", seguiRiga);
+  // Fuori dalla tabella il fondo svanisce (CSS, niente :hover); rientrando
+  // sulla stessa riga ne compare uno nuovo
+  lista.addEventListener("pointerleave", function () { rigaSotto = null; });
+
+  /* ------------------------------------------------------------------------
      Tag nella tabella come filtri: click = mostra solo i casi con quel
      valore (il tag resta colorato); secondo click = filtro tolto
      ------------------------------------------------------------------------ */

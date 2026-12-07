@@ -504,13 +504,11 @@
 
   .archivio:not(.archivio--griglia) .archivio__voce {
     cursor: pointer;
-    transition: background-color 150ms ease;
   }
 
   .archivio:not(.archivio--griglia) .archivio__nome {
     margin-left: calc(-1 * var(--space-fixed-xxs));
     padding-left: var(--space-fixed-xxs);
-    transition: background-color 150ms ease;
   }
 
   .archivio:not(.archivio--griglia) .archivio__intestazioni > :first-child {
@@ -519,24 +517,64 @@
   }
 
   /* Sopra una pillola si colora solo la pillola (filtra, non apre la
-     scheda); altrove si colora tutta la riga, pillole comprese */
-  .archivio:not(.archivio--griglia) .archivio__voce:active:not(:has(.chip--filtro:active)) {
+     scheda); altrove si colora tutta la riga, pillole comprese.
+     Il colore arriva subito; lasciando la riga torna a Light in 500ms
+     (--archivio-uscita). La transizione è quella dello stato di arrivo:
+     500ms sullo stato normale, nessuna su quello colorato.
+
+     Il fondo della riga non è sulla riga ma in .archivio__fondo-riga, dietro
+     la tabella e fuori dalla sua maschera: le voci che si dissolvono ai
+     bordi passano al colore della riga, non al fondo della pagina.
+     Sono più d'uno (js/archivio.js ne aggiunge altri): ognuno va
+     all'altezza di una riga (--riga-y, --riga-alto). Quello della riga
+     sotto il mouse ha .is-attivo; quello della riga lasciata svanisce
+     mentre un altro compare sulla riga nuova.
+     Niente :has() dentro :has() (non valido: la regola verrebbe scartata) */
+  .archivio:not(.archivio--griglia) .archivio__corpo {
+    --archivio-uscita: 500ms;
+    position: relative;
+  }
+
+  .archivio:not(.archivio--griglia) .archivio__fondo-riga {
+    position: absolute;
+    top: var(--riga-y, 0);
+    right: 0;
+    left: 0;
+    height: var(--riga-alto, 0);
+    opacity: 0;
     background: var(--color-9);
+    transition: opacity var(--archivio-uscita) ease;
+  }
+
+  .archivio:not(.archivio--griglia) .archivio__corpo:has(.archivio__voce:active):not(:has(.chip--filtro:active)) .archivio__fondo-riga.is-attivo {
+    opacity: 1;
+    transition: none;
   }
 
   @media (hover: hover) {
-    .archivio:not(.archivio--griglia) .archivio__voce:hover:not(:has(.chip--filtro:hover)) {
-      background: var(--color-9);
+    .archivio:not(.archivio--griglia) .archivio__corpo:has(.archivio__voce:hover):not(:has(.chip--filtro:hover)) .archivio__fondo-riga.is-attivo {
+      opacity: 1;
+      transition: none;
     }
+  }
+
+  .archivio:not(.archivio--griglia) .archivio__voce :is(.archivio__nome, .chip--filtro) {
+    transition: background-color var(--archivio-uscita) ease;
+  }
+
+  .archivio:not(.archivio--griglia) .archivio__voce .chip--filtro:is(:hover, :active) {
+    transition: none;
   }
 
   .archivio:not(.archivio--griglia) .archivio__voce:active:not(:has(.chip--filtro:active)) :is(.archivio__nome, .chip--filtro) {
     background: var(--color-9);
+    transition: none;
   }
 
   @media (hover: hover) {
     .archivio:not(.archivio--griglia) .archivio__voce:hover:not(:has(.chip--filtro:hover)) :is(.archivio__nome, .chip--filtro) {
       background: var(--color-9);
+      transition: none;
     }
   }
 
