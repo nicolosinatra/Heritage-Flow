@@ -143,6 +143,36 @@ body {
   height: auto;
 }
 
+/* Logo mobile (Figma, frame largo 500): HERITAGE da un margine all'altro
+   (16px dal bordo, --space-fixed-xs), FLOW centrato sotto; larghezza di
+   FLOW e spazio tra le righe in proporzione a HERITAGE come in Figma
+   (460 : 227.5 : 22) */
+.logo__mobile {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .logo__picture {
+    display: none;
+  }
+
+  .logo__mobile {
+    --logo-larghezza: calc(100vw - 2 * var(--space-fixed-xs));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--logo-larghezza) * 22 / 460);
+  }
+
+  .logo .logo__heritage {
+    width: var(--logo-larghezza);
+  }
+
+  .logo .logo__flow {
+    width: calc(var(--logo-larghezza) * 227.527 / 460);
+  }
+}
+
 .home__description {
   right: min(var(--home-margin-x), var(--space-xs));
   left: min(var(--home-margin-x), var(--space-xs));

@@ -25,11 +25,17 @@
 
     <header class="home__header">
       <h1 class="logo" aria-label="Heritage Flow">
-        <picture>
+        <picture class="logo__picture">
           <!-- Fino al layout M (< 992px): logo small su più righe -->
           <source media="(max-width: 991px)" srcset="assets/logo/logo-small.svg">
           <img src="assets/logo/logo.svg" alt="">
         </picture>
+        <!-- Mobile (< 768px, Figma: "Heritage Flow" mobile): HERITAGE quasi
+             da bordo a bordo, FLOW centrato sotto -->
+        <span class="logo__mobile">
+          <img class="logo__heritage" src="assets/logo/logo-mobile-heritage.svg" width="460" height="38" alt="">
+          <img class="logo__flow" src="assets/logo/logo-mobile-flow.svg" width="228" height="38" alt="">
+        </span>
       </h1>
 
       <p class="home__description text-h3">
