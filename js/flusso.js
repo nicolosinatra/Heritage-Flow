@@ -41,7 +41,7 @@
      scelte in ogni voce; la linea passa dalle voci con almeno una scelta */
   var ESEMPIO = {
     tipologia: ["artigianale", "industriale"],
-    natura: ["digitalizzato"],
+    forma: ["digitalizzato"],
     secolo: "1900",
     dal: "1920",
     al: "oggi",
@@ -58,16 +58,16 @@
   var TAPPE = [
     {
       id: "patrimonio", nome: "Patrimonio", colore: colore("patrimonio"),
-      testo: "Il primo step consiste nella scelta di almeno una voce tra quelle presenti all'interno di tipologia, natura e dimensione del patrimonio, con la possibilità di combinarle tra loro.",
+      testo: "Il primo step consiste nella scelta di almeno una voce tra quelle presenti all'interno di tipologia, forma e dimensione del patrimonio, con la possibilità di combinarle tra loro.",
       voci: [
         { titolo: "Tipologia", righe: [{ opzioni: gruppo("patrimonio", 0), scelte: ESEMPIO.tipologia }] },
-        { titolo: "Natura", righe: [{ opzioni: gruppo("patrimonio", 2), scelte: ESEMPIO.natura }] },
+        { titolo: "Forma", righe: [{ opzioni: gruppo("patrimonio", 2).slice().reverse(), scelte: ESEMPIO.forma }] },
         { titolo: "Dimensione", righe: [{ opzioni: gruppo("patrimonio", 1), scelte: [] }] }
       ]
     },
     {
       id: "tempo", nome: "Periodo temporale", colore: colore("periodo"),
-      testo: "Qui viene richiesto di indicare un intervallo: prima il secolo, poi il decennio di inizio e di fine, fino a oggi. Vengono inclusi i casi studio attivi in almeno un anno dell’intervallo.",
+      testo: "Qui viene richiesto di indicare un intervallo: prima il secolo, poi il decennio. Vengono inclusi i casi studio attivi in almeno un anno dell’intervallo.",
       voci: [
         { titolo: "Periodo", righe: [
           { etichetta: "secolo", opzioni: inizi, scelte: [ESEMPIO.secolo] },
@@ -88,16 +88,32 @@
       id: "utenti", nome: "Utenti", colore: colore("utenti"),
       testo: "Infine si può decidere quali patrimoni prendere in considerazione in relazione alle tipologie di pubblico e alle fasce di età.",
       voci: [
-        { titolo: "Tipologie", righe: [{ opzioni: gruppo("utenti", 0), scelte: [] }] },
+        // Senza articolo ("gli amatori" → "amatori"): in flow-campi.js servono alla frase di "Genera"
+        { titolo: "Tipologie", righe: [{ opzioni: gruppo("utenti", 0).map(function (v) {
+          return v.replace(/^((il|lo|la|i|gli|le)\s+|l[’']\s*)/i, "");
+        }), scelte: [] }] },
         { titolo: "Fasce d’età", righe: [{ opzioni: gruppo("utenti", 1), scelte: ESEMPIO.eta }] }
       ]
     }
   ];
 
-  var FRASE = "Flow sul patrimonio " + ESEMPIO.tipologia.join(" e ") + " " +
-    ESEMPIO.natura.join(" e ") + " dal " + ESEMPIO.dal +
-    (ESEMPIO.al === "oggi" ? " ad oggi" : " al " + ESEMPIO.al) +
-    " del settore " + ESEMPIO.settore.join(" e ") + " per " + ESEMPIO.eta.join(" e ");
+  /* Frase dell'esempio: testo e valori scelti, questi in chip col solo
+     contorno nel colore del loro campo (js/flow-campi.js) */
+  function elenco(valori, campoId) {
+    var out = [];
+    valori.forEach(function (v, i) {
+      if (i) out.push(" e ");
+      out.push({ testo: v, colore: colore(campoId) });
+    });
+    return out;
+  }
+  var FRASE = [].concat(
+    ["Flow sul patrimonio "], elenco(ESEMPIO.tipologia, "patrimonio"),
+    [" "], elenco(ESEMPIO.forma, "patrimonio"),
+    [" dal "], elenco([ESEMPIO.dal], "periodo"),
+    [ESEMPIO.al === "oggi" ? " ad " : " al "], elenco([ESEMPIO.al], "periodo"),
+    [" del settore "], elenco(ESEMPIO.settore, "settore"),
+    [" per "], elenco(ESEMPIO.eta, "utenti"));
 
   /* ------------------------------------------------------------------------
      Costruzione
@@ -180,7 +196,17 @@
   var corpo = crea("div", "flusso__esito-testo");
   corpo.appendChild(crea("p", "flusso__testo text-body",
     "Le scelte fatte formano un flow, comprendente i casi studio che rispettano i parametri selezionati e li mostra su una mappa. Con le scelte dell’esempio avremmo generato:"));
-  corpo.appendChild(crea("p", "flusso__frase text-h4", FRASE));
+  var frase = crea("p", "flusso__frase text-h4");
+  FRASE.forEach(function (pezzo) {
+    if (typeof pezzo === "string") {
+      frase.appendChild(document.createTextNode(pezzo));
+      return;
+    }
+    var chip = crea("span", "chip flusso__frase-chip", pezzo.testo);
+    chip.style.setProperty("--tappa-colore", "var(" + pezzo.colore + ")");
+    frase.appendChild(chip);
+  });
+  corpo.appendChild(frase);
   var link = crea("a", "flusso__link text-button", "Genera il tuo flow");
   link.href = "mappa.html";
   corpo.appendChild(link);
@@ -268,7 +294,7 @@
       if (!dopo) return;
       var qui = nodiDi(t);
       var prossimi = nodiDi(dopo).scelti;
-      // Più archi verso lo stesso nodo (es. Tipologia e Natura → Periodo):
+      // Più archi verso lo stesso nodo (es. Tipologia e forma → Periodo):
       // quello che parte più in alto resta all'esterno, gli altri hanno un
       // margine via via più stretto, così non si incrociano anche quando
       // il margine è poco (mobile)

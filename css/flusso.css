@@ -258,8 +258,23 @@
   gap: var(--space-s);
 }
 
+/* Interlinea: altezza di una chip (testo + 2 × 8px) più 4px tra le righe.
+   Sopra, oltre al gap della colonna, altro --space-s dal paragrafo */
 .flusso__frase {
   max-width: 840px;
+  margin-top: var(--space-s);
+  line-height: calc(var(--text-h4-size) * var(--text-h4-line-height) + 2 * var(--space-fixed-xxs) + var(--space-xxs));
+}
+
+/* Valori scelti nella frase: chip senza fondo, contorno di 2px nel colore
+   del campo (--tappa-colore impostato da js/flusso.js) */
+.flusso__frase-chip {
+  display: inline-block;
+  padding: calc(var(--space-fixed-xxs) - var(--border-width-strong))
+    calc(var(--space-fixed-xs) - var(--border-width-strong));
+  border: var(--border-width-strong) solid var(--tappa-colore);
+  background: none;
+  line-height: var(--text-h4-line-height);
 }
 
 .flusso__link {
