@@ -72,9 +72,13 @@
         </div>
         <ul class="legenda__set" data-legenda="potenziale" data-voci="classiPotenziale"></ul>
         <ul class="legenda__set" data-legenda="tipologia" data-voci="tipi"></ul>
-        <div class="legenda__set legenda__set--titolo" data-legenda="territorio">
-          <p class="legenda__titolo text-label">Aziende del settore automotive per comune</p>
-          <ul class="legenda__voci" data-voci="aziende"></ul>
+        <ul class="legenda__set" data-legenda="territorio" data-voci="reti"></ul>
+        <!-- Realtà automotive: tipologie presenti nei dati (js/mappa.js) e
+             trame dei comuni per numero di realtà -->
+        <div class="legenda__set legenda__set--titolo" data-legenda="aziende">
+          <ul class="legenda__voci" data-legenda-realta></ul>
+          <p class="legenda__titolo text-label">Realtà per comune</p>
+          <ul class="legenda__voci" data-voci="comuniRealta"></ul>
         </div>
         <ul class="legenda__set" data-legenda="eta" data-voci="eta"></ul>
         <ul class="legenda__set" data-legenda="indici" data-voci="indici"></ul>
@@ -112,8 +116,14 @@
 
       <section class="step" data-step="territorio" aria-labelledby="step-territorio">
         <h2 class="step__title text-h3" id="step-territorio">Relazioni con il territorio</h2>
-        <p class="step__testo text-body-small">Sulla mappa vengono mostrate quante aziende ci sono per ogni comune, messe a confronto con le reti attive di ciascun patrimonio: luoghi e istituzioni, stakeholder ed eventi con cui è collegato.</p>
+        <p class="step__testo text-body-small">Le reti attive di ciascun patrimonio: luoghi e istituzioni, stakeholder ed eventi con cui è collegato. Sulla mappa ogni patrimonio è una bolla divisa per tipo di rete, più grande se i collegamenti sono di più.</p>
         <figure class="step__viz" data-grafico="territorio"></figure>
+      </section>
+
+      <section class="step" data-step="aziende" aria-labelledby="step-aziende">
+        <h2 class="step__title text-h3" id="step-aziende">Le realtà dell’automotive sul territorio</h2>
+        <p class="step__testo text-body-small" data-testo="aziende">Aziende, collezioni private ed enti del settore automotive in Emilia-Romagna. Sulla mappa ogni realtà è un punto colorato per tipologia e la trama dei comuni cresce con il numero di realtà. Cliccando un comune, o una riga qui sotto, si apre l’elenco delle sue realtà.</p>
+        <figure class="step__viz" data-grafico="aziende"></figure>
       </section>
     </div>
 

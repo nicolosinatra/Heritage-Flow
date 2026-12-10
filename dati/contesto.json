@@ -1,0 +1,526 @@
+{
+  "aggiornato": "2026-12-10T16:02:26.504Z",
+  "realta": [
+    {
+      "nome": "Pagani Automobili",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.023655,
+      "lat": 44.588751,
+      "comune": "San Cesario sul Panaro",
+      "provincia": "Modena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Maserati",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.941015,
+      "lat": 44.6507,
+      "comune": "Modena",
+      "provincia": "Modena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Dallara Accademy",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Istruzione, formazione e ricerca",
+      "settore": "Automotive",
+      "lon": 10.028675,
+      "lat": 44.68778,
+      "comune": "Varano de' Melegari",
+      "provincia": "Parma",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Enzo Ferrari",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.936654,
+      "lat": 44.652129,
+      "comune": "Modena",
+      "provincia": "Modena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Ferrari",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.8615,
+      "lat": 44.529828,
+      "comune": "Maranello",
+      "provincia": "Modena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Automobili Lamborghini",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.125828,
+      "lat": 44.659138,
+      "comune": "Sant'Agata Bolognese",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Ducati",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.268432,
+      "lat": 44.516158,
+      "comune": "Bologna",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Ferruccio Lamborghini",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.368167,
+      "lat": 44.607694,
+      "comune": "Argelato",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Autodromo di Varano",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.021032,
+      "lat": 44.680631,
+      "comune": "Varano de' Melegari",
+      "provincia": "Parma",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Scuderia de Adamich",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.021032,
+      "lat": 44.680631,
+      "comune": "Varano de' Melegari",
+      "provincia": "Parma",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Autodromo Internazionale Enzo e Dino Ferrari",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.714984,
+      "lat": 44.344675,
+      "comune": "Imola",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Checco Costa",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.714984,
+      "lat": 44.344675,
+      "comune": "Imola",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Autodromo di Modena",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.815615,
+      "lat": 44.635135,
+      "comune": "Modena",
+      "provincia": "Modena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Misano World Circuit Marco Simoncelli",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 12.686892,
+      "lat": 43.96088,
+      "comune": "Misano Adriatico",
+      "provincia": "Rimini",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Nello Salsapariglia",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.675128,
+      "lat": 44.777604,
+      "comune": "Bagnolo in Piano",
+      "provincia": "Reggio nell'Emilia",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Old Racing Spare Parts",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.727674,
+      "lat": 44.58851,
+      "comune": "Casalgrande",
+      "provincia": "Reggio nell'Emilia",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo dell’Auto di San Martino in Rio",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.782954,
+      "lat": 44.736405,
+      "comune": "San Martino in Rio",
+      "provincia": "Reggio nell'Emilia",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Piccolo Museo della Moto Bariaschi",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.652876,
+      "lat": 44.910072,
+      "comune": "Guastalla",
+      "provincia": "Reggio nell'Emilia",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Umberto Panini Motor Museum",
+      "tipologie": [
+        "ente no-profit",
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.807989,
+      "lat": 44.630271,
+      "comune": "Modena",
+      "provincia": "Modena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Stanguellini",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.950638,
+      "lat": 44.635625,
+      "comune": "Modena",
+      "provincia": "Modena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Righini",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.041394,
+      "lat": 44.620725,
+      "comune": "Castelfranco Emilia",
+      "provincia": "Modena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo del Patrimonio Industriale",
+      "tipologie": [
+        "ente pubblico/istituzione"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.334586,
+      "lat": 44.521713,
+      "comune": "Bologna",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Battilani",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.722818,
+      "lat": 44.359085,
+      "comune": "Imola",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Moto Poggi",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.434763,
+      "lat": 44.505077,
+      "comune": "Castenaso",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Nigelli",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.155017,
+      "lat": 44.490587,
+      "comune": "Monte San Pietro",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Pasquale Mesto",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.402769,
+      "lat": 44.47303,
+      "comune": "San Lazzaro di Savena",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Pollini",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.263674,
+      "lat": 44.490854,
+      "comune": "Casalecchio di Reno",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo della Moto e dei Ciclomotori DEMM",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.972525,
+      "lat": 44.161128,
+      "comune": "Alto Reno Terme",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Vespa Mauro Pascoli",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 12.153457,
+      "lat": 44.42132,
+      "comune": "Ravenna",
+      "provincia": "Ravenna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Francesco Baracca",
+      "tipologie": [
+        "ente pubblico/istituzione"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.909245,
+      "lat": 44.41727,
+      "comune": "Lugo",
+      "provincia": "Ravenna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Moto Glorie Italiane",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.325142,
+      "lat": 44.877799,
+      "comune": "Bondeno",
+      "provincia": "Ferrara",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Guzzi Brunelli",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 12.128331,
+      "lat": 44.193537,
+      "comune": "Forlimpopoli",
+      "provincia": "Forlì-Cesena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Collezione Moto Parilla",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.815573,
+      "lat": 44.174672,
+      "comune": "Modigliana",
+      "provincia": "Forlì-Cesena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Automobile Bandini",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.973146,
+      "lat": 44.205635,
+      "comune": "Forlì",
+      "provincia": "Forlì-Cesena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo Marco Simoncelli",
+      "tipologie": [
+        "collezione privata"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 12.602492,
+      "lat": 43.965346,
+      "comune": "Coriano",
+      "provincia": "Rimini",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Museo del Motociclo",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 12.611161,
+      "lat": 44.00266,
+      "comune": "Rimini",
+      "provincia": "Rimini",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Ruote da Sogno",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.641631,
+      "lat": 44.671942,
+      "comune": "Reggio nell'Emilia",
+      "provincia": "Reggio nell'Emilia",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Energica Motor Company - Store II Motore del 3000",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 10.934813,
+      "lat": 44.651129,
+      "comune": "Modena",
+      "provincia": "Modena",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Tazzari EV",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 11.717921,
+      "lat": 44.354111,
+      "comune": "Imola",
+      "provincia": "Bologna",
+      "regione": "Emilia-Romagna"
+    },
+    {
+      "nome": "Vyrus",
+      "tipologie": [
+        "azienda"
+      ],
+      "macrosettore": "Industrie manifatturiere e produttive",
+      "settore": "Automotive",
+      "lon": 12.530842,
+      "lat": 43.990015,
+      "comune": "Coriano",
+      "provincia": "Rimini",
+      "regione": "Emilia-Romagna"
+    }
+  ]
+}

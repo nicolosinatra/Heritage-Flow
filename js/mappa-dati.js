@@ -31,16 +31,31 @@ window.HF_MAPPA = {
     { id: "digitalizzato", etichetta: "Patrimoni digitalizzati", breve: "Digitalizzati", colore: "--color-main" }
   ],
 
-  /* Relazioni con il territorio (Legenda 4): classi del livello
-     "confini-comuni-numero-aziende" dello stile Mapbox (gruppo "Numero
-     aziende"); motivo: nome dell'immagine dello sprite usata come trama */
-  aziende: [
-    { id: "zero",  etichetta: "Nessuna azienda", breve: "0",     motivo: "zero" },
-    { id: "uno",   etichetta: "Da 1 a 10",       breve: "1–10",  motivo: "uno_o_piu" },
-    { id: "dieci", etichetta: "Da 11 a 20",      breve: "11–20", motivo: "dieci_o_piu" },
-    { id: "venti", etichetta: "Più di 20",       breve: "20+",   motivo: "venti_o_piu" }
+  /* Realtà del settore automotive (passo "aziende"; foglio "Mappatura" del
+     Google Sheet "Mappatura contesto", js/dati-casi.js). Colore per
+     tipologia di realtà: con più tipologie conta la prima. id = voce del
+     foglio in minuscolo */
+  realta: [
+    { id: "azienda",                   etichetta: "Aziende",                     breve: "Aziende",     colore: "--color-4"  },
+    { id: "collezione privata",        etichetta: "Collezioni private",          breve: "Collezioni",  colore: "--color-6"  },
+    { id: "ente pubblico/istituzione", etichetta: "Enti pubblici e istituzioni", breve: "Enti pubbl.", colore: "--color-11" },
+    { id: "ente no-profit",            etichetta: "Enti no-profit",              breve: "No-profit",   colore: "--color-9"  },
+    { id: "servizio",                  etichetta: "Servizi",                     breve: "Servizi",     colore: "--color-14" },
+    { id: "evento",                    etichetta: "Eventi",                      breve: "Eventi",      colore: "--color-3"  }
   ],
-  // nome del gruppo di livelli nello stile Mapbox, acceso nel passo
+
+  /* Comuni per numero di realtà (passo "aziende", Legenda): soglia minima
+     inclusa; motivo = immagine dello sprite dello stile Mapbox usata come
+     trama (le stesse del vecchio livello "confini-comuni-numero-aziende") */
+  comuniRealta: [
+    { id: "zero",  min: 0, etichetta: "Nessuna",  breve: "0",   motivo: "zero" },
+    { id: "una",   min: 1, etichetta: "1",        breve: "1",   motivo: "uno_o_piu" },
+    { id: "poche", min: 2, etichetta: "Da 2 a 3", breve: "2–3", motivo: "dieci_o_piu" },
+    { id: "molte", min: 4, etichetta: "4 o più",  breve: "4+",  motivo: "venti_o_piu" }
+  ],
+  // gruppo di livelli dello stile Mapbox con i confini dei comuni (tileset
+  // con i campi "comune" e "numero aziende"): se ne usano la sorgente e il
+  // fondo bianco; il conteggio viene dal foglio, non dal tileset
   gruppoAziende: "Numero aziende",
 
   /* Reti attive del grafico "Relazioni con il territorio" (righe di testo

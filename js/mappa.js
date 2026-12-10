@@ -6,10 +6,13 @@
    - Passi:  flow        → archi del flow generato (Figma: Dataviz-1)
              potenziale  → punti colorati per classe (Figma: Dataviz-2)
              tipologia   → punti per tipo di patrimonio (Figma: Dataviz-3)
-             territorio  → gruppo "Numero aziende" dello stile Mapbox +
-                           reti attive di ogni ente
+             territorio  → reti attive di ogni ente (bolle a spicchi)
              eta         → punti divisi per fasce di età del pubblico
              indici      → punti per indice più alto + profilo degli indici
+             aziende     → realtà del settore automotive (foglio
+                           "Mappatura contesto"): punti per tipologia,
+                           comuni con trama per numero di realtà, scheda
+                           del comune al click
    - I casi studio arrivano dal Google Sheet (js/dati-casi.js). Restano
      quelli che rispettano la frase di "Genera" (HFMappa.filtra, chiamata
      da js/genera.js); il flow li visita da ovest verso est passando ogni
@@ -38,6 +41,14 @@
   DATI.patrimoni = [];
   DATI.flow = [];
   var byId = {};
+
+  /* Realtà del settore automotive (passo "aziende"), da
+     HFDati.osservaContesto: una per riga del foglio "Mappatura" */
+  var realta = [];          // { id, nome, tipo, tipologie, coordinate, comune, prov }
+  var realtaById = {};
+  var comuniRealta = [];    // { chiave, nome, prov, realta }, dal comune con più realtà
+  var tipiRealtaById = {};
+  DATI.realta.forEach(function (t) { tipiRealtaById[t.id] = t; });
 
   /* ------------------------------------------------------------------------
      Dal foglio ai patrimoni della mappa
@@ -116,6 +127,51 @@
       if (typeof v === "number" && (!p.forte || v > p.indici[p.forte])) p.forte = ind.id;
     });
     return p;
+  }
+
+  // Una riga del foglio "Mappatura" → realtà della mappa. Tipo: la prima
+  // tipologia nota (js/mappa-dati.js), altrimenti la prima scritta
+  function daRealta(r, i) {
+    if (typeof r.lon !== "number" || typeof r.lat !== "number" || !r.nome) return null;
+    var tipologie = lista(r.tipologie).map(function (t) { return String(t).trim().toLowerCase(); })
+      .filter(Boolean);
+    var nota = tipologie.filter(function (t) { return tipiRealtaById[t]; })[0];
+    return {
+      id: "realta-" + i,
+      nome: String(r.nome).trim(),
+      tipo: nota || tipologie[0] || "",
+      tipologie: tipologie,
+      coordinate: [r.lon, r.lat],
+      comune: r.comune || "",
+      prov: window.HFDati.sigla(r.provincia)
+    };
+  }
+
+  // Comuni con almeno una realtà, dal più ricco (a pari numero per nome)
+  function raggruppaComuni() {
+    var perChiave = {};
+    comuniRealta = [];
+    realtaById = {};
+    realta.forEach(function (r) {
+      realtaById[r.id] = r;
+      var k = chiaveComune(r.comune);
+      if (!k) return;
+      if (!perChiave[k]) {
+        perChiave[k] = { chiave: k, nome: r.comune, prov: r.prov, realta: [] };
+        comuniRealta.push(perChiave[k]);
+      }
+      perChiave[k].realta.push(r);
+    });
+    comuniRealta.sort(function (a, b) {
+      return b.realta.length - a.realta.length || a.nome.localeCompare(b.nome, "it");
+    });
+  }
+
+  // Tipologie presenti nei dati, nell'ordine di js/mappa-dati.js
+  function tipiRealtaPresenti() {
+    return DATI.realta.filter(function (t) {
+      return realta.some(function (r) { return r.tipo === t.id; });
+    });
   }
 
   // Come l'archivio: un caso senza anno di inizio passa sempre; se è in
@@ -635,6 +691,85 @@
     ul.addEventListener("pointerleave", function () { retiBolla.hidden = true; });
   }
 
+  /* Realtà automotive per comune: una riga per comune, barra divisa per
+     tipologia (lunga quanto il numero di realtà, in proporzione al comune
+     più ricco), totale a destra. Passando su una riga si vedono il
+     confine del comune e le sue realtà; con il click si apre la scheda */
+  function renderGraficoAziende() {
+    var fig = root.querySelector('[data-grafico="aziende"]');
+    if (!fig) return;
+    fig.textContent = "";
+    if (!comuniRealta.length) return;
+    var tipi = tipiRealtaPresenti();
+    var massimo = comuniRealta[0].realta.length || 1;
+    fig.appendChild(el("p", "aziende__sintesi text-label",
+      realta.length + " realtà in " + comuniRealta.length + " comuni"));
+    var ul = el("ul", "reti");
+    comuniRealta.forEach(function (c) {
+      var li = el("li", "reti__riga");
+      li.dataset.comune = c.chiave;
+      li.appendChild(el("span", "reti__nome text-label", c.nome + (c.prov ? " (" + c.prov + ")" : "")));
+      var barra = el("span", "reti__barra");
+      barra.setAttribute("aria-hidden", "true");
+      var dettaglio = [];
+      tipi.forEach(function (t) {
+        var n = c.realta.filter(function (r) { return r.tipo === t.id; }).length;
+        if (!n) return;
+        var pezzo = el("span", "reti__pezzo");
+        pezzo.style.width = (n / massimo * 100) + "%";
+        pezzo.style.background = "var(" + t.colore + ")";
+        pezzo.dataset.n = n;
+        barra.appendChild(pezzo);
+        dettaglio.push(n + " " + t.etichetta.toLowerCase());
+      });
+      li.appendChild(barra);
+      var totale = el("span", "reti__totale text-label", String(c.realta.length));
+      totale.title = dettaglio.join(", ");
+      li.appendChild(totale);
+      li.setAttribute("aria-label", c.nome + ": " + totale.title + ". Apri la scheda del comune sulla mappa");
+      li.setAttribute("tabindex", "0");
+      li.setAttribute("role", "button");
+      li.addEventListener("click", function () { apriComune(c); });
+      li.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          apriComune(c);
+        }
+      });
+      li.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") evidenziaRigaComune(c); });
+      li.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") evidenziaRigaComune(null); });
+      ul.appendChild(li);
+    });
+    fig.appendChild(ul);
+    bollaReti(ul);
+    var legenda = el("p", "reti__legenda text-label");
+    tipi.forEach(function (t) {
+      var v = el("span", "reti__voce");
+      var k = el("span", "reti__chiave");
+      k.style.background = "var(" + t.colore + ")";
+      v.appendChild(k);
+      v.appendChild(document.createTextNode(t.etichetta));
+      legenda.appendChild(v);
+    });
+    fig.appendChild(legenda);
+  }
+
+  // Legenda della mappa: solo le tipologie presenti nei dati
+  function renderLegendaRealta() {
+    var ul = root.querySelector("[data-legenda-realta]");
+    if (!ul) return;
+    ul.textContent = "";
+    tipiRealtaPresenti().forEach(function (t) {
+      var li = el("li", "legenda__voce text-body");
+      var chiave = el("span", "legenda__chiave");
+      chiave.style.setProperty("--voce-colore", "var(" + t.colore + ")");
+      li.appendChild(chiave);
+      li.appendChild(el("span", "legenda__testo", t.etichetta));
+      if (t.breve) li.appendChild(el("span", "legenda__testo-breve", t.breve));
+      ul.appendChild(li);
+    });
+  }
+
   // Fasce di età: una bolla per fascia, grande quanto il numero di enti
   // che la contano tra i fruitori attuali (un ente può averne più d'una)
   function renderGraficoEta() {
@@ -974,10 +1109,10 @@
     tipologia: function () {
       return { lineOpacity: 0, color: coloreTipi() };
     },
-    // Relazioni con il territorio: si accende il gruppo "Numero aziende"
-    // pallini più piccoli (metà), per lasciare leggibili i comuni
+    // Relazioni con il territorio: ogni caso è una bolla divisa per tipo
+    // di rete (marker HTML); il pallino resta trasparente sotto
     territorio: function () {
-      return { lineOpacity: 0, color: coloreUnico("--color-light"), aziende: true, raggio: raggioRetiExpr(),
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), raggio: raggioRetiExpr(),
         nascosti: true };
     },
     // Fasce di età: ogni ente è una bolla divisa in spicchi uguali, uno per
@@ -990,13 +1125,19 @@
     // uno per indice, in proporzione al punteggio
     indici: function () {
       return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true };
+    },
+    // Realtà automotive: comuni con la trama per numero di realtà e un
+    // punto per realtà; i casi studio del flow non si vedono (sono nella
+    // scheda del comune)
+    aziende: function () {
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true, aziende: true };
     }
   };
 
   /* Livelli del gruppo "Numero aziende" dello stile Mapbox (confini dei
-     comuni e numero di aziende per comune): spenti nello stile, accesi solo
-     nel passo "territorio". Il gruppo si riconosce dal nome (metadati dello
-     stile di Mapbox Studio) */
+     comuni, tileset con i campi "comune" e "numero aziende"): spenti nello
+     stile. Il gruppo si riconosce dal nome (metadati dello stile di Mapbox
+     Studio) */
   function livelliAziende() {
     var stile = map.getStyle() || {};
     var gruppi = (stile.metadata || {})["mapbox:groups"] || {};
@@ -1007,47 +1148,158 @@
     }).map(function (l) { return l.id; });
   }
 
-  // data-aziende su .mappa: quanti livelli del gruppo sono accesi (0 se il
-  // gruppo non c'è nello stile o il passo non è "territorio")
+  // Livelli aggiunti qui per il passo "aziende"
+  var LIVELLI_REALTA = ["aziende-comuni", "comune-confine", "realta-punti"];
+
+  // Passo "aziende": del gruppo dello stile si accende solo il fondo dei
+  // comuni; la trama con il numero di aziende del tileset resta spenta (al
+  // suo posto "aziende-comuni", con il conteggio del foglio)
   function mostraAziende(si) {
-    var livelli = livelliAziende();
-    livelli.forEach(function (id) {
-      map.setLayoutProperty(id, "visibility", si ? "visible" : "none");
+    livelliAziende().forEach(function (id) {
+      var trama = map.getLayer(id).type === "fill" && map.getPaintProperty(id, "fill-pattern");
+      map.setLayoutProperty(id, "visibility", si && !trama ? "visible" : "none");
     });
-    root.dataset.aziende = si ? livelli.length : 0;
-    if (map.getLayer("comune-confine")) {
-      map.setLayoutProperty("comune-confine", "visibility", si ? "visible" : "none");
-      if (!si) { chiudiComune(); evidenziaComune(null); }
-    }
+    LIVELLI_REALTA.forEach(function (id) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", si ? "visible" : "none");
+    });
+    if (!si) { chiudiComune(); evidenziaComune(null); }
   }
 
-  /* Confine del comune sotto il mouse (passo "territorio"): una linea sulla
-     stessa sorgente dei livelli del gruppo "Numero aziende", filtrata sul
-     comune indicato. Il tileset ha i campi "comune" (nome) e "numero
-     aziende"; il comune si riconosce dal nome (così anche un comune diviso
-     in più poligoni si vede intero) */
+  /* Nomi del comune come nel tileset: maiuscole, accento e apostrofo
+     scritti con l'apice inverso ("Forlì" → "FORLI`", "Varano de'
+     Melegari" → "VARANO DE`MELEGARI"); con e senza lo spazio dopo
+     l'apostrofo, che nel tileset a volte manca */
+  function nomiTileset(nome) {
+    var base = String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "`").toUpperCase();
+    var a = base.replace(/['’]\s*/g, "`");
+    var b = base.replace(/['’]/g, "`");
+    return a === b ? [a] : [a, b];
+  }
+
+  function classeComune(n) {
+    var c = DATI.comuniRealta[0];
+    DATI.comuniRealta.forEach(function (k) { if (n >= k.min) c = k; });
+    return c;
+  }
+
+  // Trama di ogni comune secondo il numero di realtà del foglio
+  function motivoComuni() {
+    var zero = classeComune(0).motivo;
+    var expr = ["match", ["get", "comune"]];
+    var visti = {};
+    comuniRealta.forEach(function (c) {
+      var nomi = nomiTileset(c.nome).filter(function (n) { return !visti[n]; });
+      nomi.forEach(function (n) { visti[n] = true; });
+      if (nomi.length) expr.push(nomi, classeComune(c.realta.length).motivo);
+    });
+    if (expr.length === 2) return zero;
+    expr.push(zero);
+    return expr;
+  }
+
+  function coloreRealta() {
+    var expr = ["match", ["get", "tipo"]];
+    DATI.realta.forEach(function (t) { expr.push(t.id, cssColor(t.colore)); });
+    expr.push(cssColor("--color-light"));
+    return expr;
+  }
+
+  function realtaGeoJSON() {
+    return {
+      type: "FeatureCollection",
+      features: realta.map(function (r) {
+        return {
+          type: "Feature",
+          geometry: { type: "Point", coordinates: r.coordinate },
+          properties: { id: r.id, tipo: r.tipo }
+        };
+      })
+    };
+  }
+
+  // Raggio dei punti delle realtà: metà dei pallini dei casi studio
+  var REALTA_RAGGIO = PUNTO_RAGGIO / 2;
+
+  /* Livelli del passo "aziende", sulla sorgente dei comuni dello stile:
+     trama per numero di realtà e confine del comune sotto il mouse (filtrato
+     sul campo "comune": così anche un comune diviso in più poligoni si vede
+     intero); sopra tutto i punti delle realtà */
   var comuneAttivo = null;   // chiave del comune evidenziato
 
-  function aggiungiConfineComune() {
+  function aggiungiLivelliAziende() {
     var stile = map.getStyle() || {};
     var ids = livelliAziende();
     var base = (stile.layers || []).filter(function (l) {
       return ids.indexOf(l.id) !== -1 && l.type === "fill" && l.source;
     })[0];
-    if (!base) return;
+    if (base) {
+      map.addLayer({
+        id: "aziende-comuni",
+        type: "fill",
+        source: base.source,
+        "source-layer": base["source-layer"],
+        layout: { visibility: "none" },
+        paint: { "fill-pattern": motivoComuni(), "fill-opacity": 0.8 }
+      }, "flow-linee");
+      map.addLayer({
+        id: "comune-confine",
+        type: "line",
+        source: base.source,
+        "source-layer": base["source-layer"],
+        filter: ["boolean", false],
+        layout: { "line-join": "round", visibility: "none" },
+        paint: {
+          "line-color": cssColor("--color-dark"),
+          // sottile da lontano, più spesso avvicinandosi
+          "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.75, 9, 1.25, 12, 2]
+        }
+      }, "flow-linee");
+    }
+    map.addSource("realta", { type: "geojson", data: realtaGeoJSON(), promoteId: "id" });
     map.addLayer({
-      id: "comune-confine",
-      type: "line",
-      source: base.source,
-      "source-layer": base["source-layer"],
-      filter: ["boolean", false],
-      layout: { "line-join": "round", visibility: "none" },
+      id: "realta-punti",
+      type: "circle",
+      source: "realta",
+      layout: { visibility: "none" },
       paint: {
-        "line-color": cssColor("--color-dark"),
-        // sottile da lontano, più spesso avvicinandosi
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.75, 9, 1.25, 12, 2]
+        "circle-radius": ["case", ["boolean", ["feature-state", "hover"], false], REALTA_RAGGIO + 3, REALTA_RAGGIO],
+        "circle-color": coloreRealta(),
+        "circle-stroke-width": 1,
+        "circle-stroke-color": cssColor("--color-dark")
       }
-    }, "flow-linee");
+    });
+  }
+
+  // Dati nuovi delle realtà: sorgente, trame e colori
+  function aggiornaRealtaMappa() {
+    if (!mapReady || !map.getSource("realta")) return;
+    realtaEvidenziate([]);
+    map.getSource("realta").setData(realtaGeoJSON());
+    map.setPaintProperty("realta-punti", "circle-color", coloreRealta());
+    if (map.getLayer("aziende-comuni")) map.setPaintProperty("aziende-comuni", "fill-pattern", motivoComuni());
+  }
+
+  // Punti delle realtà ingranditi (passando su un punto o sulla riga del
+  // suo comune)
+  var realtaAccese = [];
+  function realtaEvidenziate(ids) {
+    if (!mapReady || !map.getSource("realta")) return;
+    realtaAccese.forEach(function (id) { map.setFeatureState({ source: "realta", id: id }, { hover: false }); });
+    realtaAccese = ids.slice();
+    realtaAccese.forEach(function (id) { map.setFeatureState({ source: "realta", id: id }, { hover: true }); });
+  }
+
+  // Riga del grafico sotto il mouse: confine del comune e le sue realtà
+  // (non mentre è aperta la scheda di un comune)
+  function evidenziaRigaComune(c) {
+    root.querySelectorAll(".reti__riga[data-comune]").forEach(function (n) {
+      n.classList.toggle("is-highlighted", !!c && n.dataset.comune === c.chiave);
+    });
+    if (!mapReady || comuneFisso) return;
+    realtaEvidenziate(c ? c.realta.map(function (r) { return r.id; }) : []);
+    if (!map.getLayer("comune-confine")) return;
+    comuneAttivo = c ? "riga:" + c.chiave : null;
+    map.setFilter("comune-confine", c ? ["match", ["get", "comune"], nomiTileset(c.nome), true, false] : ["boolean", false]);
   }
 
   function filtroComune(f) {
@@ -1075,57 +1327,60 @@
       .toLowerCase().replace(/[^a-z0-9]/g, "");
   }
 
-  // Piccola scheda del comune: aziende e le reti attive dei casi studio del
-  // flow che vi si trovano (eventi, luoghi e istituzioni, stakeholder:
-  // righe del foglio, senza doppioni), ognuna comprimibile
+  // Nome del tileset leggibile, per i comuni senza realtà ("CASTEL SAN
+  // PIETRO TERME" → "Castel San Pietro Terme"; gli accenti non tornano)
+  var PAROLE_MINUSCOLE = ["di", "de", "del", "della", "dei", "in", "sul", "sulla", "nel", "nell", "e"];
+  function nomeLeggibile(nome) {
+    return String(nome || "").toLowerCase().replace(/`/g, "’").split(" ").map(function (w, i) {
+      var parola = w.split("’")[0];
+      return i && PAROLE_MINUSCOLE.indexOf(parola) >= 0 ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(" ");
+  }
+
+  // Sezione comprimibile della scheda (aperta), colorata al passaggio
+  function sezioneScheda(titolo, colore, voci) {
+    var sez = el("details", "mappa__popup-sezione");
+    sez.open = true;
+    var t = el("summary", "mappa__popup-titolo text-label", titolo);
+    if (colore) t.style.setProperty("--sezione-colore", "var(" + colore + ")");
+    sez.appendChild(t);
+    var ul = el("ul", "mappa__popup-elenco");
+    voci.forEach(function (v) {
+      var li = el("li", "text-label");
+      if (typeof v === "string") li.textContent = v;
+      else li.appendChild(v);
+      ul.appendChild(li);
+    });
+    sez.appendChild(ul);
+    return sez;
+  }
+
+  // Scheda del comune (passo "aziende"): le realtà automotive del foglio,
+  // per tipologia, e i casi studio del flow che vi si trovano
   function schedaComune(f) {
     var pr = f.properties || {};
     var k = chiaveComune(pr.comune);
-    var casi = Object.keys(byId).map(function (id) { return byId[id]; }).filter(function (p) {
-      return k && chiaveComune(p.caso.comune) === k;
-    });
-    function unici(campo) {
-      var visti = {};
-      var voci = [];
-      casi.forEach(function (p) {
-        lista(p.caso[campo]).forEach(function (v) {
-          var c = String(v).trim();
-          if (c && !visti[c.toLowerCase()]) { visti[c.toLowerCase()] = true; voci.push(c); }
-        });
-      });
-      return voci;
-    }
+    var c = comuniRealta.filter(function (x) { return x.chiave === k; })[0];
 
     var box = el("div", "mappa__popup mappa__popup--comune");
-    box.appendChild(el("span", "text-label", pr.comune || "Comune"));
-    var n = pr["numero aziende"];
+    box.appendChild(el("span", "text-label",
+      c ? c.nome + (c.prov ? " (" + c.prov + ")" : "") : nomeLeggibile(pr.comune) || "Comune"));
+    var n = c ? c.realta.length : 0;
     box.appendChild(el("span", "mappa__popup-dato text-label",
-      typeof n === "number" ? (n === 1 ? "1 azienda" : n + " aziende") : "Aziende: dato non disponibile"));
+      n === 0 ? "Nessuna realtà automotive mappata" : n === 1 ? "1 realtà automotive" : n + " realtà automotive"));
 
-    if (!casi.length) {
-      box.appendChild(el("span", "mappa__popup-dato text-label", "Nessun caso studio del flow in questo comune"));
-      return box;
+    if (c) {
+      tipiRealtaPresenti().forEach(function (t) {
+        var voci = c.realta.filter(function (r) { return r.tipo === t.id; });
+        if (!voci.length) return;
+        box.appendChild(sezioneScheda(t.etichetta + " (" + voci.length + ")", t.colore,
+          voci.map(function (r) { return r.nome; })));
+      });
     }
-    // Nomi delle reti come nel grafico (js/mappa-dati.js)
-    var nomi = {};
-    var colori = {};
-    DATI.reti.forEach(function (r) { nomi[r.id] = r.etichetta; colori[r.id] = r.colore; });
-    // nello stesso ordine del grafico: luoghi e istituzioni, stakeholder, eventi
-    DATI.reti.map(function (r) { return r.id; }).forEach(function (campo) {
-      var voci = unici(campo);
-      if (!voci.length) return;
-      var sez = el("details", "mappa__popup-sezione");
-      var titolo = el("summary", "mappa__popup-titolo text-label", nomi[campo] || campo);
-      // al passaggio del mouse la riga del titolo prende il colore della rete
-      if (colori[campo]) titolo.style.setProperty("--sezione-colore", "var(" + colori[campo] + ")");
-      sez.appendChild(titolo);
-      var ul = el("ul", "mappa__popup-elenco");
-      voci.forEach(function (v) { ul.appendChild(el("li", "text-label", v)); });
-      sez.appendChild(ul);
-      box.appendChild(sez);
-    });
-    if (!box.querySelector(".mappa__popup-sezione")) {
-      box.appendChild(el("span", "mappa__popup-dato text-label", "Nessuna rete attiva dei casi studio del flow"));
+    var casi = DATI.patrimoni.filter(function (p) { return k && chiaveComune(p.caso.comune) === k; });
+    if (casi.length) {
+      box.appendChild(sezioneScheda("Casi studio del flow (" + casi.length + ")", null,
+        casi.map(function (p) { return linkScheda(p, "mappa__popup-link", p.nome); })));
     }
     return box;
   }
@@ -1205,12 +1460,29 @@
   }
 
   function comuneNelPunto(point) {
-    if (currentStep !== "territorio" || !map.getLayer("comune-confine")) return null;
-    var livelli = livelliAziende().filter(function (id) {
-      var l = map.getLayer(id);
-      return l && l.type === "fill";
-    });
-    return map.queryRenderedFeatures(point, { layers: livelli })[0] || null;
+    if (currentStep !== "aziende" || !map.getLayer("aziende-comuni")) return null;
+    return map.queryRenderedFeatures(point, { layers: ["aziende-comuni"] })[0] || null;
+  }
+
+  // Click su una riga del grafico: la scheda del comune, come con il click
+  // sulla mappa (il comune si cerca sotto la sua prima realtà; se non è
+  // nella vista, prima ci si sposta)
+  function apriComune(c) {
+    if (!mapReady || !c.realta.length) return;
+    var punto = c.realta[0].coordinate;
+    function prova() {
+      var f = map.queryRenderedFeatures(map.project(punto), { layers: ["aziende-comuni"] })[0];
+      if (f) mostraComune(f, punto);
+      return !!f;
+    }
+    // Sotto L la mappa sta sopra il grafico: se non si vede, ci si torna
+    var box = map.getContainer().getBoundingClientRect();
+    if (box.bottom < 0 || box.top > window.innerHeight) {
+      map.getContainer().scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (prova()) return;
+    map.once("idle", prova);
+    map.easeTo({ center: punto, zoom: Math.max(map.getZoom(), 8), duration: 600, essential: true });
   }
 
   /* Sorgente dei casi studio e livello dei pallini. Prova: nel passo
@@ -1545,7 +1817,16 @@
   }
 
   function aggiornaCluster() {
-    if (!mapReady || !map.isSourceLoaded("patrimoni")) return;
+    if (!mapReady) return;
+    // Passo "aziende": niente casi studio sulla mappa (né gruppi né bolle)
+    if (currentStep === "aziende") {
+      Object.keys(clusterMarkers).forEach(function (id) {
+        if (clusterMarkers[id].onMap) { clusterMarkers[id].marker.remove(); clusterMarkers[id].onMap = false; }
+      });
+      aggiornaRetiMappa({});
+      return;
+    }
+    if (!map.isSourceLoaded("patrimoni")) return;
     var visibili = {};
     var singoli = {};
     map.querySourceFeatures("patrimoni").forEach(function (f) {
@@ -1765,7 +2046,7 @@
 
       map.addLayer(livelloPunti());
 
-      aggiungiConfineComune();
+      aggiungiLivelliAziende();
       mapReady = true;
       applyStepToMap(currentStep);
       motiviAziende();
@@ -1796,6 +2077,19 @@
     chiudiComune();
   }
 
+  // Popup di una realtà automotive: nome, tipologie, comune
+  function mostraPopupRealta(r, fisso) {
+    if (fisso) chiudiComune();
+    popupFisso = fisso;
+    var box = el("div", "mappa__popup");
+    box.appendChild(el("span", "text-label", r.nome));
+    var tipologie = r.tipologie.join(", ");
+    tipologie = tipologie.charAt(0).toUpperCase() + tipologie.slice(1);
+    box.appendChild(el("span", "mappa__popup-dato text-label",
+      tipologie + " · " + r.comune + (r.prov ? " (" + r.prov + ")" : "")));
+    popup.setLngLat(r.coordinate).setDOMContent(box).addTo(map);
+  }
+
   // Zoom su un caso studio (click sull'elenco di destra). Lo zoom supera
   // CLUSTER_MAX_ZOOM, così l'ente è sempre separato dai gruppi.
   var ZOOM_ENTE = CLUSTER_MAX_ZOOM + 1;
@@ -1817,6 +2111,7 @@
     popup = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
 
     map.on("mousemove", "patrimoni-punti", function (e) {
+      if (currentStep === "aziende") return;   // casi studio nascosti
       var f = e.features && e.features[0];
       if (!f) return;
       var p = byId[f.properties.id];
@@ -1834,6 +2129,7 @@
 
     // Click / tocco: centra la mappa sull'ente
     map.on("click", "patrimoni-punti", function (e) {
+      if (currentStep === "aziende") return;
       var f = e.features && e.features[0];
       if (!f) return;
       var p = byId[f.properties.id];
@@ -1842,20 +2138,45 @@
       mostraPopup(p, true);
     });
 
-    // Passo "territorio": confine del comune sotto il mouse (o toccato)
+    // Passo "aziende": realtà automotive (popup al passaggio, fisso al click)
+    var realtaSotto = null;
+    map.on("mousemove", "realta-punti", function (e) {
+      var f = e.features && e.features[0];
+      var r = f && realtaById[f.properties.id];
+      if (!r) return;
+      map.getCanvas().style.cursor = "pointer";
+      if (realtaSotto !== r.id) { realtaSotto = r.id; realtaEvidenziate([r.id]); }
+      if (!popupFisso) mostraPopupRealta(r, false);
+    });
+    map.on("mouseleave", "realta-punti", function () {
+      map.getCanvas().style.cursor = "";
+      realtaSotto = null;
+      realtaEvidenziate([]);
+      if (!popupFisso) popup.remove();
+    });
+    map.on("click", "realta-punti", function (e) {
+      var f = e.features && e.features[0];
+      var r = f && realtaById[f.properties.id];
+      if (!r) return;
+      map.easeTo({ center: r.coordinate, zoom: Math.max(map.getZoom(), 9) });
+      mostraPopupRealta(r, true);
+    });
+
+    // Passo "aziende": confine del comune sotto il mouse (o toccato)
     map.on("mousemove", function (e) {
       var f = comuneNelPunto(e.point);
       if (!comuneFisso) evidenziaComune(f);
-      if (currentStep === "territorio" && !map.queryRenderedFeatures(e.point, { layers: ["patrimoni-punti"] }).length) {
+      if (currentStep === "aziende" && !map.queryRenderedFeatures(e.point, { layers: ["realta-punti"] }).length) {
         map.getCanvas().style.cursor = f ? "pointer" : "";
       }
     });
     map.on("mouseout", function () { if (!comuneFisso) evidenziaComune(null); });
 
-    // Click fuori dai casi studio: nel passo "territorio" si apre la scheda
-    // del comune, altrimenti si chiude il popup fisso
+    // Click fuori dai punti: nel passo "aziende" si apre la scheda del
+    // comune, altrimenti si chiude il popup fisso
     map.on("click", function (e) {
-      if (map.queryRenderedFeatures(e.point, { layers: ["patrimoni-punti"] }).length) return;
+      var punti = currentStep === "aziende" ? ["realta-punti"] : ["patrimoni-punti"];
+      if (map.getLayer(punti[0]) && map.queryRenderedFeatures(e.point, { layers: punti }).length) return;
       // click su un gruppo di enti (marker HTML): ci pensa il gruppo
       var bersaglio = e.originalEvent && e.originalEvent.target;
       if (bersaglio && bersaglio.closest && bersaglio.closest(".mappa__cluster-marker")) return;
@@ -2032,6 +2353,19 @@
 
   renderLegende();
   observeSteps();
+
+  // Realtà automotive (passo "aziende"): indipendenti dal flow
+  window.HFDati.osservaContesto(function (dati) {
+    realta = dati.realta.map(daRealta).filter(Boolean);
+    raggruppaComuni();
+    renderLegendaRealta();
+    renderGraficoAziende();
+    aggiornaRealtaMappa();
+  }).catch(function (errore) {
+    console.error("Mappa: realtà automotive non disponibili.", errore);
+    var fig = root.querySelector('[data-grafico="aziende"]');
+    if (fig) fig.appendChild(el("p", "text-body-small", "Non è stato possibile caricare le realtà automotive. Riprova più tardi."));
+  });
 
   window.HFDati.osserva(function (dati) {
     tutti = dati.casi.map(daCaso).filter(Boolean);

@@ -11,6 +11,12 @@
  * Risposta:
  *   { "aggiornato": "2026-11-25T10:00:00.000Z", "casi": [ { ... }, ... ] }
  *
+ * Con ?dati=contesto risponde invece con le realtà del settore automotive
+ * del foglio "Mappatura" del Google Sheet "Mappatura contesto" (passo
+ * "Aziende" della mappa):
+ *   { "aggiornato": "...", "realta": [ { nome, tipologie, macrosettore,
+ *     settore, lon, lat, comune, provincia, regione }, ... ] }
+ *
  * Una copia di questo file è tenuta nel repo del sito (apps-script/script_dataset.gs):
  * se la modifichi nell'editor di Apps Script, aggiorna anche quella.
  */
@@ -26,6 +32,24 @@ const FOGLIO = 'Export_Casi';
 const PUBBLICA_PUNTEGGI_VOCI = true;
 const FOGLIO_DEFINIZIONI = 'Indici_Definizioni';
 const FOGLIO_SCALE = 'Indici_Scale';
+
+// Realtà del settore automotive: Google Sheet "Mappatura contesto",
+// foglio "Mappatura" (intestazioni in riga 1, una realtà per riga). Chi
+// pubblica l'App web deve poterlo aprire; alla prima Nuova versione Apps
+// Script chiede di autorizzare l'accesso agli altri fogli
+const CONTESTO_ID = '1A8j5k5lULo7-GL6pSEt-mF81fH2ujDCOsmBRWvLekPg';
+const CONTESTO_FOGLIO = 'Mappatura';
+// Colonne del foglio (intestazione, minuscole) → campo pubblicato
+const CONTESTO_CAMPI = {
+  'denominazione': 'nome',
+  'tipologia di realtà': 'tipologie',
+  'macrosettore': 'macrosettore',
+  'settore di attività': 'settore',
+  'coordinate (longitudine, latitudine)': 'coordinate',
+  'comune': 'comune',
+  'provincia': 'provincia',
+  'regione': 'regione'
+};
 
 // Secondi per cui la risposta resta in cache (0 = sempre dati freschi).
 // Con 60 il sito risponde più in fretta e una modifica al foglio compare
@@ -139,11 +163,12 @@ const CAMPI_PUBBLICI = {
   potenziale_utenti: 'numero',
 };
 
-/** Punto d'ingresso dell'App web (GET). */
-function doGet() {
+/** Punto d'ingresso dell'App web (GET). ?dati=contesto → realtà automotive */
+function doGet(e) {
+  const contesto = !!(e && e.parameter && e.parameter.dati === 'contesto');
   let corpo;
   try {
-    corpo = leggiConCache_();
+    corpo = contesto ? leggiConCache_('contesto', esportaContesto_) : leggiConCache_('casi', esporta_);
   } catch (err) {
     console.error(err);
     // Nessun dettaglio interno nella risposta pubblica
@@ -153,18 +178,71 @@ function doGet() {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function leggiConCache_() {
+function leggiConCache_(chiave, esporta) {
   const cache = CacheService.getScriptCache();
   if (CACHE_SECONDI > 0) {
-    const salvato = cache.get('casi');
+    const salvato = cache.get(chiave);
     if (salvato) return salvato;
   }
-  const corpo = JSON.stringify(esporta_());
+  const corpo = JSON.stringify(esporta());
   // La cache accetta al massimo ~100 KB per voce
   if (CACHE_SECONDI > 0 && corpo.length < 100000) {
-    cache.put('casi', corpo, CACHE_SECONDI);
+    cache.put(chiave, corpo, CACHE_SECONDI);
   }
   return corpo;
+}
+
+/**
+ * Realtà del settore automotive (CONTESTO_ID, foglio CONTESTO_FOGLIO).
+ * Tipologie: più voci separate da virgola ("ente no-profit, collezione
+ * privata") → array. Coordinate: "longitudine, latitudine" → lon, lat.
+ * Le righe senza nome o senza coordinate valide sono saltate.
+ */
+function esportaContesto_() {
+  const foglio = SpreadsheetApp.openById(CONTESTO_ID).getSheetByName(CONTESTO_FOGLIO);
+  if (!foglio) throw new Error('Foglio "' + CONTESTO_FOGLIO + '" non trovato');
+  const valori = foglio.getDataRange().getValues();
+  const intestazioni = valori[0].map(function (h) { return String(h).trim().toLowerCase(); });
+  const colonne = {};
+  Object.keys(CONTESTO_CAMPI).forEach(function (h) {
+    const i = intestazioni.indexOf(h);
+    if (i === -1) console.warn('Colonna mancante in ' + CONTESTO_FOGLIO + ': ' + h);
+    else colonne[CONTESTO_CAMPI[h]] = i;
+  });
+
+  const realta = [];
+  for (let r = 1; r < valori.length; r++) {
+    const riga = valori[r];
+    const testo = function (campo) {
+      return campo in colonne ? String(riga[colonne[campo]]).trim() : '';
+    };
+    const nome = testo('nome');
+    const coord = coordinate_(testo('coordinate'));
+    if (!nome || !coord) continue;
+    realta.push({
+      nome: nome,
+      tipologie: testo('tipologie').split(',').map(function (t) { return t.trim().toLowerCase(); })
+        .filter(function (t) { return t; }),
+      macrosettore: testo('macrosettore') || null,
+      settore: testo('settore') || null,
+      lon: coord[0],
+      lat: coord[1],
+      comune: testo('comune') || null,
+      provincia: testo('provincia') || null,
+      regione: testo('regione') || null
+    });
+  }
+  return { aggiornato: new Date().toISOString(), realta: realta };
+}
+
+// "11.023655, 44.588751" (o con la virgola decimale: "11,02; 44,58") →
+// [lon, lat]; null se non sono due numeri
+function coordinate_(t) {
+  if (!t) return null;
+  const parti = t.indexOf(';') >= 0 ? t.split(';') : t.split(/,\s+/);
+  if (parti.length !== 2) return null;
+  const n = parti.map(function (x) { return Number(x.trim().replace(',', '.')); });
+  return isNaN(n[0]) || isNaN(n[1]) ? null : n;
 }
 
 function esporta_() {
@@ -459,4 +537,8 @@ function provaEsportazione() {
   const dati = esporta_();
   console.log('Casi esportati: ' + dati.casi.length);
   console.log('Primo caso:\n' + JSON.stringify(dati.casi[0], null, 2));
+
+  const contesto = esportaContesto_();
+  console.log('Realtà automotive esportate: ' + contesto.realta.length);
+  console.log('Prima realtà:\n' + JSON.stringify(contesto.realta[0], null, 2));
 }

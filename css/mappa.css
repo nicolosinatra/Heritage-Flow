@@ -104,7 +104,8 @@
 .mappa[data-step="tipologia"]  [data-legenda="tipologia"],
 .mappa[data-step="territorio"] [data-legenda="territorio"],
 .mappa[data-step="eta"]        [data-legenda="eta"],
-.mappa[data-step="indici"]     [data-legenda="indici"] {
+.mappa[data-step="indici"]     [data-legenda="indici"],
+.mappa[data-step="aziende"]    [data-legenda="aziende"] {
   opacity: 1;
   visibility: visible;
   transition: opacity var(--mappa-duration) ease, visibility 0s linear;
@@ -158,8 +159,9 @@
   background: var(--voce-colore);
 }
 
-/* Legenda 4 (aziende per comune): titolo e, accanto, le trame dei comuni
-   (immagini dello sprite Mapbox, js/mappa.js) in quadrati con bordo */
+/* Legenda delle realtà automotive: tipologie (pallini) e, dopo il
+   titolo, le trame dei comuni (immagini dello sprite Mapbox, js/mappa.js)
+   in quadrati con bordo */
 .legenda__set--titolo {
   column-gap: var(--space-fixed-xs);
 }
@@ -373,7 +375,7 @@
 }
 
 /* Grafici a bolle (SVG generati da js/mappa.js) */
-/* Testo sotto il titolo dei passi nuovi (territorio, eta, indici) */
+/* Testo sotto il titolo dei passi nuovi (territorio, eta, indici, aziende) */
 .step__testo {
   max-width: 520px;
   margin-top: calc(var(--space-m) - var(--space-xl));
@@ -381,8 +383,15 @@
 
 /* --------------------------------------------------------------------------
    Grafico "Relazioni con il territorio": una riga per ente, barra divisa
-   per tipo di rete (siti, stakeholder, eventi), totale a destra
+   per tipo di rete (siti, stakeholder, eventi), totale a destra. Lo stesso
+   per le realtà automotive: una riga per comune, barra per tipologia
    -------------------------------------------------------------------------- */
+
+/* Realtà automotive: numero di realtà e di comuni sopra le righe */
+.aziende__sintesi {
+  margin-bottom: var(--space-fixed-xs);
+  opacity: var(--opacity-muted);
+}
 .reti {
   display: flex;
   flex-direction: column;
@@ -788,8 +797,8 @@
   outline-offset: var(--border-width-strong);
 }
 
-/* Ultimo passo (territorio): niente invito a scorrere */
-.mappa[data-step="territorio"] .mappa__scroll-hint {
+/* Ultimo passo (aziende): niente invito a scorrere */
+.mappa[data-step="aziende"] .mappa__scroll-hint {
   opacity: 0;
 }
 
@@ -805,7 +814,7 @@
   overflow-y: hidden;
 }
 
-.mappa[data-step="territorio"] .mappa__avanti {
+.mappa[data-step="aziende"] .mappa__avanti {
   pointer-events: none;
 }
 
@@ -867,8 +876,8 @@
   opacity: var(--opacity-muted);
 }
 
-/* Scheda del comune (passo "territorio"): aziende ed eventi, luoghi e
-   istituzioni, stakeholder (comprimibili, chiusi all'inizio); gli elenchi
+/* Scheda del comune (passo "aziende"): realtà automotive per tipologia e
+   casi studio del flow (comprimibili, aperti all'inizio); gli elenchi
    lunghi scorrono */
 .mappa__popup--comune {
   max-width: 280px;
