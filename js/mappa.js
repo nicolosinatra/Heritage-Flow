@@ -1432,7 +1432,7 @@
       var voci = p.realta.filter(function (r) { return r.tipo === t.id; });
       if (!voci.length) return;
       box.appendChild(sezioneScheda(t.etichetta + " (" + voci.length + ")", t.colore,
-        voci.map(function (r) { return r.nome + " · " + r.comune; })));
+        voci.map(function (r) { return r.nome; })));
     });
     var casi = DATI.patrimoni.filter(function (c) { return p.chiave && chiaveComune(c.caso.provincia) === p.chiave; });
     if (casi.length) {
@@ -1463,6 +1463,15 @@
     }
     if (b.isEmpty()) p.realta.forEach(function (r) { b.extend(r.coordinate); });
     return b.isEmpty() ? null : b;
+  }
+
+  /* Le schede di provincia e comune mostrano tutte le voci e sono alte
+     quanto il contenuto; solo su mobile (sotto S, mappa piccola) non
+     superano la mappa e scorrono (css/mappa.css: anche gli elenchi) */
+  var modoMobile = window.matchMedia("(max-width: 767.98px)");
+  function limitaScheda(scheda) {
+    scheda.style.maxHeight = modoMobile.matches
+      ? Math.max(map.getContainer().clientHeight - 40, 120) + "px" : "";
   }
 
   // Se la scheda esce dal riquadro della mappa, la mappa si sposta
@@ -1519,8 +1528,7 @@
     ispessisci("provincia-confine", true);
 
     var scheda = schedaProvincia(p);
-    // mai più alta della mappa (sotto L la mappa è bassa): il resto scorre
-    scheda.style.maxHeight = Math.max(map.getContainer().clientHeight - 40, 120) + "px";
+    limitaScheda(scheda);
 
     var riquadro = riquadroProvincia(p);
     var aLato = riquadro && map.getContainer().clientWidth >= SCHEDA_A_LATO;
@@ -1629,7 +1637,7 @@
     ispessisci("comune-confine", true);
 
     var scheda = schedaComune(f);
-    scheda.style.maxHeight = Math.max(map.getContainer().clientHeight - 40, 120) + "px";
+    limitaScheda(scheda);
 
     var riquadro = riquadroComune(f);
     var aLato = riquadro && map.getContainer().clientWidth >= SCHEDA_A_LATO;

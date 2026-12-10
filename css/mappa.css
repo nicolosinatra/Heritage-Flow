@@ -882,14 +882,13 @@
   opacity: var(--opacity-muted);
 }
 
-/* Scheda della provincia (passo "aziende"): realtà automotive per tipologia e
-   casi studio del flow (comprimibili, chiusi all'inizio, una sola aperta); gli elenchi
-   lunghi scorrono */
+/* Schede della provincia e del comune (passo "aziende"): realtà
+   automotive per tipologia e casi studio del flow (comprimibili, chiuse
+   all'inizio, una sola aperta). Alte quanto il contenuto, con gli elenchi
+   interi; solo su mobile (sotto S) scheda ed elenchi scorrono */
 .mappa__popup--comune {
   max-width: 280px;
   padding-block: 2px;   /* lo scorrimento non taglia le maiuscole rifilate */
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 /* Il titolo (con il suo padding) parte dalla linea tratteggiata: il
@@ -973,9 +972,19 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-fixed-xxs);
-  max-height: 76px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+}
+
+@media (max-width: 767.98px) {
+  .mappa__popup--comune {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .mappa__popup-elenco {
+    max-height: 76px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 
 /* Nell'elenco che scorre niente rifilo (text-box): le righe a capo non si
