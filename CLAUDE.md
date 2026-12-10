@@ -65,8 +65,13 @@ Prototipo (Figma + HTML/CSS/JS) su casi studio di patrimonio automotive della Mo
 1. **Script di fetch e snapshot JSON per VS Code.** Da decidere: CSV pubblicato dal foglio oppure chiave API Google. Lo script legge `Export_Casi` e scrive un JSON (liste divise su `|`, numeri convertiti).
 2. Ripristinare il vocabolario di "Valore aggiunto potenziale" (colonna I di 'Dati esperienza di fruizione', con "coinvolgimento esperienziale" come voce unica) e ricollegare le regole di validazione delle righe 46 (C46:M46 e N46:AB46).
 3. Completare i dati mancanti (campi di Stanguellini, anno di inizio di Tecnostoria).
-4. Aggiornare la dashboard, che usa ancora dati offline vecchi.
-5. Decidere se rinominare il campo "Accessibilità" del Template in "Forme di accessibilità" (la voce dell'indice si chiama già così).
+4. Decidere se rinominare il campo "Accessibilità" del Template in "Forme di accessibilità" (la voce dell'indice si chiama già così).
 
-## Stato attuale (25/11/2026)
-Primo per potenziale: Museo Stanguellini (47,8), poi Collezione Auto Bandini (43,0) e Collezione Maserati Umberto Panini (33,2). In fondo: Museo Ferrari (5,6) e MAICC (2,3). I valori cambiano se si modificano i dati.
+## Dashboard
+- Artifact Claude "Indici Heritage Motor Valley" (tipo Data, slug `1fa0182a-3f0b-4502-a8bd-1490d83ec81b`), fuori dal repo: pagina in `files/index.html` del database, dati in due CSV fissi (`datasets/indici`, `datasets/voci`, caricati come asset).
+- Stessi indici e nomi del sito (Digitale, Esperienza, Accessibilità, Rete territoriale, Pubblico; chiavi `digitale`, `esperienza`, `accessibilita`, `ecosistema`, `utenti`) e potenziale come nel foglio (massimo del campione − valore), non 100 − punteggio.
+- Per aggiornarla: aggiornare `dati/casi.json`, poi `python3 strumenti/dashboard_csv.py dati/casi.json <cartella>` (scrive `indici.csv` e `voci.csv` con le regole di Indici_Definizioni e Indici_Scale, copiate nello script: se cambiano voci, soglie o vocabolari nel foglio vanno aggiornate lì; segnala le voci che non coincidono con `punteggi_voci`), caricare i due file con `upload_asset` e mettere il nuovo `source.url` e `updated` nei due dataset. Nomi brevi, profilo ed etichetta dei casi sono nello script (`VECCHI`, stesso ordine di `ID`). I testi dei profili e del metodo nella pagina sono scritti a mano.
+- Aggiornata il 10/12/2026.
+
+## Stato attuale (10/12/2026)
+Primo per potenziale: Museo Stanguellini (45,8), poi Collezione Auto Bandini (43,0) e Collezione Maserati Umberto Panini (34,0). In fondo: Museo Ferrari (5,6) e MAICC (2,3). I valori cambiano se si modificano i dati.
