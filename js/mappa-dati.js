@@ -44,14 +44,15 @@ window.HF_MAPPA = {
     { id: "evento",                    etichetta: "Eventi",                      breve: "Eventi",      colore: "--color-3"  }
   ],
 
-  /* Comuni per numero di realtà (passo "aziende", Legenda): soglia minima
-     inclusa; motivo = immagine dello sprite dello stile Mapbox usata come
-     trama (le stesse del vecchio livello "confini-comuni-numero-aziende") */
-  comuniRealta: [
+  /* Province per numero di realtà (passo "aziende", Legenda): soglia
+     minima inclusa; motivo = immagine dello sprite dello stile Mapbox usata
+     come trama (le stesse del vecchio livello "confini-comuni-numero-
+     aziende"). Oggi le province vanno da 0 (Piacenza) a 13 (Bologna) */
+  provinceRealta: [
     { id: "zero",  min: 0, etichetta: "Nessuna",  breve: "0",   motivo: "zero" },
-    { id: "una",   min: 1, etichetta: "1",        breve: "1",   motivo: "uno_o_piu" },
-    { id: "poche", min: 2, etichetta: "Da 2 a 3", breve: "2–3", motivo: "dieci_o_piu" },
-    { id: "molte", min: 4, etichetta: "4 o più",  breve: "4+",  motivo: "venti_o_piu" }
+    { id: "poche", min: 1, etichetta: "Da 1 a 3", breve: "1–3", motivo: "uno_o_piu" },
+    { id: "medie", min: 4, etichetta: "Da 4 a 8", breve: "4–8", motivo: "dieci_o_piu" },
+    { id: "molte", min: 9, etichetta: "9 o più",  breve: "9+",  motivo: "venti_o_piu" }
   ],
   // gruppo di livelli dello stile Mapbox con i confini dei comuni (tileset
   // con i campi "comune" e "numero aziende"): se ne usano la sorgente e il

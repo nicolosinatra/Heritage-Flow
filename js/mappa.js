@@ -11,8 +11,8 @@
              indici      → punti per indice più alto + profilo degli indici
              aziende     → realtà del settore automotive (foglio
                            "Mappatura contesto"): punti per tipologia,
-                           comuni con trama per numero di realtà, scheda
-                           del comune al click
+                           province con trama per numero di realtà,
+                           scheda della provincia al click
    - I casi studio arrivano dal Google Sheet (js/dati-casi.js). Restano
      quelli che rispettano la frase di "Genera" (HFMappa.filtra, chiamata
      da js/genera.js); il flow li visita da ovest verso est passando ogni
@@ -46,7 +46,7 @@
      HFDati.osservaContesto: una per riga del foglio "Mappatura" */
   var realta = [];          // { id, nome, tipo, tipologie, coordinate, comune, prov }
   var realtaById = {};
-  var comuniRealta = [];    // { chiave, nome, prov, realta }, dal comune con più realtà
+  var provinceRealta = [];  // { chiave, nome, sigla, realta, comuni }, dalla più ricca
   var tipiRealtaById = {};
   DATI.realta.forEach(function (t) { tipiRealtaById[t.id] = t; });
 
@@ -143,26 +143,30 @@
       tipologie: tipologie,
       coordinate: [r.lon, r.lat],
       comune: r.comune || "",
+      provincia: r.provincia || "",
       prov: window.HFDati.sigla(r.provincia)
     };
   }
 
-  // Comuni con almeno una realtà, dal più ricco (a pari numero per nome)
-  function raggruppaComuni() {
+  // Province con almeno una realtà, dalla più ricca (a pari numero per
+  // nome); comuni: quanti comuni diversi
+  function raggruppaProvince() {
     var perChiave = {};
-    comuniRealta = [];
+    provinceRealta = [];
     realtaById = {};
     realta.forEach(function (r) {
       realtaById[r.id] = r;
-      var k = chiaveComune(r.comune);
+      var k = chiaveComune(r.provincia);
       if (!k) return;
       if (!perChiave[k]) {
-        perChiave[k] = { chiave: k, nome: r.comune, prov: r.prov, realta: [] };
-        comuniRealta.push(perChiave[k]);
+        perChiave[k] = { chiave: k, nome: r.provincia, sigla: r.prov, realta: [], visti: {} };
+        provinceRealta.push(perChiave[k]);
       }
       perChiave[k].realta.push(r);
+      perChiave[k].visti[chiaveComune(r.comune)] = true;
     });
-    comuniRealta.sort(function (a, b) {
+    provinceRealta.forEach(function (p) { p.comuni = Object.keys(p.visti).length; delete p.visti; });
+    provinceRealta.sort(function (a, b) {
       return b.realta.length - a.realta.length || a.nome.localeCompare(b.nome, "it");
     });
   }
@@ -691,24 +695,25 @@
     ul.addEventListener("pointerleave", function () { retiBolla.hidden = true; });
   }
 
-  /* Realtà automotive per comune: una riga per comune, barra divisa per
-     tipologia (lunga quanto il numero di realtà, in proporzione al comune
-     più ricco), totale a destra. Passando su una riga si vedono il
-     confine del comune e le sue realtà; con il click si apre la scheda */
+  /* Realtà automotive per provincia: una riga per provincia, barra divisa
+     per tipologia (lunga quanto il numero di realtà, in proporzione alla
+     provincia più ricca), totale a destra. Passando su una riga si
+     evidenziano la provincia e le sue realtà; con il click si apre la
+     scheda */
   function renderGraficoAziende() {
     var fig = root.querySelector('[data-grafico="aziende"]');
     if (!fig) return;
     fig.textContent = "";
-    if (!comuniRealta.length) return;
+    if (!provinceRealta.length) return;
     var tipi = tipiRealtaPresenti();
-    var massimo = comuniRealta[0].realta.length || 1;
+    var massimo = provinceRealta[0].realta.length || 1;
     fig.appendChild(el("p", "aziende__sintesi text-label",
-      realta.length + " realtà in " + comuniRealta.length + " comuni"));
+      realta.length + " realtà in " + provinceRealta.length + " province"));
     var ul = el("ul", "reti");
-    comuniRealta.forEach(function (c) {
+    provinceRealta.forEach(function (c) {
       var li = el("li", "reti__riga");
-      li.dataset.comune = c.chiave;
-      li.appendChild(el("span", "reti__nome text-label", c.nome + (c.prov ? " (" + c.prov + ")" : "")));
+      li.dataset.provincia = c.chiave;
+      li.appendChild(el("span", "reti__nome text-label", c.nome));
       var barra = el("span", "reti__barra");
       barra.setAttribute("aria-hidden", "true");
       var dettaglio = [];
@@ -726,18 +731,18 @@
       var totale = el("span", "reti__totale text-label", String(c.realta.length));
       totale.title = dettaglio.join(", ");
       li.appendChild(totale);
-      li.setAttribute("aria-label", c.nome + ": " + totale.title + ". Apri la scheda del comune sulla mappa");
+      li.setAttribute("aria-label", c.nome + ": " + totale.title + ". Apri la scheda della provincia sulla mappa");
       li.setAttribute("tabindex", "0");
       li.setAttribute("role", "button");
-      li.addEventListener("click", function () { apriComune(c); });
+      li.addEventListener("click", function () { apriProvincia(c); });
       li.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          apriComune(c);
+          apriProvincia(c);
         }
       });
-      li.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") evidenziaRigaComune(c); });
-      li.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") evidenziaRigaComune(null); });
+      li.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") evidenziaRigaProvincia(c); });
+      li.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") evidenziaRigaProvincia(null); });
       ul.appendChild(li);
     });
     fig.appendChild(ul);
@@ -1126,9 +1131,9 @@
     indici: function () {
       return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true };
     },
-    // Realtà automotive: comuni con la trama per numero di realtà e un
+    // Realtà automotive: province con la trama per numero di realtà e un
     // punto per realtà; i casi studio del flow non si vedono (sono nella
-    // scheda del comune)
+    // scheda della provincia)
     aziende: function () {
       return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true, aziende: true };
     }
@@ -1149,11 +1154,11 @@
   }
 
   // Livelli aggiunti qui per il passo "aziende"
-  var LIVELLI_REALTA = ["aziende-comuni", "comune-confine", "realta-punti"];
+  var LIVELLI_REALTA = ["aziende-province", "comune-confine", "provincia-confine", "realta-punti"];
 
   // Passo "aziende": del gruppo dello stile si accende solo il fondo dei
   // comuni; la trama con il numero di aziende del tileset resta spenta (al
-  // suo posto "aziende-comuni", con il conteggio del foglio)
+  // suo posto "aziende-province", con il conteggio del foglio)
   function mostraAziende(si) {
     livelliAziende().forEach(function (id) {
       var trama = map.getLayer(id).type === "fill" && map.getPaintProperty(id, "fill-pattern");
@@ -1162,39 +1167,46 @@
     LIVELLI_REALTA.forEach(function (id) {
       if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", si ? "visible" : "none");
     });
-    if (!si) { chiudiComune(); evidenziaComune(null); }
+    if (!si) { chiudiProvincia(); evidenziaProvincia(null); }
   }
 
-  /* Nomi del comune come nel tileset: maiuscole, accento e apostrofo
-     scritti con l'apice inverso ("Forlì" → "FORLI`", "Varano de'
-     Melegari" → "VARANO DE`MELEGARI"); con e senza lo spazio dopo
-     l'apostrofo, che nel tileset a volte manca */
-  function nomiTileset(nome) {
-    var base = String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "`").toUpperCase();
-    var a = base.replace(/['’]\s*/g, "`");
-    var b = base.replace(/['’]/g, "`");
-    return a === b ? [a] : [a, b];
+  /* Province: il tileset ha solo i comuni, quindi una provincia è l'insieme
+     dei suoi comuni, con i nomi scritti come nel tileset
+     (js/comuni-province.js) */
+  var COMUNI_PROVINCE = window.HF_COMUNI_PROVINCE || {};
+  var provinciaDelComune = {};   // nome nel tileset → chiave della provincia
+  Object.keys(COMUNI_PROVINCE).forEach(function (prov) {
+    COMUNI_PROVINCE[prov].forEach(function (c) { provinciaDelComune[c] = chiaveComune(prov); });
+  });
+
+  // Nomi dei comuni (come nel tileset) di una provincia, dalla chiave
+  function comuniDellaProvincia(k) {
+    var prov = Object.keys(COMUNI_PROVINCE).filter(function (p) { return chiaveComune(p) === k; })[0];
+    return prov ? COMUNI_PROVINCE[prov] : [];
   }
 
-  function classeComune(n) {
-    var c = DATI.comuniRealta[0];
-    DATI.comuniRealta.forEach(function (k) { if (n >= k.min) c = k; });
+  function classeProvincia(n) {
+    var c = DATI.provinceRealta[0];
+    DATI.provinceRealta.forEach(function (k) { if (n >= k.min) c = k; });
     return c;
   }
 
-  // Trama di ogni comune secondo il numero di realtà del foglio
-  function motivoComuni() {
-    var zero = classeComune(0).motivo;
+  // Trama di ogni comune secondo il numero di realtà della sua provincia
+  function motivoProvince() {
+    var zero = classeProvincia(0).motivo;
     var expr = ["match", ["get", "comune"]];
-    var visti = {};
-    comuniRealta.forEach(function (c) {
-      var nomi = nomiTileset(c.nome).filter(function (n) { return !visti[n]; });
-      nomi.forEach(function (n) { visti[n] = true; });
-      if (nomi.length) expr.push(nomi, classeComune(c.realta.length).motivo);
+    provinceRealta.forEach(function (p) {
+      var nomi = comuniDellaProvincia(p.chiave);
+      if (nomi.length) expr.push(nomi, classeProvincia(p.realta.length).motivo);
     });
     if (expr.length === 2) return zero;
     expr.push(zero);
     return expr;
+  }
+
+  function filtroProvincia(k) {
+    var nomi = k ? comuniDellaProvincia(k) : [];
+    return nomi.length ? ["match", ["get", "comune"], nomi, true, false] : ["boolean", false];
   }
 
   function coloreRealta() {
@@ -1220,11 +1232,26 @@
   // Raggio dei punti delle realtà: metà dei pallini dei casi studio
   var REALTA_RAGGIO = PUNTO_RAGGIO / 2;
 
-  /* Livelli del passo "aziende", sulla sorgente dei comuni dello stile:
-     trama per numero di realtà e confine del comune sotto il mouse (filtrato
-     sul campo "comune": così anche un comune diviso in più poligoni si vede
-     intero); sopra tutto i punti delle realtà */
-  var comuneAttivo = null;   // chiave del comune evidenziato
+  /* Livelli del passo "aziende": sulla sorgente dei comuni dello stile la
+     trama per numero di realtà della provincia e il confine del comune
+     sotto il mouse; il confine della provincia sotto il mouse viene da
+     dati/province-er.geojson (confini ISTAT, il tileset ha solo i comuni);
+     sopra tutto i punti delle realtà */
+  var provinciaAttiva = null;   // chiave della provincia evidenziata
+
+  /* Spessore dei confini di provincia e comune: uguale al passaggio del
+     mouse; un po' più spesso sulla provincia o sul comune cliccati.
+     Sottile da lontano, più spesso avvicinandosi */
+  function spessoreConfine(scelto) {
+    return scelto
+      ? ["interpolate", ["linear"], ["zoom"], 6, 1.5, 9, 2.25, 12, 3]
+      : ["interpolate", ["linear"], ["zoom"], 6, 0.75, 9, 1.25, 12, 2];
+  }
+
+  function ispessisci(livello, scelto) {
+    if (mapReady && map.getLayer(livello)) map.setPaintProperty(livello, "line-width", spessoreConfine(scelto));
+  }
+  var sorgenteComuni = null;    // { source, sourceLayer } del tileset
 
   function aggiungiLivelliAziende() {
     var stile = map.getStyle() || {};
@@ -1233,14 +1260,17 @@
       return ids.indexOf(l.id) !== -1 && l.type === "fill" && l.source;
     })[0];
     if (base) {
+      sorgenteComuni = { source: base.source, sourceLayer: base["source-layer"] };
       map.addLayer({
-        id: "aziende-comuni",
+        id: "aziende-province",
         type: "fill",
         source: base.source,
         "source-layer": base["source-layer"],
         layout: { visibility: "none" },
-        paint: { "fill-pattern": motivoComuni(), "fill-opacity": 0.8 }
+        paint: { "fill-pattern": motivoProvince(), "fill-opacity": 0.8 }
       }, "flow-linee");
+      // Dentro la provincia scelta: confine del comune sotto il mouse
+      // (filtrato sul nome: un comune diviso in più poligoni si vede intero)
       map.addLayer({
         id: "comune-confine",
         type: "line",
@@ -1250,11 +1280,28 @@
         layout: { "line-join": "round", visibility: "none" },
         paint: {
           "line-color": cssColor("--color-dark"),
-          // sottile da lontano, più spesso avvicinandosi
-          "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.75, 9, 1.25, 12, 2]
+          "line-opacity": 1,   // sempre Dark pieno, al passaggio e al click
+          "line-width": spessoreConfine(false)
         }
       }, "flow-linee");
     }
+    map.addSource("province", {
+      type: "geojson",
+      data: confiniProvince || { type: "FeatureCollection", features: [] },
+      attribution: "Confini delle province: ISTAT (openpolis, CC-BY)"
+    });
+    map.addLayer({
+      id: "provincia-confine",
+      type: "line",
+      source: "province",
+      filter: ["boolean", false],
+      layout: { "line-join": "round", visibility: "none" },
+      paint: {
+        "line-color": cssColor("--color-dark"),
+        "line-opacity": 1,   // sempre Dark pieno, al passaggio e al click
+        "line-width": spessoreConfine(false)
+      }
+    }, "flow-linee");
     map.addSource("realta", { type: "geojson", data: realtaGeoJSON(), promoteId: "id" });
     map.addLayer({
       id: "realta-punti",
@@ -1276,11 +1323,11 @@
     realtaEvidenziate([]);
     map.getSource("realta").setData(realtaGeoJSON());
     map.setPaintProperty("realta-punti", "circle-color", coloreRealta());
-    if (map.getLayer("aziende-comuni")) map.setPaintProperty("aziende-comuni", "fill-pattern", motivoComuni());
+    if (map.getLayer("aziende-province")) map.setPaintProperty("aziende-province", "fill-pattern", motivoProvince());
   }
 
-  // Punti delle realtà ingranditi (passando su un punto o sulla riga del
-  // suo comune)
+  // Punti delle realtà ingranditi (passando su un punto o sulla riga della
+  // sua provincia)
   var realtaAccese = [];
   function realtaEvidenziate(ids) {
     if (!mapReady || !map.getSource("realta")) return;
@@ -1289,58 +1336,63 @@
     realtaAccese.forEach(function (id) { map.setFeatureState({ source: "realta", id: id }, { hover: true }); });
   }
 
-  // Riga del grafico sotto il mouse: confine del comune e le sue realtà
-  // (non mentre è aperta la scheda di un comune)
-  function evidenziaRigaComune(c) {
-    root.querySelectorAll(".reti__riga[data-comune]").forEach(function (n) {
-      n.classList.toggle("is-highlighted", !!c && n.dataset.comune === c.chiave);
-    });
-    if (!mapReady || comuneFisso) return;
-    realtaEvidenziate(c ? c.realta.map(function (r) { return r.id; }) : []);
-    if (!map.getLayer("comune-confine")) return;
-    comuneAttivo = c ? "riga:" + c.chiave : null;
-    map.setFilter("comune-confine", c ? ["match", ["get", "comune"], nomiTileset(c.nome), true, false] : ["boolean", false]);
+  /* Confini delle province dell'Emilia-Romagna (ISTAT, via openpolis
+     geojson-italy, CC-BY; proprietà "provincia" e "sigla"): letti una volta,
+     servono al contorno sulla mappa e all'inquadratura della provincia */
+  var confiniProvince = null;
+  fetch("dati/province-er.geojson")
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (dati) {
+      confiniProvince = dati;
+      if (mapReady && map.getSource("province")) map.getSource("province").setData(dati);
+    })
+    .catch(function (errore) { console.warn("Mappa: confini delle province non disponibili.", errore); });
+
+  // Nome della provincia (come nel foglio e nei confini ISTAT) dalla chiave
+  function nomeProvincia(k) {
+    return Object.keys(COMUNI_PROVINCE).filter(function (p) { return chiaveComune(p) === k; })[0] || null;
   }
 
-  function filtroComune(f) {
-    var nome = (f.properties || {}).comune;
-    if (nome != null) return ["==", ["get", "comune"], nome];
-    if (f.id !== undefined && f.id !== null) return ["==", ["id"], f.id];
-    var condizioni = Object.keys(f.properties || {}).map(function (k) {
-      return ["==", ["get", k], f.properties[k]];
-    });
-    return condizioni.length ? ["all"].concat(condizioni) : ["boolean", false];
+  // Confine della provincia evidenziata sulla mappa (chiave o null)
+  function evidenziaProvincia(k) {
+    if (!map || !map.getLayer("provincia-confine") || k === provinciaAttiva) return;
+    provinciaAttiva = k;
+    var nome = k ? nomeProvincia(k) : null;
+    map.setFilter("provincia-confine", nome ? ["==", ["get", "provincia"], nome] : ["boolean", false]);
   }
 
-  function evidenziaComune(f) {
-    if (!map.getLayer("comune-confine")) return;
-    var chiave = f ? JSON.stringify(filtroComune(f)) : null;
-    if (chiave === comuneAttivo) return;
-    comuneAttivo = chiave;
-    map.setFilter("comune-confine", f ? filtroComune(f) : ["boolean", false]);
+  // Riga del grafico sotto il mouse: la provincia e le sue realtà (non
+  // mentre è aperta la scheda di una provincia)
+  function evidenziaRigaProvincia(p) {
+    root.querySelectorAll(".reti__riga[data-provincia]").forEach(function (n) {
+      n.classList.toggle("is-highlighted", !!p && n.dataset.provincia === p.chiave);
+    });
+    if (!mapReady || provinciaFissa) return;
+    realtaEvidenziate(p ? p.realta.map(function (r) { return r.id; }) : []);
+    evidenziaProvincia(p ? p.chiave : null);
   }
 
   // Nome del comune confrontabile con il foglio: minuscole, senza accenti,
-  // apostrofi e spazi ("Varano de' Melegari" = "VARANO DE MELEGARI")
+  // apostrofi e spazi ("Varano de' Melegari" = "VARANO DE`MELEGARI")
   function chiaveComune(nome) {
     return String(nome || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/[^a-z0-9]/g, "");
   }
 
-  // Nome del tileset leggibile, per i comuni senza realtà ("CASTEL SAN
-  // PIETRO TERME" → "Castel San Pietro Terme"; gli accenti non tornano)
-  var PAROLE_MINUSCOLE = ["di", "de", "del", "della", "dei", "in", "sul", "sulla", "nel", "nell", "e"];
-  function nomeLeggibile(nome) {
-    return String(nome || "").toLowerCase().replace(/`/g, "’").split(" ").map(function (w, i) {
-      var parola = w.split("’")[0];
-      return i && PAROLE_MINUSCOLE.indexOf(parola) >= 0 ? w : w.charAt(0).toUpperCase() + w.slice(1);
-    }).join(" ");
-  }
-
-  // Sezione comprimibile della scheda (aperta), colorata al passaggio
+  // Sezione comprimibile della scheda, colorata al passaggio. Chiusa
+  // all'inizio; aprendone una si chiude quella aperta prima (una sola
+  // aperta: la scheda resta corta e non scorre)
   function sezioneScheda(titolo, colore, voci) {
     var sez = el("details", "mappa__popup-sezione");
-    sez.open = true;
+    sez.addEventListener("toggle", function () {
+      if (!sez.open || !sez.parentNode) return;
+      sez.parentNode.querySelectorAll(".mappa__popup-sezione[open]").forEach(function (altra) {
+        if (altra !== sez) altra.open = false;
+      });
+      // la scheda si è allungata: se esce dalla mappa, la mappa si sposta
+      var pop = sez.closest(".mapboxgl-popup");
+      if (pop) adattaScheda({ getElement: function () { return pop; } });
+    });
     var t = el("summary", "mappa__popup-titolo text-label", titolo);
     if (colore) t.style.setProperty("--sezione-colore", "var(" + colore + ")");
     sez.appendChild(t);
@@ -1355,49 +1407,61 @@
     return sez;
   }
 
-  // Scheda del comune (passo "aziende"): le realtà automotive del foglio,
-  // per tipologia, e i casi studio del flow che vi si trovano
-  function schedaComune(f) {
-    var pr = f.properties || {};
-    var k = chiaveComune(pr.comune);
-    var c = comuniRealta.filter(function (x) { return x.chiave === k; })[0];
+  // Provincia dalla chiave: quella con le realtà o, se non ne ha, solo il
+  // nome (dall'elenco dei comuni)
+  function provinciaDa(k) {
+    var p = provinceRealta.filter(function (x) { return x.chiave === k; })[0];
+    if (p) return p;
+    var nome = Object.keys(COMUNI_PROVINCE).filter(function (x) { return chiaveComune(x) === k; })[0];
+    return { chiave: k, nome: nome || "", sigla: window.HFDati.sigla(nome), realta: [], comuni: 0 };
+  }
 
+  // Scheda della provincia (passo "aziende"): le realtà automotive del
+  // foglio per tipologia (con il comune) e i casi studio del flow che vi si
+  // trovano
+  function schedaProvincia(p) {
     var box = el("div", "mappa__popup mappa__popup--comune");
-    box.appendChild(el("span", "text-label",
-      c ? c.nome + (c.prov ? " (" + c.prov + ")" : "") : nomeLeggibile(pr.comune) || "Comune"));
-    var n = c ? c.realta.length : 0;
+    box.appendChild(el("span", "text-label", (p.nome || "Provincia") + (p.sigla && p.sigla !== p.nome ? " (" + p.sigla + ")" : "")));
+    var n = p.realta.length;
     box.appendChild(el("span", "mappa__popup-dato text-label",
-      n === 0 ? "Nessuna realtà automotive mappata" : n === 1 ? "1 realtà automotive" : n + " realtà automotive"));
+      n === 0 ? "Nessuna realtà automotive mappata"
+        : (n === 1 ? "1 realtà automotive" : n + " realtà automotive") +
+          (p.comuni === 1 ? " in 1 comune" : " in " + p.comuni + " comuni")));
 
-    if (c) {
-      tipiRealtaPresenti().forEach(function (t) {
-        var voci = c.realta.filter(function (r) { return r.tipo === t.id; });
-        if (!voci.length) return;
-        box.appendChild(sezioneScheda(t.etichetta + " (" + voci.length + ")", t.colore,
-          voci.map(function (r) { return r.nome; })));
-      });
-    }
-    var casi = DATI.patrimoni.filter(function (p) { return k && chiaveComune(p.caso.comune) === k; });
+    tipiRealtaPresenti().forEach(function (t) {
+      var voci = p.realta.filter(function (r) { return r.tipo === t.id; });
+      if (!voci.length) return;
+      box.appendChild(sezioneScheda(t.etichetta + " (" + voci.length + ")", t.colore,
+        voci.map(function (r) { return r.nome + " · " + r.comune; })));
+    });
+    var casi = DATI.patrimoni.filter(function (c) { return p.chiave && chiaveComune(c.caso.provincia) === p.chiave; });
     if (casi.length) {
       box.appendChild(sezioneScheda("Casi studio del flow (" + casi.length + ")", null,
-        casi.map(function (p) { return linkScheda(p, "mappa__popup-link", p.nome); })));
+        casi.map(function (c) { return linkScheda(c, "mappa__popup-link", c.nome); })));
     }
     return box;
   }
 
-  // Riquadro del comune: tutti i suoi pezzi nei tasselli caricati (un
-  // comune può essere diviso tra più tasselli o in più poligoni)
-  function riquadroComune(f) {
-    var nome = (f.properties || {}).comune;
-    var pezzi = nome != null
-      ? map.querySourceFeatures(f.source, { sourceLayer: f.sourceLayer, filter: ["==", ["get", "comune"], nome] })
-      : [f];
+  // Riquadro della provincia: il suo confine (ISTAT) o, se non è ancora
+  // arrivato, i suoi comuni nei tasselli caricati; altrimenti le sue realtà
+  function riquadroProvincia(p) {
     var b = new mapboxgl.LngLatBounds();
     function aggiungi(c) {
       if (typeof c[0] === "number") b.extend(c);
       else c.forEach(aggiungi);
     }
-    pezzi.forEach(function (p) { if (p.geometry) aggiungi(p.geometry.coordinates); });
+    var nome = nomeProvincia(p.chiave);
+    if (nome && confiniProvince) {
+      confiniProvince.features.forEach(function (f) {
+        if (f.properties.provincia === nome && f.geometry) aggiungi(f.geometry.coordinates);
+      });
+    }
+    if (b.isEmpty() && sorgenteComuni) {
+      map.querySourceFeatures(sorgenteComuni.source, {
+        sourceLayer: sorgenteComuni.sourceLayer, filter: filtroProvincia(p.chiave)
+      }).forEach(function (f) { if (f.geometry) aggiungi(f.geometry.coordinates); });
+    }
+    if (b.isEmpty()) p.realta.forEach(function (r) { b.extend(r.coordinate); });
     return b.isEmpty() ? null : b;
   }
 
@@ -1413,35 +1477,162 @@
     if (dx || dy) map.panBy([dx, dy], { duration: 300 });
   }
 
-  /* Al click: il comune va al centro con un piccolo zoom (un livello in
-     più, senza superare lo zoom con cui il comune sta tutto nella mappa).
-     La scheda, se la mappa è abbastanza larga, sta a destra del comune
-     (così non lo copre), altrimenti nel punto del click; poi, se serve,
-     la mappa si sposta per mostrarla tutta. Finché la scheda è aperta il
-     confine resta su quel comune */
-  var COMUNE_ZOOM_IN = 1;
-  var COMUNE_ZOOM_MAX = 12;
-  var COMUNE_SCHEDA_A_LATO = 560;   // px: larghezza minima della mappa
-  var popupComune = null;
-  var comuneFisso = false;
+  /* Al click (sulla mappa o su una riga del grafico): la provincia va al
+     centro, intera nella mappa (senza allontanarsi). La scheda, se la mappa
+     è abbastanza larga, sta a destra della provincia (così non la copre),
+     altrimenti nel punto del click; poi, se serve, la mappa si sposta per
+     mostrarla tutta. Finché la scheda è aperta la provincia resta
+     evidenziata */
+  var PROVINCIA_ZOOM_MAX = 10;
+  var SCHEDA_A_LATO = 560;   // px: larghezza minima della mappa
+  var popupProvincia = null;
+  var provinciaFissa = false;
 
-  function chiudiComune() {
+  var provinciaScelta = null;   // chiave della provincia cliccata
+
+  // Chiude le schede (provincia e comune) e lascia la provincia scelta
+  function chiudiSchede() {
+    if (popupProvincia) { popupProvincia.remove(); popupProvincia = null; }
+    if (popupComune) { popupComune.remove(); popupComune = null; }
     comuneFisso = false;
-    if (popupComune) { popupComune.remove(); popupComune = null; popupFisso = false; }
+    ispessisci("comune-confine", false);
+    evidenziaComune(null);
+    popupFisso = false;
   }
 
-  function mostraComune(f, lngLat) {
+  function chiudiProvincia() {
+    var scelta = provinciaScelta;
+    chiudiSchede();
+    provinciaFissa = false;
+    provinciaScelta = null;
+    ispessisci("provincia-confine", false);
+    if (scelta && mapReady) { evidenziaProvincia(null); realtaEvidenziate([]); }
+  }
+
+  function mostraProvincia(p, lngLat) {
     chiudiPopup();
     popupFisso = true;
-    comuneFisso = true;
-    evidenziaComune(f);
+    evidenziaProvincia(p.chiave);
+    realtaEvidenziate(p.realta.map(function (r) { return r.id; }));
+    provinciaFissa = true;
+    provinciaScelta = p.chiave;
+    ispessisci("provincia-confine", true);
 
-    var scheda = schedaComune(f);
+    var scheda = schedaProvincia(p);
     // mai più alta della mappa (sotto L la mappa è bassa): il resto scorre
     scheda.style.maxHeight = Math.max(map.getContainer().clientHeight - 40, 120) + "px";
 
+    var riquadro = riquadroProvincia(p);
+    var aLato = riquadro && map.getContainer().clientWidth >= SCHEDA_A_LATO;
+    popupProvincia = new mapboxgl.Popup(aLato
+      ? { closeButton: false, closeOnClick: false, anchor: "left", offset: 12 }
+      : { closeButton: false, closeOnClick: false, offset: 14 });
+    popupProvincia
+      .setLngLat(aLato ? [riquadro.getEast(), riquadro.getCenter().lat] : (lngLat || (riquadro && riquadro.getCenter()) || map.getCenter()))
+      .setDOMContent(scheda)
+      .addTo(map);
+
+    var pop = popupProvincia;
+    if (!riquadro) { setTimeout(function () { adattaScheda(pop); }, 80); return; }
+    var zoom = map.getZoom();
+    var adatto = map.cameraForBounds(riquadro, { padding: 40 });
+    if (adatto && typeof adatto.zoom === "number") zoom = Math.max(zoom, Math.min(adatto.zoom, PROVINCIA_ZOOM_MAX));
+    map.once("moveend", function () { setTimeout(function () { adattaScheda(pop); }, 30); });
+    map.easeTo({ center: riquadro.getCenter(), zoom: zoom, duration: 600, essential: true });
+  }
+
+  // Comune (poligono del tileset) sotto il punto, solo nel passo "aziende"
+  function comuneNelPunto(point) {
+    if (currentStep !== "aziende" || !map.getLayer("aziende-province")) return null;
+    return map.queryRenderedFeatures(point, { layers: ["aziende-province"] })[0] || null;
+  }
+
+  function provinciaDiComune(f) {
+    return f ? provinciaDelComune[(f.properties || {}).comune] || null : null;
+  }
+
+  /* Secondo livello: dentro la provincia scelta, il confine del comune
+     sotto il mouse e, al click, la scheda del comune (le sue realtà per
+     tipologia e i casi studio del flow che vi si trovano) */
+  var comuneAttivo = null;   // nome (tileset) del comune evidenziato
+  var popupComune = null;
+  var comuneFisso = false;
+  var COMUNE_ZOOM_IN = 1;
+  var COMUNE_ZOOM_MAX = 12;
+
+  function evidenziaComune(f) {
+    if (!map || !map.getLayer("comune-confine")) return;
+    var nome = f ? (f.properties || {}).comune : null;
+    if (nome === comuneAttivo) return;
+    comuneAttivo = nome;
+    map.setFilter("comune-confine", nome != null ? ["==", ["get", "comune"], nome] : ["boolean", false]);
+  }
+
+  // Nome del tileset leggibile, per i comuni senza realtà ("CASTEL SAN
+  // PIETRO TERME" → "Castel San Pietro Terme"; gli accenti non tornano)
+  var PAROLE_MINUSCOLE = ["di", "de", "del", "della", "dei", "in", "sul", "sulla", "nel", "nell", "e"];
+  function nomeLeggibile(nome) {
+    return String(nome || "").toLowerCase().replace(/[`']/g, "’").split(" ").map(function (w, i) {
+      var parola = w.split("’")[0];
+      return i && PAROLE_MINUSCOLE.indexOf(parola) >= 0 ? w : w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(" ");
+  }
+
+  function schedaComune(f) {
+    var k = chiaveComune((f.properties || {}).comune);
+    var proprie = realta.filter(function (r) { return chiaveComune(r.comune) === k; });
+    var nome = proprie.length ? proprie[0].comune : nomeLeggibile((f.properties || {}).comune);
+    var sigla = proprie.length ? proprie[0].prov : provinciaDa(provinciaDiComune(f)).sigla;
+
+    var box = el("div", "mappa__popup mappa__popup--comune");
+    box.appendChild(el("span", "text-label", (nome || "Comune") + (sigla ? " (" + sigla + ")" : "")));
+    var n = proprie.length;
+    box.appendChild(el("span", "mappa__popup-dato text-label",
+      n === 0 ? "Nessuna realtà automotive mappata" : n === 1 ? "1 realtà automotive" : n + " realtà automotive"));
+    tipiRealtaPresenti().forEach(function (t) {
+      var voci = proprie.filter(function (r) { return r.tipo === t.id; });
+      if (!voci.length) return;
+      box.appendChild(sezioneScheda(t.etichetta + " (" + voci.length + ")", t.colore,
+        voci.map(function (r) { return r.nome; })));
+    });
+    var casi = DATI.patrimoni.filter(function (p) { return k && chiaveComune(p.caso.comune) === k; });
+    if (casi.length) {
+      box.appendChild(sezioneScheda("Casi studio del flow (" + casi.length + ")", null,
+        casi.map(function (p) { return linkScheda(p, "mappa__popup-link", p.nome); })));
+    }
+    return box;
+  }
+
+  // Riquadro del comune: tutti i suoi pezzi nei tasselli caricati
+  function riquadroComune(f) {
+    var nome = (f.properties || {}).comune;
+    var pezzi = nome != null && sorgenteComuni
+      ? map.querySourceFeatures(sorgenteComuni.source, { sourceLayer: sorgenteComuni.sourceLayer, filter: ["==", ["get", "comune"], nome] })
+      : [f];
+    var b = new mapboxgl.LngLatBounds();
+    function aggiungi(c) {
+      if (typeof c[0] === "number") b.extend(c);
+      else c.forEach(aggiungi);
+    }
+    pezzi.forEach(function (p) { if (p.geometry) aggiungi(p.geometry.coordinates); });
+    return b.isEmpty() ? null : b;
+  }
+
+  // Come la provincia: il comune al centro con un piccolo zoom, la scheda a
+  // destra se la mappa è larga; la provincia resta scelta ed evidenziata
+  function mostraComune(f, lngLat) {
+    chiudiSchede();
+    if (popup) popup.remove();
+    popupFisso = true;
+    comuneFisso = true;
+    evidenziaComune(f);
+    ispessisci("comune-confine", true);
+
+    var scheda = schedaComune(f);
+    scheda.style.maxHeight = Math.max(map.getContainer().clientHeight - 40, 120) + "px";
+
     var riquadro = riquadroComune(f);
-    var aLato = riquadro && map.getContainer().clientWidth >= COMUNE_SCHEDA_A_LATO;
+    var aLato = riquadro && map.getContainer().clientWidth >= SCHEDA_A_LATO;
     popupComune = new mapboxgl.Popup(aLato
       ? { closeButton: false, closeOnClick: false, anchor: "left", offset: 12 }
       : { closeButton: false, closeOnClick: false, offset: 14 });
@@ -1459,30 +1650,15 @@
     map.easeTo({ center: riquadro.getCenter(), zoom: zoom, duration: 600, essential: true });
   }
 
-  function comuneNelPunto(point) {
-    if (currentStep !== "aziende" || !map.getLayer("aziende-comuni")) return null;
-    return map.queryRenderedFeatures(point, { layers: ["aziende-comuni"] })[0] || null;
-  }
-
-  // Click su una riga del grafico: la scheda del comune, come con il click
-  // sulla mappa (il comune si cerca sotto la sua prima realtà; se non è
-  // nella vista, prima ci si sposta)
-  function apriComune(c) {
-    if (!mapReady || !c.realta.length) return;
-    var punto = c.realta[0].coordinate;
-    function prova() {
-      var f = map.queryRenderedFeatures(map.project(punto), { layers: ["aziende-comuni"] })[0];
-      if (f) mostraComune(f, punto);
-      return !!f;
-    }
+  // Click su una riga del grafico: la scheda della provincia
+  function apriProvincia(p) {
+    if (!mapReady) return;
     // Sotto L la mappa sta sopra il grafico: se non si vede, ci si torna
     var box = map.getContainer().getBoundingClientRect();
     if (box.bottom < 0 || box.top > window.innerHeight) {
       map.getContainer().scrollIntoView({ behavior: "smooth", block: "center" });
     }
-    if (prova()) return;
-    map.once("idle", prova);
-    map.easeTo({ center: punto, zoom: Math.max(map.getZoom(), 8), duration: 600, essential: true });
+    mostraProvincia(p, null);
   }
 
   /* Sorgente dei casi studio e livello dei pallini. Prova: nel passo
@@ -2066,7 +2242,7 @@
   var popupFisso = false;
 
   function mostraPopup(p, fisso) {
-    if (fisso) chiudiComune();
+    if (fisso) chiudiProvincia();
     popupFisso = fisso;
     popup.setLngLat(p.coordinate).setDOMContent(popupHTML(p, fisso)).addTo(map);
   }
@@ -2074,12 +2250,12 @@
   function chiudiPopup() {
     popupFisso = false;
     if (popup) popup.remove();
-    chiudiComune();
+    chiudiProvincia();
   }
 
   // Popup di una realtà automotive: nome, tipologie, comune
   function mostraPopupRealta(r, fisso) {
-    if (fisso) chiudiComune();
+    if (fisso) chiudiSchede();   // la provincia scelta resta
     popupFisso = fisso;
     var box = el("div", "mappa__popup");
     box.appendChild(el("span", "text-label", r.nome));
@@ -2162,18 +2338,25 @@
       mostraPopupRealta(r, true);
     });
 
-    // Passo "aziende": confine del comune sotto il mouse (o toccato)
+    // Passo "aziende": provincia sotto il mouse (o toccata) evidenziata;
+    // dopo il click su una provincia, dentro di essa il confine del comune
     map.on("mousemove", function (e) {
       var f = comuneNelPunto(e.point);
-      if (!comuneFisso) evidenziaComune(f);
+      var k = provinciaDiComune(f);
+      if (!provinciaFissa) evidenziaProvincia(k);
+      else if (!comuneFisso) evidenziaComune(k && k === provinciaScelta ? f : null);
       if (currentStep === "aziende" && !map.queryRenderedFeatures(e.point, { layers: ["realta-punti"] }).length) {
         map.getCanvas().style.cursor = f ? "pointer" : "";
       }
     });
-    map.on("mouseout", function () { if (!comuneFisso) evidenziaComune(null); });
+    map.on("mouseout", function () {
+      if (!provinciaFissa) evidenziaProvincia(null);
+      if (!comuneFisso) evidenziaComune(null);
+    });
 
-    // Click fuori dai punti: nel passo "aziende" si apre la scheda del
-    // comune, altrimenti si chiude il popup fisso
+    // Click fuori dai punti: nel passo "aziende" si apre la scheda della
+    // provincia (o, dentro la provincia scelta, quella del comune),
+    // altrimenti si chiude il popup fisso
     map.on("click", function (e) {
       var punti = currentStep === "aziende" ? ["realta-punti"] : ["patrimoni-punti"];
       if (map.getLayer(punti[0]) && map.queryRenderedFeatures(e.point, { layers: punti }).length) return;
@@ -2181,9 +2364,11 @@
       var bersaglio = e.originalEvent && e.originalEvent.target;
       if (bersaglio && bersaglio.closest && bersaglio.closest(".mappa__cluster-marker")) return;
       var f = comuneNelPunto(e.point);
-      if (f) {
-        evidenziaComune(f);
+      var k = provinciaDiComune(f);
+      if (k && provinciaFissa && k === provinciaScelta) {
         mostraComune(f, e.lngLat);
+      } else if (k) {
+        mostraProvincia(provinciaDa(k), e.lngLat);
       } else {
         chiudiPopup();
       }
@@ -2357,7 +2542,7 @@
   // Realtà automotive (passo "aziende"): indipendenti dal flow
   window.HFDati.osservaContesto(function (dati) {
     realta = dati.realta.map(daRealta).filter(Boolean);
-    raggruppaComuni();
+    raggruppaProvince();
     renderLegendaRealta();
     renderGraficoAziende();
     aggiornaRealtaMappa();

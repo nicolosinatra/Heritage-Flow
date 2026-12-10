@@ -160,7 +160,7 @@
 }
 
 /* Legenda delle realtà automotive: tipologie (pallini) e, dopo il
-   titolo, le trame dei comuni (immagini dello sprite Mapbox, js/mappa.js)
+   titolo, le trame delle province (immagini dello sprite Mapbox, js/mappa.js)
    in quadrati con bordo */
 .legenda__set--titolo {
   column-gap: var(--space-fixed-xs);
@@ -174,6 +174,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-fixed-xxs) var(--space-fixed-xs);
+}
+
+/* Realtà automotive: le tipologie occupano tutta la prima riga, così
+   "Realtà per provincia" e le trame vanno sempre nella riga sotto */
+.legenda__set[data-legenda="aziende"] [data-legenda-realta] {
+  flex-basis: 100%;
 }
 
 .legenda__chiave--motivo {
@@ -384,10 +390,10 @@
 /* --------------------------------------------------------------------------
    Grafico "Relazioni con il territorio": una riga per ente, barra divisa
    per tipo di rete (siti, stakeholder, eventi), totale a destra. Lo stesso
-   per le realtà automotive: una riga per comune, barra per tipologia
+   per le realtà automotive: una riga per provincia, barra per tipologia
    -------------------------------------------------------------------------- */
 
-/* Realtà automotive: numero di realtà e di comuni sopra le righe */
+/* Realtà automotive: numero di realtà e di province sopra le righe */
 .aziende__sintesi {
   margin-bottom: var(--space-fixed-xs);
   opacity: var(--opacity-muted);
@@ -876,8 +882,8 @@
   opacity: var(--opacity-muted);
 }
 
-/* Scheda del comune (passo "aziende"): realtà automotive per tipologia e
-   casi studio del flow (comprimibili, aperti all'inizio); gli elenchi
+/* Scheda della provincia (passo "aziende"): realtà automotive per tipologia e
+   casi studio del flow (comprimibili, chiusi all'inizio, una sola aperta); gli elenchi
    lunghi scorrono */
 .mappa__popup--comune {
   max-width: 280px;
