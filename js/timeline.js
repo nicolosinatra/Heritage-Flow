@@ -33,8 +33,8 @@
   // Categorie delle linee: campo dei dati ed etichetta del menu
   var CATEGORIE = [
     { id: "tipo_patrimonio", nome: "Tipi di patrimonio" },
-    { id: "natura_patrimonio", nome: "Natura del patrimonio" },
-    { id: "dimensione_patrimonio", nome: "Forma di accesso" },
+    { id: "dimensione_patrimonio", nome: "Dimensione del patrimonio" },
+    { id: "forma_patrimonio", nome: "Forma del patrimonio" },
     { id: "macrosettore", nome: "Macrosettori" },
     { id: "settore_attivita", nome: "Settori di attività" },
     { id: "fruitore_attuale", nome: "Fruitori" },

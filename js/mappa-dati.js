@@ -8,9 +8,9 @@
    - coordinate: lon, lat
    - potenziale: potenziale_valorizzazione (0–100; più alto = più margine
      di valorizzazione rispetto al caso migliore)
-   - tipo: dalla forma di accesso (colonna dimensione_patrimonio):
-     "Patrimonio digitale" → digitale, "Patrimonio digitalizzato" →
-     digitalizzato, "Patrimonio fisico" (prima "Non accessibile in digitale") o vuoto → fisico
+   - tipo: dalla forma del patrimonio (colonna forma_patrimonio, anche più
+     voci): "Patrimonio digitalizzato" → digitalizzato, altrimenti
+     "Patrimonio digitale" → digitale, "Patrimonio fisico" o vuoto → fisico
    ========================================================================== */
 
 window.HF_MAPPA = {

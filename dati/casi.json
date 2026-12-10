@@ -1,5 +1,5 @@
 {
-  "aggiornato": "2026-12-02T15:00:00.587Z",
+  "aggiornato": "2026-12-10T14:44:53.868Z",
   "casi": [
     {
       "id": "stamperia-marchi",
@@ -42,11 +42,13 @@
       "tipo_patrimonio": [
         "Patrimonio artigianale"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile",
         "Patrimonio immateriale - intangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio fisico",
+      "forma_patrimonio": [
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Industrie culturali e creative"
       ],
@@ -255,10 +257,10 @@
         "Patrimonio industriale",
         "Patrimonio artigianale"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "dimensione_patrimonio": null,
+      "forma_patrimonio": [],
       "macrosettore": [
         "Industrie manifatturiere e produttive"
       ],
@@ -443,10 +445,13 @@
         "Patrimonio industriale",
         "Patrimonio artigianale"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio digitalizzato",
+      "forma_patrimonio": [
+        "Patrimonio digitalizzato",
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Istruzione-formazione-ricerca"
       ],
@@ -656,10 +661,13 @@
         "Patrimonio museale",
         "Patrimonio architettonico"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio digitalizzato",
+      "forma_patrimonio": [
+        "Patrimonio digitalizzato",
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Industrie manifatturiere e produttive"
       ],
@@ -879,6 +887,7 @@
         "Museo Ducati Borgo Panigale"
       ],
       "link_riferimento": [
+        "https://www.ducati.com/it/it/borgo-panigale-experience",
         "https://www.ducati.com/it/it/ducati-museum",
         "https://www.motorvalley.it/"
       ],
@@ -889,11 +898,13 @@
         "Patrimonio industriale",
         "Patrimonio museale"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile",
         "Patrimonio immateriale - intangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio fisico",
+      "forma_patrimonio": [
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Industrie manifatturiere e produttive"
       ],
@@ -910,7 +921,8 @@
         "esp. fisica",
         "visita guidata",
         "esp. phygital",
-        "inst. interattiva"
+        "inst. interattiva",
+        "web app"
       ],
       "impatto_obiettivi": [
         "divulgazione",
@@ -922,28 +934,29 @@
       "fruitore_attuale": [
         "amatori",
         "turisti",
-        "visitatori occasionali",
-        "cittadini"
+        "cittadini",
+        "specialisti",
+        "studenti",
+        "visitatori occasionali"
       ],
       "fasce_eta_fruitore": [
         "Giovani adulti: 18-34",
         "Adulti: 35-64",
-        "Senior: 65+"
+        "Senior: 65+",
+        "Adolescenti: 11-17"
       ],
       "tecnologie_digitali": [
         "siti web",
         "Interfacce touch",
-        "Proiezioni immersive e mapping"
+        "Realtà virtuale"
       ],
       "discipline_design": [
         "Exhibition Design",
         "Product Design",
-        "Experience Design",
-        "Graphic Design"
+        "Experience Design"
       ],
       "accessibilita": [
         "motoria",
-        "linguistica",
         "economica"
       ],
       "sistema_comunicazione": [
@@ -952,7 +965,8 @@
         "portali di promozione turistica",
         "gadget",
         "Newsletter",
-        "Community"
+        "Community",
+        "segnaletica e cartellonistica"
       ],
       "connessioni_siti": [
         "Ducati Dream Tour",
@@ -965,11 +979,13 @@
         "Ducati Motor Holding (Gruppo Audi/Volkswagen)",
         "Associazione Motorvalley",
         "Comune di Bologna",
+        "Visit Emilia-Romagna",
         "Ducati Official Clubs (Desmo Owners Club)"
       ],
       "connessioni_altri_patrimoni": [
         "Patrimonio industriale",
-        "Patrimonio urbano"
+        "Patrimonio urbano",
+        "Patrimonio manufatturiero"
       ],
       "link_patrimoni_riferimento": [
         "https://www.motorvalley.it/en/members/museums/",
@@ -978,7 +994,10 @@
       "eventi_collaterali": [
         "World Ducati Week",
         "Auto e Moto d'Epoca (BolognaFiere)",
-        "Motor Valley Fest"
+        "Motor Valley Fest",
+        "Attività didattiche",
+        "Visite tematiche",
+        "Conferenze"
       ],
       "area_influenza": "Globale",
       "mezzi_trasporto": [
@@ -1000,10 +1019,15 @@
       "forme_valorizzazione_potenziali": [
         "workshop",
         "archivi digitali",
-        "digitalizzazione"
+        "digitalizzazione",
+        "esperienze immersive",
+        "storytelling territoriale"
       ],
       "valore_aggiunto_potenziale": [
-        "ciclicità"
+        "ciclicità",
+        "educazione storica",
+        "identità territoriale",
+        "innovazione culturale"
       ],
       "connessioni_potenziali_stakeholder": [
         "Regione Emilia-Romagna - Settore Patrimonio culturale",
@@ -1014,42 +1038,46 @@
       ],
       "fruitore_potenziale": [
         "studenti",
-        "specialisti"
+        "specialisti",
+        "famiglie",
+        "gruppi educativi"
       ],
       "servizi_implementabili": [
         "wifi",
-        "sale polivalenti"
+        "sale polivalenti",
+        "servizi multilingua",
+        "maggiore accessibilità"
       ],
       "ampiezza_orari": "Sei giorni su sette",
       "monitoraggio_visitatori": "Assente",
-      "indice_digitale": 34,
+      "indice_digitale": 40.3,
       "indice_esperienza": 67.9,
-      "indice_accessibilita": 66.5,
-      "indice_ecosistema": 72,
-      "indice_utenti": 50.9,
-      "indice_media": 58.3,
-      "potenziale_valorizzazione": 19.1,
-      "classifica_potenziale": 7,
-      "potenziale_digitale": 35.8,
+      "indice_accessibilita": 62.9,
+      "indice_ecosistema": 88.3,
+      "indice_utenti": 67.6,
+      "indice_media": 65.4,
+      "potenziale_valorizzazione": 12,
+      "classifica_potenziale": 9,
+      "potenziale_digitale": 29.5,
       "potenziale_esperienza": 12.5,
-      "potenziale_accessibilita": 6.8,
-      "potenziale_ecosistema": 16.3,
-      "potenziale_utenti": 24.3,
+      "potenziale_accessibilita": 10.4,
+      "potenziale_ecosistema": 0,
+      "potenziale_utenti": 7.6,
       "punteggi_voci": {
         "digitale": {
           "Accessibilità digitale": 0,
           "Tecnologie digitali": 40,
-          "Fruizione digitale": 50,
+          "Fruizione digitale": 75,
           "Valorizzazione digitale": 50
         },
         "esperienza": {
           "Forme di valorizzazione": 66.7,
-          "Tipi di fruizione": 66.7,
-          "Discipline del design": 66.7,
+          "Tipi di fruizione": 83.3,
+          "Discipline del design": 50,
           "Impatto e obiettivi": 71.4
         },
         "accessibilita": {
-          "Forme di accessibilità": 42.9,
+          "Forme di accessibilità": 28.6,
           "Mezzi di trasporto": 66.7,
           "Servizi generali": 57.1,
           "Ampiezza orari": 80,
@@ -1057,15 +1085,15 @@
         },
         "ecosistema": {
           "Connessioni con enti locali e istituzioni": 83.3,
-          "Connessioni con stakeholder": 66.7,
-          "Patrimoni collegati": 50,
-          "Eventi collaterali": 60,
+          "Connessioni con stakeholder": 83.3,
+          "Patrimoni collegati": 75,
+          "Eventi collaterali": 100,
           "Area d'influenza": 100
         },
         "utenti": {
-          "Tipologie di fruitori": 57.1,
-          "Fasce di età": 60,
-          "Comunicazione e promozione": 75,
+          "Tipologie di fruitori": 85.7,
+          "Fasce di età": 80,
+          "Comunicazione e promozione": 87.5,
           "Monitoraggio visitatori": 0
         }
       }
@@ -1112,10 +1140,13 @@
         "Patrimonio museale",
         "Patrimonio architettonico"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio digitalizzato",
+      "forma_patrimonio": [
+        "Patrimonio digitalizzato",
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Industrie manifatturiere e produttive",
         "Istruzione-formazione-ricerca"
@@ -1254,7 +1285,7 @@
       "indice_utenti": 57.1,
       "indice_media": 60.5,
       "potenziale_valorizzazione": 16.9,
-      "classifica_potenziale": 9,
+      "classifica_potenziale": 8,
       "potenziale_digitale": 23.3,
       "potenziale_esperienza": 8.4,
       "potenziale_accessibilita": 13.5,
@@ -1336,10 +1367,12 @@
         "Patrimonio museale",
         "Patrimonio artistico"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio fisico",
+      "forma_patrimonio": [
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Terzo settore e associazionismo"
       ],
@@ -1547,11 +1580,13 @@
         "Patrimonio industriale",
         "Patrimonio urbano"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile",
         "Patrimonio immateriale - intangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio digitale",
+      "forma_patrimonio": [
+        "Patrimonio digitale"
+      ],
       "macrosettore": [
         "Industrie culturali e creative"
       ],
@@ -1784,10 +1819,12 @@
         "Patrimonio artigianale",
         "Patrimonio museale"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio fisico",
+      "forma_patrimonio": [
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Industrie manifatturiere e produttive"
       ],
@@ -1987,11 +2024,14 @@
         "Patrimonio museale",
         "Patrimonio dissonante"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile",
         "Patrimonio immateriale - intangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio digitalizzato",
+      "forma_patrimonio": [
+        "Patrimonio digitalizzato",
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Industrie culturali e creative"
       ],
@@ -2088,7 +2128,7 @@
       "sostenibilita": [
         "dato non disponibile"
       ],
-      "patrimonio_nascosto": "Fondo Baracca: libri e quaderni scolastici, lettere e altri documenti sulla formazione e la vita dell'aviatore; fondo fotografico Garinei sulla Prima guerra mondiale; oggetti conservati nei depositi, solo in parte usciti con il riallestimento; il violino e i ricordi di vita lughese.",
+      "patrimonio_nascosto": "Fondo Baracca: libri e quaderni scolastici, lettere e altri documenti sulla formazione e la vita dell'aviatore; fondo fotografico Garinei sulla Prima guerra mondiale; oggetti conservati nei depositi, solo in parte usciti con il riallestimento; il violino e i ricordi di vita lughese. Memoria locale dell'aviazione romagnola",
       "forme_valorizzazione_potenziali": [
         "archivi digitali",
         "digitalizzazione",
@@ -2099,7 +2139,9 @@
       "valore_aggiunto_potenziale": [
         "all'aperto",
         "al chiuso",
-        "interesse individuale"
+        "interesse individuale",
+        "educazione storica",
+        "identità territoriale"
       ],
       "connessioni_potenziali_stakeholder": [
         "Scuola comunale di musica Malerbi",
@@ -2107,15 +2149,18 @@
         "Museo Storico Italiano della Guerra di Rovereto",
         "Università di Bologna - Campus di Ravenna (beni culturali)",
         "Scuole di Lugo",
-        "Ferrari S.p.A."
+        "Ferrari S.p.A. (storia del logo in comune: il cavallino rampante)"
       ],
       "fruitore_potenziale": [
         "specialisti",
-        "visitatori abitudinari"
+        "studenti",
+        "gruppi educativi"
       ],
       "servizi_implementabili": [
         "aree di sosta - sedute",
-        "wifi"
+        "wifi",
+        "servizi multilingua",
+        "maggiore accessibilità"
       ],
       "ampiezza_orari": "Sei giorni su sette",
       "monitoraggio_visitatori": "Assente",
@@ -2209,10 +2254,13 @@
         "Patrimonio museale",
         "Patrimonio architettonico"
       ],
-      "natura_patrimonio": [
+      "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "dimensione_patrimonio": "Patrimonio digitalizzato",
+      "forma_patrimonio": [
+        "Patrimonio digitalizzato",
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Industrie manifatturiere e produttive"
       ],
@@ -2350,7 +2398,7 @@
       "indice_utenti": 50.9,
       "indice_media": 59.6,
       "potenziale_valorizzazione": 17.8,
-      "classifica_potenziale": 8,
+      "classifica_potenziale": 7,
       "potenziale_digitale": 23.3,
       "potenziale_esperienza": 16.1,
       "potenziale_accessibilita": 9.5,

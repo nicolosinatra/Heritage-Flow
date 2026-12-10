@@ -51,11 +51,12 @@
     return Array.isArray(v) ? v : [v];
   }
 
-  // Forma di accesso → tipo di patrimonio dei grafici
+  // Forma del patrimonio → tipo dei grafici. Con più forme vince
+  // digitalizzato, poi digitale; vuoto = fisico
   function tipoDi(caso) {
-    var accesso = lista(caso.dimensione_patrimonio).join(" ").toLowerCase();
-    if (accesso.indexOf("digitalizzato") >= 0) return "digitalizzato";
-    if (accesso.indexOf("non accessibile") < 0 && accesso.indexOf("digitale") >= 0) return "digitale";
+    var forma = lista(caso.forma_patrimonio).join(" ").toLowerCase();
+    if (forma.indexOf("digitalizzato") >= 0) return "digitalizzato";
+    if (forma.indexOf("digitale") >= 0) return "digitale";
     return "fisico";
   }
 
@@ -73,7 +74,7 @@
   }
 
   // Campi del foglio confrontati con le voci della frase
-  var CAMPI_FRASE = ["tipo_patrimonio", "natura_patrimonio", "macrosettore",
+  var CAMPI_FRASE = ["tipo_patrimonio", "dimensione_patrimonio", "forma_patrimonio", "macrosettore",
     "settore_attivita", "fruitore_attuale", "fasce_eta_fruitore"];
 
   function daCaso(caso) {
@@ -91,7 +92,7 @@
     CAMPI_FRASE.forEach(function (campo) {
       lista(caso[campo]).forEach(function (v) { p.chiavi[chiave(v)] = true; });
     });
-    p.chiavi[p.tipo] = true;   // "digitale", "digitalizzato", "fisico"
+    p.chiavi[p.tipo] = true;   // senza forma conta come "fisico"
 
     // Relazioni con il territorio: righe di siti, stakeholder ed eventi
     p.reti = {};

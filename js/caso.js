@@ -34,8 +34,8 @@
     // espandibile: sezione che si apre e si chiude (chiusa all'inizio)
     { titolo: "Patrimonio", espandibile: true, campi: [
       { id: "tipo_patrimonio", etichetta: "Tipo di patrimonio", tipo: "tag" },
-      { id: "natura_patrimonio", etichetta: "Natura del patrimonio", tipo: "tag" },
-      { id: "dimensione_patrimonio", etichetta: "Forma di accesso", tipo: "tag" },
+      { id: "dimensione_patrimonio", etichetta: "Dimensione del patrimonio", tipo: "tag" },
+      { id: "forma_patrimonio", etichetta: "Forma del patrimonio", tipo: "tag" },
       { id: "scala", etichetta: "Scala", tipo: "tag" },
       { id: "macrosettore", etichetta: "Macrosettore", tipo: "tag" },
       { id: "settore_attivita", etichetta: "Settore di attività", tipo: "tag" }
@@ -95,7 +95,8 @@
   // "Patrimonio industriale" → "industriale" (come nell'archivio)
   var SENZA_PATRIMONIO = {
     tipo_patrimonio: true,
-    natura_patrimonio: true,
+    dimensione_patrimonio: true,
+    forma_patrimonio: true,
     connessioni_altri_patrimoni: true
   };
 

@@ -15,7 +15,7 @@ window.HF_FLOW_CAMPI = [
     gruppi: [
       { titolo: "tipo di patrimonio", voci: ["archeologico", "architettonico", "artigianale", "artistico", "dissonante", "industriale", "letterario", "museale", "naturalistico", "paesaggistico", "urbano"] },
       { titolo: "dimensione del patrimonio", voci: ["materiale - tangibile", "immateriale - intangibile"] },
-      { titolo: "natura del patrimonio", voci: ["digitale", "digitalizzato", "fisico"] }
+      { titolo: "forma del patrimonio", voci: ["digitale", "digitalizzato", "fisico"] }
     ]
   },
   {

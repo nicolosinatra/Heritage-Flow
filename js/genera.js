@@ -390,7 +390,7 @@
       // Campo multiplo: niente voci già scelte negli altri valori
       var attuale = campo.multiplo ? stato.valori[campo.id][stato.indice] : stato.valori[campo.id];
       var altri = campo.multiplo ? stato.valori[campo.id].filter(function (v, i) { return i !== stato.indice; }) : [];
-      // Gruppi di voci (es. tipo, dimensione, natura del patrimonio). Il
+      // Gruppi di voci (es. tipo, dimensione, forma del patrimonio). Il
       // gruppo con più voci va per primo: da L sta in alto a tutta
       // larghezza, gli altri sotto affiancati (css/genera.css)
       var elenco = campo.gruppi.map(function (g) {

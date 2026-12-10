@@ -48,8 +48,8 @@
     { id: "periodi_apertura", etichetta: "Periodi di apertura", tipo: "tag", peso: 0.75 },
     { id: "scala", etichetta: "Scala", tipo: "tag", peso: 1 },
     { id: "tipo_patrimonio", etichetta: "Tipi di patrimonio", voce: "Tipo di patrimonio", tipo: "tag", peso: 1, attivo: true },
-    { id: "natura_patrimonio", etichetta: "Natura del patrimonio", tipo: "tag", peso: 1 },
-    { id: "dimensione_patrimonio", etichetta: "Forma di accesso", tipo: "tag", peso: 0.75 },
+    { id: "dimensione_patrimonio", etichetta: "Dimensione del patrimonio", tipo: "tag", peso: 1 },
+    { id: "forma_patrimonio", etichetta: "Forma del patrimonio", tipo: "tag", peso: 0.75 },
     { id: "macrosettore", etichetta: "Macrosettore", tipo: "tag", peso: 1 },
     { id: "settore_attivita", etichetta: "Settore di attività", tipo: "tag", peso: 1 },
     { id: "forme_valorizzazione_attuali", etichetta: "Forme attuali di valorizzazione", voce: "Forme di valorizzazione", tipo: "tag", peso: 1.25, attivo: true },
@@ -72,7 +72,7 @@
     { titolo: "Anagrafica", aperto: true,
       campi: ["periodo", "periodi_apertura", "scala", "luogo"] },
     { titolo: "Patrimonio", aperto: false,
-      campi: ["tipo_patrimonio", "natura_patrimonio", "dimensione_patrimonio", "macrosettore", "settore_attivita"] },
+      campi: ["tipo_patrimonio", "dimensione_patrimonio", "forma_patrimonio", "macrosettore", "settore_attivita"] },
     { titolo: "Esperienza", aperto: false,
       campi: ["forme_valorizzazione_attuali", "tipo_fruizione", "impatto_obiettivi", "fruitore_attuale",
               "fasce_eta_fruitore", "tecnologie_digitali", "accessibilita"] },
@@ -116,7 +116,8 @@
   // inizia con "Patrimonio")
   var SENZA_PATRIMONIO = {
     tipo_patrimonio: true,
-    natura_patrimonio: true,
+    dimensione_patrimonio: true,
+    forma_patrimonio: true,
     connessioni_altri_patrimoni: true
   };
 

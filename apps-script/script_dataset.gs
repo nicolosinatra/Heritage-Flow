@@ -85,8 +85,8 @@ const CAMPI_PUBBLICI = {
 
   // Classificazione
   tipo_patrimonio: 'lista',
-  natura_patrimonio: 'lista',
-  dimensione_patrimonio: 'testo',
+  dimensione_patrimonio: 'lista',   // materiale - tangibile / immateriale - intangibile
+  forma_patrimonio: 'lista',        // fisico / digitalizzato / digitale
   macrosettore: 'lista',
   settore_attivita: 'lista',
 
