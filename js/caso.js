@@ -53,13 +53,13 @@
       { id: "sistema_comunicazione", etichetta: "Sistema di comunicazione e promozione", tipo: "tag" },
       { id: "monitoraggio_visitatori", etichetta: "Monitoraggio dei visitatori", tipo: "tag" }
     ] },
-    { titolo: "Apertura al pubblico", espandibile: true, campi: APERTURA },
-    { titolo: "Accessibilità e servizi", espandibile: true, campi: [
+    // Con le voci dell'apertura al pubblico (prima sezione a sé)
+    { titolo: "Accessibilità e servizi", espandibile: true, campi: APERTURA.concat([
       { id: "accessibilita", etichetta: "Forme di accessibilità", tipo: "tag" },
       { id: "mezzi_trasporto", etichetta: "Mezzi di trasporto", tipo: "tag" },
       { id: "servizi_generali", etichetta: "Servizi generali garantiti", tipo: "tag" },
       { id: "sostenibilita", etichetta: "Sostenibilità", tipo: "tag" }
-    ] },
+    ]) },
     { titolo: "Ecosistema", espandibile: true, campi: [
       { id: "connessioni_siti", etichetta: "Connessioni attive con enti locali e istituzioni", tipo: "testo" },
       { id: "connessioni_stakeholder", etichetta: "Connessioni attive con stakeholder di riferimento", tipo: "testo" },
@@ -113,7 +113,11 @@
   function valori(caso, campo) {
     var v = caso[campo.id];
     if (v == null || v === "") return [];
-    var elenco = (Array.isArray(v) ? v : [String(v)]).filter(function (x) { return x !== ""; });
+    // Più voci in un testo unito con "|" (es. "Primavera|Estate|Autunno"):
+    // una pillola per voce
+    var elenco = (Array.isArray(v) ? v : String(v).split("|"))
+      .map(function (x) { return String(x).trim(); })
+      .filter(function (x) { return x !== ""; });
     if (SENZA_PATRIMONIO[campo.id]) elenco = elenco.map(function (x) { return x.replace(/^patrimonio\s+/i, ""); });
     return elenco;
   }
@@ -642,7 +646,7 @@
     main.appendChild(scheda);
 
     // Gruppi sotto la scheda: prima le sezioni espandibili (Patrimonio …
-    // Ecosistema, con Apertura al pubblico dopo Pubblico), chiuse, in un
+    // Ecosistema, con l'apertura al pubblico in Accessibilità e servizi), chiuse, in un
     // elenco compatto; poi Fonti
     var gruppi = crea("div", "section caso__gruppi");
     var espandibili = crea("div", "caso__espandibili");

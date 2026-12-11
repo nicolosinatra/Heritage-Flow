@@ -128,7 +128,10 @@
   function valori(caso, campo) {
     var v = caso[campo.id];
     if (v == null || v === "") return [];
-    var elenco = Array.isArray(v) ? v : [String(v)];
+    // Più voci in un testo unito con "|": una pillola per voce
+    var elenco = (Array.isArray(v) ? v : String(v).split("|"))
+      .map(function (x) { return String(x).trim(); })
+      .filter(function (x) { return x !== ""; });
     return SENZA_PATRIMONIO[campo.id] ? elenco.map(senzaPatrimonio) : elenco;
   }
 
