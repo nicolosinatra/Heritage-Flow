@@ -5,8 +5,8 @@ import json, csv, re, sys
 casi = json.load(open(sys.argv[1]))["casi"]
 out = sys.argv[2]
 # nomi brevi, profilo ed etichetta dalla versione precedente (stesso ordine)
-VECCHI = [("Stamperia Marchi","Bottega artigiana storica","Stamperia"),("Museo Stanguellini","Collezione privata","Stanguellini"),("Tecnostoria","Archivio accademico","Tecnostoria"),("Museo Ferrari","Museo corporate","Ferrari"),("Museo Ducati","Museo corporate","Ducati"),("Dallara Academy","Polo formativo corporate","Dallara"),("Collezione Maserati Panini","Collezione privata","Panini"),("MAICC Imola","Museo pubblico multimediale","MAICC"),("Collezione Bandini","Collezione privata","Bandini"),("Museo Baracca","Museo civico","Baracca"),("Museo Lamborghini","Museo corporate","Lamborghini")]
-ID = ["stamperia-marchi","museo-stanguellini","tecnostoria","museo-ferrari","museo-ducati","dallara-academy","collezione-maserati-umberto-panini","museo-multimediale-autodromo-di-imola-checco-costa-maicc","collezione-auto-bandini","museo-francesco-baracca","museo-automobili-lamborghini"]
+VECCHI = [("Museo Stanguellini","Collezione privata","Stanguellini"),("Tecnostoria","Archivio accademico","Tecnostoria"),("Museo Ferrari","Museo corporate","Ferrari"),("Museo Ducati","Museo corporate","Ducati"),("Dallara Academy","Polo formativo corporate","Dallara"),("Collezione Maserati Panini","Collezione privata","Panini"),("MAICC Imola","Museo pubblico multimediale","MAICC"),("Collezione Bandini","Collezione privata","Bandini"),("Museo Baracca","Museo civico","Baracca"),("Museo Lamborghini","Museo corporate","Lamborghini")]
+ID = ["museo-stanguellini","tecnostoria","museo-ferrari","museo-ducati","dallara-academy","collezione-maserati-umberto-panini","museo-multimediale-autodromo-di-imola-checco-costa-maicc","collezione-auto-bandini","museo-francesco-baracca","museo-automobili-lamborghini"]
 byid = {c["id"]: c for c in casi}
 assert set(ID) == set(byid), set(byid) ^ set(ID)
 K = ["digitale","esperienza","accessibilita","ecosistema","utenti"]

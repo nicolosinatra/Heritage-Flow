@@ -1,225 +1,6 @@
 {
-  "aggiornato": "2026-12-14T12:06:38.444Z",
+  "aggiornato": "2026-12-14T19:00:08.177Z",
   "casi": [
-    {
-      "id": "stamperia-marchi",
-      "titolo": "Stamperia Marchi",
-      "sottotitolo": "Antica Stamperia a Ruggine e Mangano",
-      "anno_inizio": 1633,
-      "anno_fine": null,
-      "in_corso": true,
-      "lon": 12.4451548298854,
-      "lat": 44.0635323943585,
-      "comune": "Santarcangelo di Romagna",
-      "provincia": "Rimini",
-      "regione": "Emilia-Romagna",
-      "descrizione": "Bottega-laboratorio dove si tramanda ininterrottamente dal XVII secolo la stampa a ruggine su tela. Il percorso unisce la vendita di manufatti tessili d'arte alla visita del Mangano secentesco, azionato a forza umana",
-      "tipologia_apertura": "Permanente",
-      "periodi_apertura": "Tutto l'anno",
-      "orari_apertura": "Dal lunedì al sabato (solitamente 9:30-12:30 / 15:30-19:00). Visite guidate con dimostrazione del Mangano su prenotazione o durante gli orari di apertura della bottega.",
-      "scala": [
-        "Artefatto",
-        "Edificio",
-        "Installazione espositiva",
-        "Spazio fisico",
-        "Spazio privato"
-      ],
-      "immagine_1": "stamperia-marchi-1.jpg",
-      "immagine_2": "stamperia-marchi-2.jpg",
-      "immagine_3": "stamperia-marchi-3.jpg",
-      "crediti_immagini": [
-        "Stamperia Artigiana Marchi di Lara e Gabriele Marchi S.n.c."
-      ],
-      "link_riferimento": [
-        "https://www.stamperiamarchi.it/blog/2021/09/29/la-stamperia-marchi-alla-milano-fashion-week/",
-        "https://www.santarcangelofestival.com"
-      ],
-      "bibliografia": [
-        "https://www.stamperiamarchi.it",
-        "https://www.stamperiamarchi.it/visite-guidate/",
-        "https://fondoambiente.it/luoghi/antica-stamperia-artigiana-marchi"
-      ],
-      "tipo_patrimonio": [
-        "Patrimonio artigianale"
-      ],
-      "dimensione_patrimonio": [
-        "Patrimonio materiale - tangibile",
-        "Patrimonio immateriale - intangibile"
-      ],
-      "forma_patrimonio": [
-        "Patrimonio fisico"
-      ],
-      "macrosettore": [
-        "Industrie culturali e creative"
-      ],
-      "settore_attivita": [
-        "Tessile",
-        "Ceramica",
-        "Arte"
-      ],
-      "forme_valorizzazione_attuali": [
-        "musealizzazione",
-        "workshop",
-        "tutela e conservazione",
-        "contenuti social"
-      ],
-      "tipo_fruizione": [
-        "workshop",
-        "visita guidata",
-        "esp. fisica"
-      ],
-      "impatto_obiettivi": [
-        "preservazione",
-        "divulgazione",
-        "educazione",
-        "turismo"
-      ],
-      "fruitore_attuale": [
-        "cittadini",
-        "turisti",
-        "visitatori occasionali",
-        "visitatori abitudinari",
-        "amatori",
-        "studenti"
-      ],
-      "fasce_eta_fruitore": [
-        "Adolescenti: 11-17",
-        "Adulti: 35-64",
-        "Senior: 65+"
-      ],
-      "tecnologie_digitali": [
-        "siti web"
-      ],
-      "discipline_design": [
-        "Graphic Design",
-        "Product Design",
-        "Fashion Design"
-      ],
-      "accessibilita": [
-        "motoria",
-        "economica"
-      ],
-      "sistema_comunicazione": [
-        "sito web",
-        "portali di promozione turistica",
-        "segnaletica e cartellonistica",
-        "social media"
-      ],
-      "connessioni_siti": [
-        "MET – Museo degli Usi e Costumi della Gente di Romagna (sezione stampa su tela)",
-        "Albo delle Botteghe Storiche di Santarcangelo (Bottega n. 1)",
-        "Registro nazionale delle Imprese Storiche (Unioncamere)",
-        "Homo Faber Guide (Michelangelo Foundation)"
-      ],
-      "connessioni_stakeholder": [
-        "Pro Loco di Santarcangelo",
-        "Comune di Santarcangelo",
-        "guide turistiche della Romagna",
-        "Rientra nel FAI - Fondo per l’ambiente italiano"
-      ],
-      "connessioni_altri_patrimoni": [
-        "Patrimonio industriale",
-        "Patrimonio letterario",
-        "Patrimonio artistico"
-      ],
-      "link_patrimoni_riferimento": [],
-      "eventi_collaterali": [
-        "Santarcangelo Festival (Festival Internazionale del Teatro in Piazza): La Stamperia partecipa spesso come luogo d'ispirazione, set per installazioni artistiche o tappa di percorsi performativi legati alla memoria e al lavoro.",
-        "Fiera di San Martino (o \"Fiera dei Becchi\"): La Stamperia costituisce una tappa fondamentale per l'acquisto delle celebri tele a ruggine raffiguranti i simboli tradizionali della festa e per assistere alle dimostrazioni pubbliche d'uso del Mangano.",
-        "Calici di Santarcangelo: La bottega e le tele stampate diventano parte integrante della scenografia della manifestazione, unendo la cultura del vino locale alla tradizione tessile."
-      ],
-      "area_influenza": "Continentale",
-      "mezzi_trasporto": [
-        "auto/moto",
-        "bus",
-        "bicicletta",
-        "treni",
-        "bike sharing"
-      ],
-      "servizi_generali": [
-        "punto vendita - bookshop"
-      ],
-      "sostenibilita": [
-        "ambientale",
-        "gestione materiali e rifiuti",
-        "energetica"
-      ],
-      "patrimonio_nascosto": "Oltre 2.000 stampi in legno intagliati a mano, molti risalenti al Seicento, studiabili come archivio di motivi decorativi (compresi i decori legati a Tonino Guerra). Saperi non codificati della stampa a ruggine e dell'uso del Mangano, tramandati nella famiglia Marchi.",
-      "forme_valorizzazione_potenziali": [
-        "archivi digitali",
-        "digitalizzazione",
-        "itinerari"
-      ],
-      "valore_aggiunto_potenziale": [
-        "ciclicità",
-        "motivi educativi",
-        "rifugio climatico"
-      ],
-      "connessioni_potenziali_stakeholder": [
-        "MET - Museo degli Usi e Costumi della Gente di Romagna (sezione stampa su tela)",
-        "Stamperia Pascucci (Gambettola)",
-        "Regione Emilia-Romagna - Settore Patrimonio culturale",
-        "Università di Bologna - Campus di Rimini (area moda)",
-        "Istituti di moda e design del territorio"
-      ],
-      "fruitore_potenziale": [
-        "specialisti"
-      ],
-      "servizi_implementabili": [
-        "servizi igienici",
-        "aree di sosta - sedute",
-        "wifi"
-      ],
-      "ampiezza_orari": "Sei giorni su sette",
-      "monitoraggio_visitatori": "Parziale o stimato",
-      "indice_digitale": 3.8,
-      "indice_esperienza": 56,
-      "indice_accessibilita": 57.7,
-      "indice_ecosistema": 69.7,
-      "indice_utenti": 63.2,
-      "indice_media": 50.1,
-      "potenziale_valorizzazione": 27.3,
-      "classifica_potenziale": 6,
-      "potenziale_digitale": 66,
-      "potenziale_esperienza": 24.4,
-      "potenziale_accessibilita": 15.6,
-      "potenziale_ecosistema": 18.6,
-      "potenziale_utenti": 12,
-      "punteggi_voci": {
-        "digitale": {
-          "Accessibilità digitale": 0,
-          "Tecnologie digitali": 0,
-          "Fruizione digitale": 0,
-          "Valorizzazione digitale": 25
-        },
-        "esperienza": {
-          "Forme di valorizzazione": 66.7,
-          "Tipi di fruizione": 50,
-          "Discipline del design": 50,
-          "Impatto e obiettivi": 57.1
-        },
-        "accessibilita": {
-          "Forme di accessibilità": 28.6,
-          "Mezzi di trasporto": 83.3,
-          "Servizi generali": 14.3,
-          "Ampiezza orari": 80,
-          "Periodi di apertura": 100
-        },
-        "ecosistema": {
-          "Connessioni con enti locali e istituzioni": 66.7,
-          "Connessioni con stakeholder": 66.7,
-          "Patrimoni collegati": 75,
-          "Eventi collaterali": 60,
-          "Area d'influenza": 80
-        },
-        "utenti": {
-          "Tipologie di fruitori": 85.7,
-          "Fasce di età": 60,
-          "Comunicazione e promozione": 50,
-          "Monitoraggio visitatori": 50
-        }
-      }
-    },
     {
       "id": "museo-stanguellini",
       "titolo": "Museo Stanguellini",
@@ -260,7 +41,9 @@
       "dimensione_patrimonio": [
         "Patrimonio materiale - tangibile"
       ],
-      "forma_patrimonio": [],
+      "forma_patrimonio": [
+        "Patrimonio fisico"
+      ],
       "macrosettore": [
         "Industrie manifatturiere e produttive"
       ],
@@ -818,7 +601,7 @@
       "indice_utenti": 65.2,
       "indice_media": 71.8,
       "potenziale_valorizzazione": 5.6,
-      "classifica_potenziale": 10,
+      "classifica_potenziale": 9,
       "potenziale_digitale": 10,
       "potenziale_esperienza": 4.2,
       "potenziale_accessibilita": 0,
@@ -1057,7 +840,7 @@
       "indice_utenti": 67.6,
       "indice_media": 65.4,
       "potenziale_valorizzazione": 12,
-      "classifica_potenziale": 9,
+      "classifica_potenziale": 8,
       "potenziale_digitale": 29.5,
       "potenziale_esperienza": 12.5,
       "potenziale_accessibilita": 10.4,
@@ -1285,7 +1068,7 @@
       "indice_utenti": 57.1,
       "indice_media": 60.5,
       "potenziale_valorizzazione": 16.9,
-      "classifica_potenziale": 8,
+      "classifica_potenziale": 7,
       "potenziale_digitale": 23.3,
       "potenziale_esperienza": 8.4,
       "potenziale_accessibilita": 13.5,
@@ -1736,7 +1519,7 @@
       "indice_utenti": 75.2,
       "indice_media": 75.1,
       "potenziale_valorizzazione": 2.3,
-      "classifica_potenziale": 11,
+      "classifica_potenziale": 10,
       "potenziale_digitale": 0,
       "potenziale_esperienza": 0,
       "potenziale_accessibilita": 11.5,
@@ -2398,7 +2181,7 @@
       "indice_utenti": 50.9,
       "indice_media": 59.6,
       "potenziale_valorizzazione": 17.8,
-      "classifica_potenziale": 7,
+      "classifica_potenziale": 6,
       "potenziale_digitale": 23.3,
       "potenziale_esperienza": 16.1,
       "potenziale_accessibilita": 9.5,
