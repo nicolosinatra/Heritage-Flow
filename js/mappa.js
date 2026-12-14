@@ -528,16 +528,10 @@
       var nome = c.indice.etichetta;
       var descrizione = nome + ": potenziale medio " + numero(c.media);
       var size = c.r >= 100 ? 56 : c.r >= 50 ? 32 : 24;
-      var g = bolla(c.x, c.y, c.r, cssColor(c.indice.colore), String(Math.round(c.media)), size, descrizione);
-      g.dataset.id = c.indice.id;
-      g.setAttribute("role", "img");
-      g.setAttribute("aria-label", descrizione);
       // Nella bolla solo il numero: il nome dell'indice è nella targhetta
       // accanto al cursore
-      g.classList.add("bolla--targhetta");
-      var titolo = g.querySelector("title");
-      if (titolo) titolo.remove();
-      g.dataset.nome = descrizione;
+      var g = bollaTarghetta(c.x, c.y, c.r, cssColor(c.indice.colore), String(Math.round(c.media)), size, descrizione);
+      g.dataset.id = c.indice.id;
       s.appendChild(g);
     });
     fig.appendChild(s);
@@ -545,10 +539,28 @@
   }
 
   /* Targhetta (Figma: targhette dei casi studio): passando su una bolla
-     del potenziale l'indice e il suo potenziale medio seguono il cursore, in basso a destra
-     della manina (TARGHETTA_SCARTO) */
+     dei grafici (potenziale, tipologia, fasce di età) la spiegazione del
+     valore segue il cursore, in basso a destra della manina
+     (TARGHETTA_SCARTO) */
   var TARGHETTA_SCARTO = 16;
   var targhetta = null;
+
+  // Bolla con la targhetta al posto del title del browser
+  function bollaTarghetta(x, y, r, colore, etichetta, fontSize, descrizione) {
+    var g = bolla(x, y, r, colore, etichetta, fontSize, descrizione);
+    var titolo = g.querySelector("title");
+    if (titolo) titolo.remove();
+    g.classList.add("bolla--targhetta");
+    g.setAttribute("role", "img");
+    g.setAttribute("aria-label", descrizione);
+    g.dataset.nome = descrizione;
+    return g;
+  }
+
+  // "10 enti su 11 (91%)"
+  function quotaEnti(n, totale) {
+    return n + (n === 1 ? " ente" : " enti") + " su " + totale + " (" + Math.round((n / totale) * 100) + "%)";
+  }
 
   function targhettaBolle(s) {
     if (!targhetta) {
@@ -596,10 +608,11 @@
     conteggi.forEach(function (c) {
       var perc = Math.round((c.n / totale) * 100) + "%";
       var size = c.r >= 100 ? 56 : c.r >= 50 ? 32 : 24;
-      s.appendChild(bolla(c.x, c.y, c.r, cssColor(c.tipo.colore), perc, size,
-        c.tipo.etichetta + ": " + perc + " (" + c.n + ")"));
+      s.appendChild(bollaTarghetta(c.x, c.y, c.r, cssColor(c.tipo.colore), perc, size,
+        c.tipo.etichetta + ": " + quotaEnti(c.n, totale)));
     });
     fig.appendChild(s);
+    targhettaBolle(s);
   }
 
   /* Relazioni con il territorio: per ogni ente le reti attive (siti,
@@ -656,22 +669,6 @@
       v.appendChild(document.createTextNode(r.etichetta));
       legenda.appendChild(v);
     });
-    // Grandezza delle bolle sulla mappa: la più piccola e la più grande del
-    // flow, alle misure reali, con il numero di collegamenti
-    var e = retiEstremi();
-    var dim = el("span", "reti__voce reti__dimensione");
-    dim.appendChild(el("span", "reti__dimensione-testo", "Grandezza delle circonferenze dei casi studio:"));
-    var valori = e.min === e.max ? [e.max] : [e.min, e.max];
-    valori.forEach(function (n, i) {
-      var coppia = el("span", "reti__voce");
-      var c = el("span", "reti__cerchio");
-      c.style.setProperty("--reti-lato", 2 * raggioReti(n) + "px");
-      coppia.appendChild(c);
-      // "collegamenti" dopo l'ultimo valore, sulla stessa riga
-      coppia.appendChild(document.createTextNode(String(n) + (i === valori.length - 1 ? " collegamenti" : "")));
-      dim.appendChild(coppia);
-    });
-    legenda.appendChild(dim);
     fig.appendChild(legenda);
   }
 
@@ -798,10 +795,11 @@
     conteggi.forEach(function (c) {
       var perc = Math.round((c.n / totale) * 100) + "%";
       var size = c.r >= 100 ? 56 : c.r >= 50 ? 32 : 24;
-      s.appendChild(bolla(c.x, c.y, c.r, cssColor(c.fascia.colore), perc, size,
-        c.fascia.etichetta + ": " + perc + " (" + c.n + ")"));
+      s.appendChild(bollaTarghetta(c.x, c.y, c.r, cssColor(c.fascia.colore), perc, size,
+        "Pubblico " + c.fascia.etichetta.toLowerCase() + ": " + quotaEnti(c.n, totale)));
     });
     fig.appendChild(s);
+    targhettaBolle(s);
   }
 
   /* Profilo degli indici: una riga per ente, una colonna per indice; il
@@ -1109,6 +1107,8 @@
           forte: p.forte, leva: p.leva, reti: p.retiTotale };
         // una proprietà 1/0 per forma del patrimonio (somme nei gruppi)
         DATI.tipi.forEach(function (t) { props["tipo_" + t.id] = p.tipi.indexOf(t.id) >= 0 ? 1 : 0; });
+        // collegamenti per tipo di rete (somme nei gruppi)
+        DATI.reti.forEach(function (r) { props["rete_" + r.id] = p.reti[r.id] || 0; });
         // una proprietà 1/0 per fascia di età (somme nei gruppi)
         DATI.eta.forEach(function (f, i) { props["eta_" + i] = p.eta.indexOf(f.id) >= 0 ? 1 : 0; });
         // punteggio di ogni indice (somme nei gruppi)
@@ -1264,6 +1264,14 @@
   // colore di riempimento. 24px (in Figma 16px, ingranditi); i gruppi
   // crescono in proporzione (CLUSTER_LATO_MAX)
   var PUNTO_RAGGIO = 12;
+  // Pallini divisi in spicchi uguali o per punteggio (passi "tipologia",
+  // "eta" e "indici"): più grandi, per leggere la suddivisione; il pallino
+  // trasparente del livello ha lo stesso raggio (mouse e click)
+  var SPICCHI_RAGGIO = PUNTO_RAGGIO * 1.5;
+  // Pallino a spicchi scelto con un click (anche "territorio"): cresce fino
+  // a SCELTO_SCALA volte mentre la mappa si sposta e si avvicina
+  // (css/mappa.css, .is-scelto)
+  var SCELTO_SCALA = 2;
 
   // Un colore uguale per tutti, ma scritto come espressione sui dati come
   // negli altri passi: passando da un colore fisso a uno per ente (e
@@ -1284,24 +1292,23 @@
     // Forme del patrimonio: ogni ente è una bolla divisa in spicchi uguali,
     // uno per forma (marker HTML, come nel passo "eta")
     tipologia: function () {
-      return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true };
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), raggio: SPICCHI_RAGGIO, nascosti: true };
     },
     // Relazioni con il territorio: ogni caso è una bolla divisa per tipo
     // di rete (marker HTML); il pallino resta trasparente sotto
     territorio: function () {
-      return { lineOpacity: 0, color: coloreUnico("--color-light"), raggio: raggioRetiExpr(),
-        nascosti: true };
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), raggio: SPICCHI_RAGGIO, nascosti: true };
     },
     // Fasce di età: ogni ente è una bolla divisa in spicchi uguali, uno per
     // fascia (marker HTML, come nel passo "territorio"); il pallino resta
     // trasparente sotto, per mouse e click
     eta: function () {
-      return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true };
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), raggio: SPICCHI_RAGGIO, nascosti: true };
     },
     // Indici: come le fasce di età, ogni ente è una bolla divisa in spicchi,
     // uno per indice, in proporzione al punteggio
     indici: function () {
-      return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true };
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), raggio: SPICCHI_RAGGIO, nascosti: true };
     },
     // Realtà automotive: province con la trama per numero di realtà e un
     // punto per realtà; i casi studio del flow non si vedono (sono nella
@@ -1705,8 +1712,8 @@
     var riquadro = riquadroProvincia(p);
     var aLato = riquadro && map.getContainer().clientWidth >= SCHEDA_A_LATO;
     popupProvincia = new mapboxgl.Popup(aLato
-      ? { closeButton: false, closeOnClick: false, anchor: "left", offset: 12 }
-      : { closeButton: false, closeOnClick: false, offset: 14 });
+      ? { closeButton: false, closeOnClick: false, focusAfterOpen: false, anchor: "left", offset: 12 }
+      : { closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 14 });
     popupProvincia
       .setLngLat(aLato ? [riquadro.getEast(), riquadro.getCenter().lat] : (lngLat || (riquadro && riquadro.getCenter()) || map.getCenter()))
       .setDOMContent(scheda)
@@ -1814,8 +1821,8 @@
     var riquadro = riquadroComune(f);
     var aLato = riquadro && map.getContainer().clientWidth >= SCHEDA_A_LATO;
     popupComune = new mapboxgl.Popup(aLato
-      ? { closeButton: false, closeOnClick: false, anchor: "left", offset: 12 }
-      : { closeButton: false, closeOnClick: false, offset: 14 });
+      ? { closeButton: false, closeOnClick: false, focusAfterOpen: false, anchor: "left", offset: 12 }
+      : { closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 14 });
     popupComune
       .setLngLat(aLato ? [riquadro.getEast(), riquadro.getCenter().lat] : lngLat)
       .setDOMContent(scheda)
@@ -1841,21 +1848,11 @@
     mostraProvincia(p, null);
   }
 
-  /* Sorgente dei casi studio e livello dei pallini. Prova: nel passo
-     "territorio" niente gruppi, si vedono tutti i pallini (bolle delle
-     reti): la sorgente si rifà senza clustering (Mapbox non lo cambia su
-     una sorgente esistente) e il livello si rimette con lo stesso id, così
-     gli eventi legati a "patrimoni-punti" restano */
-  var raggruppati = true;
-
-  function sorgentePatrimoni(cluster) {
-    var o = { type: "geojson", data: puntiGeoJSON(), promoteId: "id", cluster: cluster };
-    if (cluster) {
-      o.clusterRadius = CLUSTER_RAGGIO;
-      o.clusterMaxZoom = CLUSTER_MAX_ZOOM;
-      o.clusterProperties = clusterProperties();
-    }
-    return o;
+  /* Sorgente dei casi studio (con i gruppi in tutti i passi) e livello
+     dei pallini */
+  function sorgentePatrimoni() {
+    return { type: "geojson", data: puntiGeoJSON(), promoteId: "id", cluster: true,
+      clusterRadius: CLUSTER_RAGGIO, clusterMaxZoom: CLUSTER_MAX_ZOOM, clusterProperties: clusterProperties() };
   }
 
   function livelloPunti() {
@@ -1875,21 +1872,8 @@
     };
   }
 
-  function impostaRaggruppamento(si) {
-    if (si === raggruppati || !map.getSource("patrimoni")) return;
-    raggruppati = si;
-    if (map.getLayer("patrimoni-punti")) map.removeLayer("patrimoni-punti");
-    map.removeSource("patrimoni");
-    map.addSource("patrimoni", sorgentePatrimoni(si));
-    map.addLayer(livelloPunti());
-    Object.keys(clusterMarkers).forEach(function (id) { clusterMarkers[id].marker.remove(); });
-    clusterMarkers = {};
-    flowChiave = null;
-  }
-
   function applyStepToMap(step) {
     if (!mapReady || !STEP_STYLES[step]) return;
-    impostaRaggruppamento(step !== "territorio");
     var s = STEP_STYLES[step]();
     map.setPaintProperty("flow-linee", "line-opacity", s.lineOpacity);
     map.setPaintProperty("patrimoni-punti", "circle-color", s.color);
@@ -1917,8 +1901,8 @@
   var CLUSTER_MAX_ZOOM = 11;   // oltre questo zoom i punti sono sempre separati
   var clusterMarkers = {};     // cluster_id → { marker, node, props, onMap }
 
-  // Conteggi per tipo, fascia, indice e indice con più potenziale dentro
-  // ogni gruppo (per gli spicchi)
+  // Conteggi per tipo, rete, fascia, indice e indice con più potenziale
+  // dentro ogni gruppo (per gli spicchi)
   function clusterProperties() {
     var props = {};
     DATI.tipi.forEach(function (t) {
@@ -1926,6 +1910,9 @@
     });
     DATI.eta.forEach(function (f, i) {
       props["eta_" + i] = ["+", ["get", "eta_" + i]];
+    });
+    DATI.reti.forEach(function (r) {
+      props["rete_" + r.id] = ["+", ["get", "rete_" + r.id]];
     });
     DATI.indici.forEach(function (ind) {
       props["ind_" + ind.id] = ["+", ["get", "ind_" + ind.id]];
@@ -1945,6 +1932,11 @@
         return { colore: cssColor(t.colore), n: props["tipo_" + t.id] || 0 };
       });
     }
+    if (currentStep === "territorio") {
+      return DATI.reti.map(function (r) {
+        return { colore: cssColor(r.colore), n: props["rete_" + r.id] || 0 };
+      });
+    }
     if (currentStep === "eta") {
       return DATI.eta.map(function (f, i) {
         return { colore: cssColor(f.colore), n: props["eta_" + i] || 0 };
@@ -1960,15 +1952,13 @@
 
   function disegnaCluster(node, props) {
     var totale = props.point_count;
-    // Lato del gruppo: cresce con il numero di enti. Nel passo "territorio"
-    // non è mai più piccolo della bolla di un caso singolo più grande
+    // Lato del gruppo: cresce con il numero di enti
     var lato = Math.min(PUNTO_RAGGIO * 2 * totale, CLUSTER_LATO_MAX);
-    if (currentStep === "territorio") lato = Math.max(lato, 2 * RETI_RAGGIO_MAX);
     node.style.setProperty("--cluster-lato", lato + "px");
     var stops = [];
     var da = 0;
     var spicchi = spicchiCluster(props);
-    // le fasce di età si sommano oltre il numero di enti: angoli sul totale
+    // fasce di età e reti si sommano oltre il numero di enti: angoli sul totale
     var somma = spicchi.reduce(function (t, s) { return t + s.n; }, 0) || totale;
     spicchi.forEach(function (s) {
       if (!s.n) return;
@@ -2040,44 +2030,18 @@
     map.getSource("flow").setData(flowGeoJSON(posizioni));
   }
 
-  /* Prova: nel passo "territorio" ogni caso studio (non nei gruppi) è una
-     bolla divisa in spicchi, uno per tipo di rete attiva (colori del
-     grafico a destra), in proporzione al numero di collegamenti. Il
-     raggio va da RETI_RAGGIO_MIN (la rete meno ampia del flow) a
-     RETI_RAGGIO_MAX (la più ampia), in proporzione lineare tra le due:
-     i totali sono vicini (oggi 6-15, quasi tutti 11-15) e in proporzione
-     diretta le bolle sembrerebbero uguali. Il pallino del livello (stesso raggio, trasparente,
-     sotto la bolla) resta per mouse e click */
-  var RETI_RAGGIO_MAX = PUNTO_RAGGIO * 2;       // 24px
-  var RETI_RAGGIO_MIN = PUNTO_RAGGIO * 5 / 6;   // 10px
+  /* Passo "territorio": ogni caso studio (non nei gruppi) è una bolla di
+     raggio SPICCHI_RAGGIO, uguale per tutti, divisa in spicchi, uno per
+     tipo di rete attiva (colori del grafico a destra), in proporzione al
+     numero di collegamenti; senza reti resta chiara. Il pallino del livello
+     (stesso raggio, trasparente, sotto la bolla) resta per mouse e click */
   var retiMarkers = {};
-
-  // Totale minimo e massimo delle reti tra i casi del flow
-  function retiEstremi() {
-    var t = DATI.patrimoni.map(function (p) { return p.retiTotale; });
-    return t.length ? { min: Math.min.apply(null, t), max: Math.max.apply(null, t) } : { min: 0, max: 1 };
-  }
-
-  function raggioReti(totale) {
-    var e = retiEstremi();
-    if (e.max === e.min) return RETI_RAGGIO_MAX;
-    return RETI_RAGGIO_MIN + (RETI_RAGGIO_MAX - RETI_RAGGIO_MIN) * (totale - e.min) / (e.max - e.min);
-  }
-
-  // Lo stesso raggio come espressione per il livello dei pallini
-  function raggioRetiExpr() {
-    var e = retiEstremi();
-    if (e.max === e.min) return RETI_RAGGIO_MAX;
-    return ["interpolate", ["linear"], ["to-number", ["get", "reti"], 0],
-      e.min, RETI_RAGGIO_MIN, e.max, RETI_RAGGIO_MAX];
-  }
 
   function creaRetiMarker(p) {
     var nodo = el("div", "mappa__reti");
     nodo.dataset.id = p.id;
     nodo.setAttribute("aria-hidden", "true");
-    var lato = 2 * raggioReti(p.retiTotale);
-    nodo.style.setProperty("--reti-lato", lato + "px");
+    nodo.style.setProperty("--reti-lato", 2 * SPICCHI_RAGGIO + "px");
     var stops = [];
     var da = 0;
     DATI.reti.forEach(function (r) {
@@ -2087,7 +2051,7 @@
       stops.push("var(" + r.colore + ") " + da + "deg " + a + "deg");
       da = a;
     });
-    nodo.style.setProperty("--reti-spicchi", "conic-gradient(" + stops.join(", ") + ")");
+    nodo.style.setProperty("--reti-spicchi", stops.length ? "conic-gradient(" + stops.join(", ") + ")" : "var(--color-light)");
     return {
       marker: new mapboxgl.Marker({ element: nodo }).setLngLat(p.coordinate),
       onMap: false
@@ -2100,13 +2064,13 @@
     retiMarkers = {};
   }
 
-  // Passi "eta" e "tipologia": bolla grande come un pallino, uno spicchio
+  // Passi "eta" e "tipologia": bolla di raggio SPICCHI_RAGGIO, uno spicchio
   // uguale per ogni voce dell'ente (fasce di età o forme del patrimonio)
   function creaSpicchiUguali(p, voci) {
     var nodo = el("div", "mappa__reti");
     nodo.dataset.id = p.id;
     nodo.setAttribute("aria-hidden", "true");
-    nodo.style.setProperty("--reti-lato", 2 * PUNTO_RAGGIO + "px");
+    nodo.style.setProperty("--reti-lato", 2 * SPICCHI_RAGGIO + "px");
     var stops = voci.map(function (f, i) {
       return "var(" + f.colore + ") " + (i / voci.length * 360) + "deg " + ((i + 1) / voci.length * 360) + "deg";
     });
@@ -2117,13 +2081,13 @@
     };
   }
 
-  // Passo "indici": bolla grande come un pallino, uno spicchio per indice
+  // Passo "indici": bolla di raggio SPICCHI_RAGGIO, uno spicchio per indice
   // in proporzione al punteggio
   function creaIndiciMarker(p) {
     var nodo = el("div", "mappa__reti");
     nodo.dataset.id = p.id;
     nodo.setAttribute("aria-hidden", "true");
-    nodo.style.setProperty("--reti-lato", 2 * PUNTO_RAGGIO + "px");
+    nodo.style.setProperty("--reti-lato", 2 * SPICCHI_RAGGIO + "px");
     var totale = DATI.indici.reduce(function (t, ind) { return t + Math.max(p.indici[ind.id] || 0, 0); }, 0);
     var stops = [];
     var da = 0;
@@ -2159,10 +2123,11 @@
       Object.keys(singoli).forEach(function (id) {
         var p = byId[id];
         if (!p) return;
-        if (currentStep === "territorio" && !p.retiTotale) return;
         var k = currentStep + ":" + id;
         var m = retiMarkers[k] || (retiMarkers[k] = CREA_SPICCHI[currentStep](p));
         if (!m.onMap) { m.marker.addTo(map); m.onMap = true; }
+        m.marker.getElement().classList.toggle("is-scelto", id === enteScelto);
+        if (id === enteScelto) scartoPopup();
       });
     }
     Object.keys(retiMarkers).forEach(function (k) {
@@ -2391,7 +2356,7 @@
     map.on("load", function () {
       // tolerance 0: Mapbox non semplifica le linee, gli archi restano curvi
       map.addSource("flow", { type: "geojson", data: flowGeoJSON(), tolerance: 0 });
-      map.addSource("patrimoni", sorgentePatrimoni(true));
+      map.addSource("patrimoni", sorgentePatrimoni());
 
       map.addLayer({
         id: "flow-linee",
@@ -2430,19 +2395,102 @@
   function mostraPopup(p, fisso) {
     if (fisso) chiudiProvincia();
     popupFisso = fisso;
+    posizionePopup(fisso);
     popup.setLngLat(p.coordinate).setDOMContent(popupHTML(p, fisso)).addTo(map);
+  }
+
+  /* Scheda di un pallino (al passaggio del mouse e al click): sempre a
+     destra del pallino, centrata in altezza (anchor "left"), staccata
+     SCHEDA_STACCO px dal suo bordo: quello del pallino evidenziato al
+     passaggio, quello del pallino scelto (ingrandito nei passi a spicchi)
+     dopo il click */
+  var SCHEDA_STACCO = 8;
+
+  // Raggio (px) del pallino scelto alla fine dello zoom, nel passo attuale
+  function raggioScelto() {
+    if (currentStep === "aziende") return REALTA_RAGGIO + 3;
+    if (CREA_SPICCHI[currentStep]) return SPICCHI_RAGGIO * SCELTO_SCALA;
+    return PUNTO_RAGGIO + 4;
+  }
+
+  // Raggio (px) del pallino sotto il mouse (evidenziato): i pallini del
+  // livello crescono di 4px (3 le realtà), quelli a spicchi del 15%
+  // (.mappa__reti.is-highlighted in css/mappa.css)
+  function raggioEvidenziato() {
+    if (currentStep === "aziende") return REALTA_RAGGIO + 3;
+    if (CREA_SPICCHI[currentStep]) return SPICCHI_RAGGIO * 1.15;
+    return PUNTO_RAGGIO + 4;
+  }
+
+  function posizionePopup(fisso) {
+    if (!popup) return;
+    popup.options.anchor = "left";
+    popup.setOffset((fisso ? raggioScelto() : raggioEvidenziato()) + SCHEDA_STACCO);
+  }
+
+  /* Zoom su un pallino cliccato: il blocco pallino + scheda finisce al
+     centro della mappa. Il blocco va da r a sinistra del centro del
+     pallino a r + stacco + scheda a destra: il suo centro è (stacco +
+     scheda) / 2 a destra del pallino, e di tanto si sposta la mappa */
+  // Durate (ms) della crescita del pallino scelto: quanto lo spostamento
+  // breve (easeTo, che dura altrettanto), circa quanto il volo dall'elenco
+  // (flyTo, durata calcolata da Mapbox) e breve se la mappa non si muove
+  var CRESCITA_FERMA = 200;
+  var CRESCITA_BREVE = 600;
+  var CRESCITA_VOLO = 900;
+
+  // Sceglie il caso o la realtà, poi sposta la mappa: la crescita dura
+  // quanto lo spostamento
+  function centraConScheda(coord, zoom, volo, id) {
+    var scheda = popup && popup.isOpen() ? popup.getElement().offsetWidth : 0;
+    var dx = (SCHEDA_STACCO + scheda) / 2;
+    // il punto finisce a -dx dal centro: se è già lì, allo stesso zoom, la
+    // mappa non si muove
+    var ora = map.project(coord);
+    var centro = map.project(map.getCenter());
+    var fermo = Math.abs(zoom - map.getZoom()) < 0.01 &&
+      Math.abs(ora.x - (centro.x - dx)) < 2 && Math.abs(ora.y - centro.y) < 2;
+    if (id !== undefined) segnaScelto(id, fermo ? CRESCITA_FERMA : volo ? CRESCITA_VOLO : CRESCITA_BREVE);
+    if (fermo) return;
+    var opzioni = { center: coord, zoom: zoom, offset: [-dx, 0], essential: true };
+    if (volo) map.flyTo(Object.assign({ speed: 1.2 }, opzioni));
+    else map.easeTo(Object.assign({ duration: CRESCITA_BREVE }, opzioni));
   }
 
   function chiudiPopup() {
     popupFisso = false;
     if (popup) popup.remove();
+    segnaScelto(null);
     chiudiProvincia();
+  }
+
+  /* Caso studio scelto con un click (sulla mappa o nell'elenco): durante lo
+     spostamento e lo zoom il suo pallino a spicchi cresce fino a
+     SCELTO_SCALA volte (transizione in css/mappa.css) e il popup si sposta
+     sopra il bordo; torna normale chiudendo il popup o scegliendone un altro */
+  var enteScelto = null;
+
+  function segnaScelto(id, durata) {
+    enteScelto = id;
+    Object.keys(retiMarkers).forEach(function (k) {
+      var si = !!id && k === currentStep + ":" + id;
+      var nodo = retiMarkers[k].marker.getElement();
+      if (si && durata) nodo.style.setProperty("--scelto-durata", durata + "ms");
+      nodo.classList.toggle("is-scelto", si);
+    });
+    scartoPopup();
+  }
+
+  // Scheda staccata dal bordo del pallino scelto (cambia con il passo)
+  function scartoPopup() {
+    posizionePopup(popupFisso);
   }
 
   // Popup di una realtà automotive: nome, tipologie, comune
   function mostraPopupRealta(r, fisso) {
     if (fisso) chiudiSchede();   // la provincia scelta resta
     popupFisso = fisso;
+    posizionePopup(fisso);
     var box = el("div", "mappa__popup");
     box.appendChild(el("span", "text-label", r.nome));
     var tipologie = r.tipologie.join(", ");
@@ -2459,8 +2507,8 @@
   function zoomSuEnte(id) {
     var p = byId[id];
     if (!p || !mapReady) return;
-    map.flyTo({ center: p.coordinate, zoom: ZOOM_ENTE, speed: 1.2, essential: true });
     mostraPopup(p, true);
+    centraConScheda(p.coordinate, ZOOM_ENTE, true, p.id);
 
     // Sotto L la mappa sta sopra l'elenco: se non si vede, ci si torna
     var box = map.getContainer().getBoundingClientRect();
@@ -2470,7 +2518,11 @@
   }
 
   function bindMapEvents() {
-    popup = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 14 });
+    // focusAfterOpen: false — Mapbox porterebbe il focus sul link del popup
+    // e il browser, per mostrarlo, farebbe scorrere la pagina (a volte fino
+    // a un altro passo, con la mappa ferma in alto)
+    popup = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false,
+      anchor: "left", offset: PUNTO_RAGGIO + 4 + SCHEDA_STACCO });
 
     map.on("mousemove", "patrimoni-punti", function (e) {
       if (currentStep === "aziende") return;   // casi studio nascosti
@@ -2496,8 +2548,8 @@
       if (!f) return;
       var p = byId[f.properties.id];
       if (!p) return;
-      map.easeTo({ center: p.coordinate, zoom: Math.max(map.getZoom(), 9) });
       mostraPopup(p, true);
+      centraConScheda(p.coordinate, Math.max(map.getZoom(), 9), false, p.id);
     });
 
     // Passo "aziende": realtà automotive (popup al passaggio, fisso al click)
@@ -2520,8 +2572,8 @@
       var f = e.features && e.features[0];
       var r = f && realtaById[f.properties.id];
       if (!r) return;
-      map.easeTo({ center: r.coordinate, zoom: Math.max(map.getZoom(), 9) });
       mostraPopupRealta(r, true);
+      centraConScheda(r.coordinate, Math.max(map.getZoom(), 9), false);
     });
 
     // Passo "aziende": provincia sotto il mouse (o toccata) evidenziata;
@@ -2586,6 +2638,8 @@
       s.classList.toggle("is-active", s.dataset.step === step);
     });
     applyStepToMap(step);
+    // il pallino scelto è grande solo nei passi a spicchi: popup al suo posto
+    if (mapReady) segnaScelto(enteScelto);
   }
 
   function observeSteps() {
@@ -2659,7 +2713,6 @@
     flowChiave = null;
     map.getSource("patrimoni").setData(puntiGeoJSON());
     map.getSource("flow").setData(flowGeoJSON());
-    // il raggio delle bolle delle reti dipende dal massimo dei casi nuovi
     applyStepToMap(currentStep);
   }
 

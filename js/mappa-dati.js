@@ -28,12 +28,12 @@ window.HF_MAPPA = {
      tipologia di realtà: con più tipologie conta la prima. id = voce del
      foglio in minuscolo */
   realta: [
-    { id: "azienda",                   etichetta: "Aziende",                     breve: "Aziende",     colore: "--color-4"  },
-    { id: "collezione privata",        etichetta: "Collezioni private",          breve: "Collezioni",  colore: "--color-6"  },
-    { id: "ente pubblico/istituzione", etichetta: "Enti pubblici e istituzioni", breve: "Enti pubbl.", colore: "--color-11" },
-    { id: "ente no-profit",            etichetta: "Enti no-profit",              breve: "No-profit",   colore: "--color-9"  },
+    { id: "azienda",                   etichetta: "Aziende",                     breve: "Aziende",     colore: "--color-8"  },
+    { id: "collezione privata",        etichetta: "Collezioni private",          breve: "Collezioni",  colore: "--color-5"  },
+    { id: "ente pubblico/istituzione", etichetta: "Enti pubblici e istituzioni", breve: "Enti pubbl.", colore: "--color-3"  },
+    { id: "ente no-profit",            etichetta: "Enti no-profit",              breve: "No-profit",   colore: "--color-13" },
     { id: "servizio",                  etichetta: "Servizi",                     breve: "Servizi",     colore: "--color-14" },
-    { id: "evento",                    etichetta: "Eventi",                      breve: "Eventi",      colore: "--color-3"  }
+    { id: "evento",                    etichetta: "Eventi",                      breve: "Eventi",      colore: "--color-11" }
   ],
 
   /* Province per numero di realtà (passo "aziende", Legenda): soglia

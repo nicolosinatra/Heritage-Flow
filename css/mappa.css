@@ -507,6 +507,20 @@
   transform: scale(1.15);
 }
 
+/* Caso scelto con un click (js/mappa.js, SCELTO_SCALA): il pallino a
+   spicchi cresce fino al doppio mentre la mappa si sposta e si avvicina,
+   in --scelto-durata (quanto lo spostamento, breve se la mappa è ferma:
+   CRESCITA_* in js/mappa.js), sopra gli altri */
+.mappa__reti.is-scelto {
+  z-index: 1;
+}
+
+.mappa__reti.is-scelto::before {
+  transform: scale(2);
+  transition-duration: var(--scelto-durata, 900ms);
+  transition-timing-function: ease-in-out;
+}
+
 /* Bolla col numero del tratto sotto il mouse (js/mappa.js): al centro
    del tratto, chiara */
 .reti-bolla {
@@ -539,27 +553,6 @@
   flex-wrap: wrap;
   gap: var(--space-fixed-xxs) var(--space-m);
   margin-top: var(--space-fixed-xs);
-}
-
-/* Voce della grandezza: su una riga sua, cerchi vuoti alle misure delle
-   bolle sulla mappa (js/mappa.js) */
-.reti__dimensione {
-  flex-basis: 100%;
-  flex-wrap: wrap;
-}
-
-/* la descrizione su una riga, i cerchi con i valori sotto */
-.reti__dimensione-testo {
-  flex-basis: 100%;
-}
-
-.reti__cerchio {
-  flex: none;
-  box-sizing: border-box;
-  width: var(--reti-lato);
-  height: var(--reti-lato);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: 50%;
 }
 
 .reti__voce {
@@ -702,9 +695,9 @@
   transition: opacity 200ms ease;
 }
 
-/* Bolle cliccabili (zoom sul caso studio). Le bolle del potenziale (una
-   per indice) hanno accanto al cursore la targhetta con indice e potenziale
-   medio (.bolla--targhetta, js/mappa.js) */
+/* Bolle cliccabili (zoom sul caso studio). Le bolle dei grafici
+   (potenziale, tipologia, fasce di età) hanno accanto al cursore la
+   targhetta che spiega il valore (.bolla--targhetta, js/mappa.js) */
 .bolla--zoom {
   cursor: pointer;
 }
