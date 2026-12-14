@@ -185,7 +185,7 @@
 .legenda__chiave--motivo {
   border: var(--border-width) solid var(--color-border);
   border-radius: 0;
-  background: var(--color-light) repeat;
+  background: var(--color-light) repeat center;
 }
 
 /* --------------------------------------------------------------------------
@@ -702,8 +702,9 @@
   transition: opacity 200ms ease;
 }
 
-/* Bolle del potenziale: cliccabili (zoom sul caso studio). Accanto al
-   cursore la targhetta col nome (js/mappa.js) */
+/* Bolle cliccabili (zoom sul caso studio). Le bolle del potenziale (una
+   per indice) hanno accanto al cursore la targhetta con indice e potenziale
+   medio (.bolla--targhetta, js/mappa.js) */
 .bolla--zoom {
   cursor: pointer;
 }

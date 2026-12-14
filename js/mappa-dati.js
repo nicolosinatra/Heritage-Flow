@@ -7,22 +7,14 @@
    Dal foglio:
    - coordinate: lon, lat
    - potenziale: potenziale_valorizzazione (0–100; più alto = più margine
-     di valorizzazione rispetto al caso migliore)
+     di valorizzazione rispetto al caso migliore); nel passo "potenziale"
+     ogni caso ha il colore dell'indice con il potenziale_<indice> più alto
    - tipo: dalla forma del patrimonio (colonna forma_patrimonio, anche più
      voci): "Patrimonio digitalizzato" → digitalizzato, altrimenti
      "Patrimonio digitale" → digitale, "Patrimonio fisico" o vuoto → fisico
    ========================================================================== */
 
 window.HF_MAPPA = {
-  /* Classi di potenziale (Legenda 2): soglia minima inclusa, sul
-     potenziale_valorizzazione del foglio (oggi va da 2 a 48 circa).
-     breve: etichetta della legenda in XS e S (senza "potenziale") */
-  classiPotenziale: [
-    { id: "molto",    etichetta: "Molto potenziale",    breve: "Molto",    min: 30, colore: "--color-5"  },
-    { id: "discreto", etichetta: "Discreto potenziale", breve: "Discreto", min: 15, colore: "--color-4"  },
-    { id: "poco",     etichetta: "Poco potenziale",     breve: "Poco",     min: 0,  colore: "--color-13" }
-  ],
-
   /* Tipologie di patrimonio (Legenda 3).
      breve: etichetta della legenda in XS e S (senza "patrimoni") */
   tipi: [
@@ -47,12 +39,13 @@ window.HF_MAPPA = {
   /* Province per numero di realtà (passo "aziende", Legenda): soglia
      minima inclusa; motivo = immagine dello sprite dello stile Mapbox usata
      come trama (le stesse del vecchio livello "confini-comuni-numero-
-     aziende"). Oggi le province vanno da 0 (Piacenza) a 13 (Bologna) */
+     aziende"); motivoPiu = righe e colonne di pallini in più, solo nella
+     legenda (js/mappa.js, disegnaMotivo). Oggi le province vanno da 0 (Piacenza) a 13 (Bologna) */
   provinceRealta: [
     { id: "zero",  min: 0, etichetta: "Nessuna",  breve: "0",   motivo: "zero" },
     { id: "poche", min: 1, etichetta: "Da 1 a 3", breve: "1–3", motivo: "uno_o_piu" },
     { id: "medie", min: 4, etichetta: "Da 4 a 8", breve: "4–8", motivo: "dieci_o_piu" },
-    { id: "molte", min: 9, etichetta: "9 o più",  breve: "9+",  motivo: "venti_o_piu" }
+    { id: "molte", min: 9, etichetta: "9 o più",  breve: "9+",  motivo: "venti_o_piu", motivoPiu: 1 }
   ],
   // gruppo di livelli dello stile Mapbox con i confini dei comuni (tileset
   // con i campi "comune" e "numero aziende"): se ne usano la sorgente e il

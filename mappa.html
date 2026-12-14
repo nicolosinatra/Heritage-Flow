@@ -70,7 +70,7 @@
           <img class="legenda__linea" src="assets/mappa/legenda-flow.svg" width="36" height="10" alt="">
           <p class="text-body">Rappresentazione del Flow generato</p>
         </div>
-        <ul class="legenda__set" data-legenda="potenziale" data-voci="classiPotenziale"></ul>
+        <ul class="legenda__set" data-legenda="potenziale" data-voci="indici"></ul>
         <ul class="legenda__set" data-legenda="tipologia" data-voci="tipi"></ul>
         <ul class="legenda__set" data-legenda="territorio" data-voci="reti"></ul>
         <!-- Realtà automotive: tipologie presenti nei dati (js/mappa.js) e
@@ -93,7 +93,8 @@
       </section>
 
       <section class="step" data-step="potenziale" aria-labelledby="step-potenziale">
-        <h2 class="step__title text-h3" id="step-potenziale">Potenziale di valorizzazione di ciascun patrimonio</h2>
+        <h2 class="step__title text-h3" id="step-potenziale">Dove c’è più potenziale di valorizzazione</h2>
+        <p class="step__testo text-body-small">Ogni bolla rappresenta un indice e ne mostra il potenziale medio di miglioramento, espresso in punti su 100. Il valore indica la distanza media dei patrimoni del flow dal miglior caso studio presente in archivio per quell’indice. Più grande è la bolla, maggiore è il margine di miglioramento. Sulla mappa, ogni patrimonio è colorato in base all’indice su cui presenta il maggiore potenziale di miglioramento.</p>
         <figure class="step__viz step__viz--bolle" data-grafico="potenziale"></figure>
       </section>
 
@@ -105,12 +106,13 @@
 
       <section class="step" data-step="tipologia" aria-labelledby="step-tipologia">
         <h2 class="step__title text-h3" id="step-tipologia">Tra questi quanti detengono patrimoni fisici, digitali o digitalizzati</h2>
+        <p class="step__testo text-body-small">Ogni bolla mostra la quota di enti che ha quella forma di patrimonio. Un ente può averne più d’una, per questo la somma può superare il 100%. Sulla mappa ogni ente è diviso in spicchi, uno per ogni sua forma.</p>
         <figure class="step__viz step__viz--bolle" data-grafico="tipologia"></figure>
       </section>
 
       <section class="step" data-step="eta" aria-labelledby="step-eta">
         <h2 class="step__title text-h3" id="step-eta">Fasce di età del pubblico attuale</h2>
-        <p class="step__testo text-body-small">Quanti enti accolgono oggi ciascuna fascia di età. Sulla mappa ogni ente è diviso in spicchi, uno per ogni fascia del suo pubblico.</p>
+        <p class="step__testo text-body-small">La quota di enti che accoglie oggi ciascuna fascia di età. Un ente può accoglierne più d’una, per questo la somma può superare il 100%. Sulla mappa ogni ente è diviso in spicchi, uno per ogni fascia del suo pubblico.</p>
         <figure class="step__viz step__viz--bolle" data-grafico="eta"></figure>
       </section>
 

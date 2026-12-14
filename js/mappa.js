@@ -62,13 +62,14 @@
     return Array.isArray(v) ? v : [v];
   }
 
-  // Forma del patrimonio → tipo dei grafici. Con più forme vince
-  // digitalizzato, poi digitale; vuoto = fisico
-  function tipoDi(caso) {
-    var forma = lista(caso.forma_patrimonio).join(" ").toLowerCase();
-    if (forma.indexOf("digitalizzato") >= 0) return "digitalizzato";
-    if (forma.indexOf("digitale") >= 0) return "digitale";
-    return "fisico";
+  // Forme del patrimonio → tipi dei grafici (id di DATI.tipi, nel loro
+  // ordine): ogni forma conta per conto suo; vuoto = fisico
+  function tipiDi(caso) {
+    var forme = lista(caso.forma_patrimonio).map(function (v) { return String(v).toLowerCase(); });
+    var tipi = DATI.tipi.filter(function (t) {
+      return forme.some(function (v) { return new RegExp("\\b" + t.id + "\\b").test(v); });
+    }).map(function (t) { return t.id; });
+    return tipi.length ? tipi : ["fisico"];
   }
 
   // Le voci della frase e quelle del foglio sono scritte in modo diverso
@@ -96,14 +97,14 @@
       prov: window.HFDati.sigla(caso.provincia),
       coordinate: [caso.lon, caso.lat],
       potenziale: typeof caso.potenziale_valorizzazione === "number" ? caso.potenziale_valorizzazione : 0,
-      tipo: tipoDi(caso),
+      tipi: tipiDi(caso),
       caso: caso,
       chiavi: {}
     };
     CAMPI_FRASE.forEach(function (campo) {
       lista(caso[campo]).forEach(function (v) { p.chiavi[chiave(v)] = true; });
     });
-    p.chiavi[p.tipo] = true;   // senza forma conta come "fisico"
+    p.tipi.forEach(function (t) { p.chiavi[t] = true; });   // senza forma conta come "fisico"
 
     // Relazioni con il territorio: righe di siti, stakeholder ed eventi
     p.reti = {};
@@ -125,6 +126,15 @@
       var v = caso[ind.campo];
       p.indici[ind.id] = typeof v === "number" ? v : null;
       if (typeof v === "number" && (!p.forte || v > p.indici[p.forte])) p.forte = ind.id;
+    });
+    // Indice con più potenziale di miglioramento (potenziale_<indice> più
+    // alto, a pari valore il primo dell'elenco): colore nel passo "potenziale"
+    p.potenziali = {};
+    p.leva = "";
+    (DATI.indici || []).forEach(function (ind) {
+      var v = caso["potenziale_" + ind.id];
+      p.potenziali[ind.id] = typeof v === "number" ? v : null;
+      if (typeof v === "number" && (!p.leva || v > p.potenziali[p.leva])) p.leva = ind.id;
     });
     return p;
   }
@@ -232,15 +242,6 @@
     return styles.getPropertyValue(name).trim();
   }
 
-  // Classi ordinate per soglia crescente (servono a "step" di Mapbox)
-  var classi = DATI.classiPotenziale.slice().sort(function (a, b) { return a.min - b.min; });
-
-  function classeDi(punteggio) {
-    var trovata = classi[0];
-    classi.forEach(function (c) { if (punteggio >= c.min) trovata = c; });
-    return trovata;
-  }
-
   var tipiById = {};
   DATI.tipi.forEach(function (t) { tipiById[t.id] = t; });
 
@@ -308,6 +309,7 @@
         if (voce.motivo) {
           chiave.classList.add("legenda__chiave--motivo");
           chiave.dataset.motivo = voce.motivo;
+          if (voce.motivoPiu) chiave.dataset.motivoPiu = voce.motivoPiu;
         }
         li.appendChild(chiave);
         // Etichetta intera e breve: il CSS mostra la breve in XS e S
@@ -493,49 +495,49 @@
     return w > 0 && h > 0 ? h / w : 0;
   }
 
-  // Figma: Data viz 2 — una bolla per ente. L'area cresce con il
-  // potenziale; la più grande ha il raggio di Figma (75)
-  var POTENZIALE_RAGGIO_MAX = 75;
+  // Data viz 2 — una bolla per indice: il potenziale medio dei casi del
+  // flow su quell'indice (potenziale_<indice> del foglio: il massimo tra
+  // tutti i casi meno il valore del caso), cioè dove resta in media più
+  // margine di miglioramento. L'area cresce con il potenziale medio; la più
+  // grande ha il raggio dei grafici a bolle per gruppo (TIPI_RAGGIO_MAX)
   var POTENZIALE_RAGGIO_MIN = 16;
+
+  function potenzialiMedi() {
+    return DATI.indici.map(function (ind) {
+      var valori = DATI.patrimoni.map(function (p) { return p.caso["potenziale_" + ind.id]; })
+        .filter(function (v) { return typeof v === "number"; });
+      var media = valori.length ? valori.reduce(function (t, v) { return t + v; }, 0) / valori.length : 0;
+      return { indice: ind, chiave: ind.id, media: media };
+    });
+  }
 
   function renderGraficoPotenziale() {
     var fig = root.querySelector('[data-grafico="potenziale"]');
     if (!fig) return;
     fig.textContent = "";
     if (!DATI.patrimoni.length) return;
-    var massimo = Math.max.apply(null, DATI.patrimoni.map(function (p) { return p.potenziale; })) || 1;
-    var cerchi = DATI.patrimoni.map(function (p) {
-      return { p: p, chiave: p.id, r: Math.max(POTENZIALE_RAGGIO_MIN, POTENZIALE_RAGGIO_MAX * Math.sqrt(p.potenziale / massimo)) };
+    var cerchi = potenzialiMedi();
+    var massimo = Math.max.apply(null, cerchi.map(function (c) { return c.media; })) || 1;
+    cerchi.forEach(function (c) {
+      c.r = Math.max(POTENZIALE_RAGGIO_MIN, TIPI_RAGGIO_MAX * Math.sqrt(c.media / massimo));
     });
     var s = svg("svg", { preserveAspectRatio: "xMinYMin meet", viewBox: impacchetta(cerchi, rapportoSpazio(fig)), role: "img",
-      "aria-label": "Punteggio di potenziale di valorizzazione per ciascun ente" });
+      "aria-label": "Potenziale medio di miglioramento per indice dei patrimoni del flow" });
     s.setAttribute("role", "group");
     cerchi.forEach(function (c) {
-      var p = c.p;
-      var size = c.r >= 59 ? 32 : c.r >= 43 ? 24 : 16;
-      // Nelle bolle piccole solo il numero
-      var testo = Math.round(p.potenziale) + (c.r >= 43 ? " / 100" : "");
-      var g = bolla(c.x, c.y, c.r, cssColor(classeDi(p.potenziale).colore),
-        testo, size, p.nome + ": " + numero(p.potenziale) + " / 100");
-      g.dataset.id = p.id;
-      // Click (o Invio / spazio): zoom sul caso studio nella mappa, come
-      // dal nome nell'elenco
-      g.classList.add("bolla--zoom");
-      g.setAttribute("tabindex", "0");
-      g.setAttribute("role", "button");
-      g.setAttribute("aria-label", p.nome + ": " + numero(p.potenziale) + " / 100. Mostra sulla mappa");
-      // La targhetta col nome prende il posto del cursore (title tolto:
-      // niente tooltip del browser sopra la targhetta)
+      var nome = c.indice.etichetta;
+      var descrizione = nome + ": potenziale medio " + numero(c.media);
+      var size = c.r >= 100 ? 56 : c.r >= 50 ? 32 : 24;
+      var g = bolla(c.x, c.y, c.r, cssColor(c.indice.colore), String(Math.round(c.media)), size, descrizione);
+      g.dataset.id = c.indice.id;
+      g.setAttribute("role", "img");
+      g.setAttribute("aria-label", descrizione);
+      // Nella bolla solo il numero: il nome dell'indice è nella targhetta
+      // accanto al cursore
+      g.classList.add("bolla--targhetta");
       var titolo = g.querySelector("title");
       if (titolo) titolo.remove();
-      g.dataset.nome = p.nome;
-      g.addEventListener("click", function () { zoomSuEnte(p.id); });
-      g.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          zoomSuEnte(p.id);
-        }
-      });
+      g.dataset.nome = descrizione;
       s.appendChild(g);
     });
     fig.appendChild(s);
@@ -543,7 +545,7 @@
   }
 
   /* Targhetta (Figma: targhette dei casi studio): passando su una bolla
-     del potenziale il nome del caso segue il cursore, in basso a destra
+     del potenziale l'indice e il suo potenziale medio seguono il cursore, in basso a destra
      della manina (TARGHETTA_SCARTO) */
   var TARGHETTA_SCARTO = 16;
   var targhetta = null;
@@ -556,7 +558,7 @@
       document.body.appendChild(targhetta);
     }
     s.addEventListener("pointermove", function (e) {
-      var g = e.target.closest && e.target.closest(".bolla--zoom");
+      var g = e.target.closest && e.target.closest(".bolla--targhetta");
       if (!g || e.pointerType === "touch") {
         targhetta.hidden = true;
         return;
@@ -572,8 +574,10 @@
   }
   window.addEventListener("scroll", function () { if (targhetta) targhetta.hidden = true; }, { passive: true });
 
-  // Figma: Data viz 4 — una bolla per tipo, percentuale sul totale. L'area
-  // cresce con il numero di enti; la più grande ha il raggio di Figma
+  // Figma: Data viz 4 — una bolla per tipo, percentuale sul totale degli
+  // enti (un ente con più forme conta in più bolle: le percentuali possono
+  // sommare più di 100). L'area cresce con il numero di enti; la più grande
+  // ha il raggio di Figma
   var TIPI_RAGGIO_MAX = 157.5;
 
   function renderGraficoTipologia() {
@@ -583,7 +587,7 @@
     var totale = DATI.patrimoni.length;
     if (!totale) return;
     var conteggi = DATI.tipi.map(function (tipo) {
-      return { tipo: tipo, n: DATI.patrimoni.filter(function (p) { return p.tipo === tipo.id; }).length };
+      return { tipo: tipo, n: DATI.patrimoni.filter(function (p) { return p.tipi.indexOf(tipo.id) >= 0; }).length };
     }).filter(function (c) { return c.n; });
     var massimo = Math.max.apply(null, conteggi.map(function (c) { return c.n; }));
     conteggi.forEach(function (c) { c.chiave = c.tipo.id; c.r = TIPI_RAGGIO_MAX * Math.sqrt(c.n / massimo); });
@@ -776,7 +780,8 @@
   }
 
   // Fasce di età: una bolla per fascia, grande quanto il numero di enti
-  // che la contano tra i fruitori attuali (un ente può averne più d'una)
+  // che la contano tra i fruitori attuali, con la percentuale sul totale
+  // degli enti (un ente può averne più d'una: la somma supera 100)
   function renderGraficoEta() {
     var fig = root.querySelector('[data-grafico="eta"]');
     if (!fig) return;
@@ -785,14 +790,16 @@
       return { fascia: f, chiave: f.id, n: DATI.patrimoni.filter(function (p) { return p.eta.indexOf(f.id) >= 0; }).length };
     }).filter(function (c) { return c.n; });
     if (!conteggi.length) return;
+    var totale = DATI.patrimoni.length;
     var massimo = Math.max.apply(null, conteggi.map(function (c) { return c.n; }));
     conteggi.forEach(function (c) { c.r = TIPI_RAGGIO_MAX * Math.sqrt(c.n / massimo); });
     var s = svg("svg", { preserveAspectRatio: "xMinYMin meet", viewBox: impacchetta(conteggi, rapportoSpazio(fig)), role: "img",
-      "aria-label": "Numero di enti per fascia di età del pubblico attuale" });
+      "aria-label": "Quota di enti per fascia di età del pubblico attuale" });
     conteggi.forEach(function (c) {
+      var perc = Math.round((c.n / totale) * 100) + "%";
       var size = c.r >= 100 ? 56 : c.r >= 50 ? 32 : 24;
-      s.appendChild(bolla(c.x, c.y, c.r, cssColor(c.fascia.colore), String(c.n), size,
-        c.fascia.etichetta + ": " + c.n + (c.n === 1 ? " ente" : " enti")));
+      s.appendChild(bolla(c.x, c.y, c.r, cssColor(c.fascia.colore), perc, size,
+        c.fascia.etichetta + ": " + perc + " (" + c.n + ")"));
     });
     fig.appendChild(s);
   }
@@ -854,8 +861,170 @@
     fig.appendChild(tabella);
   }
 
-  /* Legenda delle aziende: le trame dello sprite dello stile Mapbox
-     (le stesse dei comuni sulla mappa), ritagliate su un canvas */
+  /* Legenda delle aziende: le trame dello sprite dello stile Mapbox (le
+     stesse dei comuni sulla mappa). Solo nella legenda la trama è
+     ingrandita di MOTIVO_SCALA (meno pallini, più grandi, le classi restano
+     in proporzione tra loro) e ridisegnata su un canvas grande quanto il
+     quadratino: si tengono solo i pallini interi che stanno ad almeno
+     MOTIVO_MARGINE px dal bordo, e il gruppo è centrato */
+  var MOTIVO_SCALA = 2;
+  var MOTIVO_MARGINE = 2;
+
+  // Pallini della trama: componenti di pixel diversi dal fondo, cercate su
+  // 3×3 ripetizioni della trama e tenute se il centro cade in quella di
+  // mezzo (così i pallini a cavallo del bordo della trama restano interi)
+  function palliniTrama(tela, w, h) {
+    var dati = tela.getContext("2d").getImageData(0, 0, 3 * w, 3 * h).data;
+    var W = 3 * w, H = 3 * h;
+    // fondo: il colore più frequente della trama
+    var conta = {}, fondo = null, max = 0;
+    for (var i = 0; i < w * h; i++) {
+      var o = 4 * ((h + Math.floor(i / w)) * W + w + i % w);
+      var k = dati[o] + "," + dati[o + 1] + "," + dati[o + 2] + "," + dati[o + 3];
+      conta[k] = (conta[k] || 0) + 1;
+      if (conta[k] > max) { max = conta[k]; fondo = k; }
+    }
+    var f = fondo.split(",").map(Number);
+    function pieno(x, y) {
+      var o = 4 * (y * W + x);
+      return Math.abs(dati[o] - f[0]) + Math.abs(dati[o + 1] - f[1]) + Math.abs(dati[o + 2] - f[2]) +
+        Math.abs(dati[o + 3] - f[3]) > 48;
+    }
+    var visto = new Uint8Array(W * H);
+    var pallini = [];
+    for (var y0 = 0; y0 < H; y0++) {
+      for (var x0 = 0; x0 < W; x0++) {
+        if (visto[y0 * W + x0] || !pieno(x0, y0)) continue;
+        var pila = [[x0, y0]], b = { x0: x0, y0: y0, x1: x0, y1: y0 }, tocca = false;
+        visto[y0 * W + x0] = 1;
+        while (pila.length) {
+          var p = pila.pop(), x = p[0], y = p[1];
+          if (x < b.x0) b.x0 = x; if (x > b.x1) b.x1 = x;
+          if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y;
+          if (x === 0 || y === 0 || x === W - 1 || y === H - 1) tocca = true;
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+            var nx = x + d[0], ny = y + d[1];
+            if (nx < 0 || ny < 0 || nx >= W || ny >= H) return;
+            if (visto[ny * W + nx] || !pieno(nx, ny)) return;
+            visto[ny * W + nx] = 1;
+            pila.push([nx, ny]);
+          });
+        }
+        var cx = (b.x0 + b.x1 + 1) / 2, cy = (b.y0 + b.y1 + 1) / 2;
+        if (tocca || cx < w || cx >= 2 * w || cy < h || cy >= 2 * h) continue;
+        pallini.push(b);
+      }
+    }
+    return { pallini: pallini, fondo: f[3] > 0 ? "rgba(" + f[0] + "," + f[1] + "," + f[2] + "," + f[3] / 255 + ")" : null };
+  }
+
+  // Lato interno del quadratino (senza bordo), anche se la legenda è nascosta
+  function latoChiave(n) {
+    var cs = getComputedStyle(n);
+    var bordo = cs.boxSizing === "border-box" ? parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth) : 0;
+    return parseFloat(cs.width) - bordo;
+  }
+
+  // Pallini interi dentro il margine con la trama ingrandita: passo (sp) e
+  // lato dei pallini (k) in pixel del canvas per pixel dello sprite; sx e
+  // sy spostano la trama di una frazione della maglia
+  function palliniInteri(t, S, m, sp, k, sx, sy) {
+    var Tw = t.w * sp, Th = t.h * sp;
+    // trama centrata nel quadratino (coordinate sulle 3×3 ripetizioni)
+    var ox = S / 2 - 1.5 * Tw + (sx || 0) * Tw, oy = S / 2 - 1.5 * Th + (sy || 0) * Th;
+    var giri = Math.ceil(S / Math.min(Tw, Th)) + 1;
+    var tenuti = [];
+    t.trama.pallini.forEach(function (b) {
+      var bw = (b.x1 + 1 - b.x0) * k, bh = (b.y1 + 1 - b.y0) * k;
+      var cx = (b.x0 + b.x1 + 1) / 2 * sp, cy = (b.y0 + b.y1 + 1) / 2 * sp;
+      for (var i = -giri; i <= giri; i++) {
+        for (var j = -giri; j <= giri; j++) {
+          var x0 = ox + cx + i * Tw - bw / 2, y0 = oy + cy + j * Th - bh / 2;
+          if (x0 >= m && y0 >= m && x0 + bw <= S - m && y0 + bh <= S - m) {
+            tenuti.push({ b: b, x: x0, y: y0, w: bw, h: bh });
+          }
+        }
+      }
+    });
+    return tenuti;
+  }
+
+  // Righe e colonne di pallini (posizioni distinte, a meno di mezzo pixel)
+  function righeColonne(tenuti) {
+    function distinti(v) {
+      v.sort(function (a, b) { return a - b; });
+      return v.filter(function (x, i) { return !i || x - v[i - 1] > 0.5; }).length;
+    }
+    return {
+      colonne: distinti(tenuti.map(function (p) { return p.x; })),
+      righe: distinti(tenuti.map(function (p) { return p.y; }))
+    };
+  }
+
+  function sovrapposti(tenuti) {
+    return tenuti.some(function (p, i) {
+      return tenuti.some(function (q, j) {
+        return j > i && p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h;
+      });
+    });
+  }
+
+  // piu: righe e colonne di pallini in più (data-motivo-piu, da
+  // DATI.provinceRealta): i pallini restano grandi uguali, si stringe solo
+  // la trama finché non ci stanno, provando anche la trama spostata di
+  // mezza maglia (centrata, le righe crescerebbero di due alla volta)
+  function disegnaMotivo(n, t) {
+    var lato = latoChiave(n);
+    if (!(lato > 0)) return;
+    var dpr = window.devicePixelRatio || 1;
+    var S = Math.round(lato * dpr);
+    var k = MOTIVO_SCALA * dpr / t.ratio;          // pixel dello sprite → pixel del canvas
+    var m = MOTIVO_MARGINE * dpr;
+    var tenuti = palliniInteri(t, S, m, k, k);
+    var piu = Number(n.dataset.motivoPiu) || 0;
+    if (piu && tenuti.length) {
+      var base = righeColonne(tenuti);
+      var SPOSTAMENTI = [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5]];
+      var trovati = null;
+      for (var sp = k * 0.98; sp > k * 0.3 && !trovati; sp *= 0.98) {
+        var troppo = false;
+        SPOSTAMENTI.forEach(function (d) {
+          if (trovati || troppo) return;
+          var prova = palliniInteri(t, S, m, sp, k, d[0], d[1]);
+          if (sovrapposti(prova)) { troppo = true; return; }
+          var rc = righeColonne(prova);
+          if (rc.colonne === base.colonne + piu && rc.righe === base.righe + piu) trovati = prova;
+        });
+        if (troppo) break;
+      }
+      if (trovati) tenuti = trovati;
+    }
+    // nessun pallino intero: il primo della trama, al centro
+    if (!tenuti.length && t.trama.pallini.length) {
+      var b = t.trama.pallini[0];
+      var bw = (b.x1 + 1 - b.x0) * k, bh = (b.y1 + 1 - b.y0) * k;
+      tenuti.push({ b: b, x: (S - bw) / 2, y: (S - bh) / 2, w: bw, h: bh });
+    }
+    // gruppo dei pallini tenuti centrato nel quadratino
+    var gx0 = Infinity, gy0 = Infinity, gx1 = -Infinity, gy1 = -Infinity;
+    tenuti.forEach(function (p) {
+      gx0 = Math.min(gx0, p.x); gy0 = Math.min(gy0, p.y);
+      gx1 = Math.max(gx1, p.x + p.w); gy1 = Math.max(gy1, p.y + p.h);
+    });
+    var dx = (S - gx0 - gx1) / 2, dy = (S - gy0 - gy1) / 2;
+    var c = document.createElement("canvas");
+    c.width = c.height = S;
+    var ctx = c.getContext("2d");
+    if (t.trama.fondo) { ctx.fillStyle = t.trama.fondo; ctx.fillRect(0, 0, S, S); }
+    ctx.imageSmoothingQuality = "high";
+    tenuti.forEach(function (p) {
+      ctx.drawImage(t.tela, p.b.x0, p.b.y0, p.b.x1 + 1 - p.b.x0, p.b.y1 + 1 - p.b.y0, p.x + dx, p.y + dy, p.w, p.h);
+    });
+    n.style.backgroundImage = "url(" + c.toDataURL() + ")";
+    n.style.backgroundSize = "100% 100%";
+    n.style.backgroundRepeat = "no-repeat";
+  }
+
   function motiviAziende() {
     var nodi = root.querySelectorAll("[data-motivo]");
     if (!nodi.length || !map) return;
@@ -868,15 +1037,26 @@
       var img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = function () {
+        var trame = [];
         nodi.forEach(function (n) {
           var pos = indice[n.dataset.motivo];
           if (!pos) return;
-          var c = document.createElement("canvas");
-          c.width = pos.width;
-          c.height = pos.height;
-          c.getContext("2d").drawImage(img, pos.x, pos.y, pos.width, pos.height, 0, 0, pos.width, pos.height);
-          n.style.backgroundImage = "url(" + c.toDataURL() + ")";
-          n.style.backgroundSize = (pos.width / (pos.pixelRatio || 2)) + "px";
+          // 3×3 ripetizioni della trama
+          var tela = document.createElement("canvas");
+          tela.width = 3 * pos.width;
+          tela.height = 3 * pos.height;
+          var ctx = tela.getContext("2d");
+          for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) {
+            ctx.drawImage(img, pos.x, pos.y, pos.width, pos.height, i * pos.width, j * pos.height, pos.width, pos.height);
+          }
+          var t = { tela: tela, w: pos.width, h: pos.height, ratio: pos.pixelRatio || 2,
+            trama: palliniTrama(tela, pos.width, pos.height) };
+          trame.push({ n: n, t: t });
+          disegnaMotivo(n, t);
+        });
+        // il quadratino può cambiare lato con la larghezza della finestra
+        window.addEventListener("resize", function () {
+          trame.forEach(function (x) { disegnaMotivo(x.n, x.t); });
         });
       };
       img.src = base + ".png" + chiave;
@@ -925,8 +1105,10 @@
     return {
       type: "FeatureCollection",
       features: DATI.patrimoni.map(function (p) {
-        var props = { id: p.id, nome: p.nome, prov: p.prov, potenziale: p.potenziale, tipo: p.tipo,
-          forte: p.forte, reti: p.retiTotale };
+        var props = { id: p.id, nome: p.nome, prov: p.prov, potenziale: p.potenziale,
+          forte: p.forte, leva: p.leva, reti: p.retiTotale };
+        // una proprietà 1/0 per forma del patrimonio (somme nei gruppi)
+        DATI.tipi.forEach(function (t) { props["tipo_" + t.id] = p.tipi.indexOf(t.id) >= 0 ? 1 : 0; });
         // una proprietà 1/0 per fascia di età (somme nei gruppi)
         DATI.eta.forEach(function (f, i) { props["eta_" + i] = p.eta.indexOf(f.id) >= 0 ? 1 : 0; });
         // punteggio di ogni indice (somme nei gruppi)
@@ -1070,24 +1252,11 @@
     return ["case", ["boolean", ["feature-state", "hover"], false], ["+", raggio, 4], raggio];
   }
 
-  function coloreClassi() {
-    var expr = ["step", ["get", "potenziale"], cssColor(classi[0].colore)];
-    classi.slice(1).forEach(function (c) { expr.push(c.min, cssColor(c.colore)); });
-    return expr;
-  }
-
   // Colore per valore di una proprietà (indice più alto)
   function coloreDa(proprieta, voci) {
     var expr = ["match", ["get", proprieta]];
     voci.forEach(function (v) { expr.push(v.id, cssColor(v.colore)); });
     expr.push(cssColor("--color-light"));
-    return expr;
-  }
-
-  function coloreTipi() {
-    var expr = ["match", ["get", "tipo"]];
-    DATI.tipi.forEach(function (t) { expr.push(t.id, cssColor(t.colore)); });
-    expr.push(cssColor("--color-dark"));
     return expr;
   }
 
@@ -1108,11 +1277,14 @@
     flow: function () {
       return { lineOpacity: 1, color: coloreUnico("--color-light") };
     },
+    // Colore dell'indice con più potenziale di miglioramento del caso
     potenziale: function () {
-      return { lineOpacity: 0, color: coloreClassi() };
+      return { lineOpacity: 0, color: coloreDa("leva", DATI.indici) };
     },
+    // Forme del patrimonio: ogni ente è una bolla divisa in spicchi uguali,
+    // uno per forma (marker HTML, come nel passo "eta")
     tipologia: function () {
-      return { lineOpacity: 0, color: coloreTipi() };
+      return { lineOpacity: 0, color: coloreUnico("--color-light"), nascosti: true };
     },
     // Relazioni con il territorio: ogni caso è una bolla divisa per tipo
     // di rete (marker HTML); il pallino resta trasparente sotto
@@ -1745,31 +1917,27 @@
   var CLUSTER_MAX_ZOOM = 11;   // oltre questo zoom i punti sono sempre separati
   var clusterMarkers = {};     // cluster_id → { marker, node, props, onMap }
 
-  // Conteggi per classe e per tipo dentro ogni gruppo (per gli spicchi)
+  // Conteggi per tipo, fascia, indice e indice con più potenziale dentro
+  // ogni gruppo (per gli spicchi)
   function clusterProperties() {
     var props = {};
-    classi.forEach(function (c, i) {
-      var sopra = classi[i + 1];
-      var cond = [">=", ["get", "potenziale"], c.min];
-      if (sopra) cond = ["all", cond, ["<", ["get", "potenziale"], sopra.min]];
-      props["classe_" + c.id] = ["+", ["case", cond, 1, 0]];
-    });
     DATI.tipi.forEach(function (t) {
-      props["tipo_" + t.id] = ["+", ["case", ["==", ["get", "tipo"], t.id], 1, 0]];
+      props["tipo_" + t.id] = ["+", ["get", "tipo_" + t.id]];
     });
     DATI.eta.forEach(function (f, i) {
       props["eta_" + i] = ["+", ["get", "eta_" + i]];
     });
     DATI.indici.forEach(function (ind) {
       props["ind_" + ind.id] = ["+", ["get", "ind_" + ind.id]];
+      props["leva_" + ind.id] = ["+", ["case", ["==", ["get", "leva"], ind.id], 1, 0]];
     });
     return props;
   }
 
   function spicchiCluster(props) {
     if (currentStep === "potenziale") {
-      return classi.slice().reverse().map(function (c) {
-        return { colore: cssColor(c.colore), n: props["classe_" + c.id] || 0 };
+      return DATI.indici.map(function (ind) {
+        return { colore: cssColor(ind.colore), n: props["leva_" + ind.id] || 0 };
       });
     }
     if (currentStep === "tipologia") {
@@ -1932,16 +2100,15 @@
     retiMarkers = {};
   }
 
-  // Passo "eta": bolla grande come un pallino, uno spicchio uguale per
-  // ogni fascia di età dell'ente
-  function creaEtaMarker(p) {
+  // Passi "eta" e "tipologia": bolla grande come un pallino, uno spicchio
+  // uguale per ogni voce dell'ente (fasce di età o forme del patrimonio)
+  function creaSpicchiUguali(p, voci) {
     var nodo = el("div", "mappa__reti");
     nodo.dataset.id = p.id;
     nodo.setAttribute("aria-hidden", "true");
     nodo.style.setProperty("--reti-lato", 2 * PUNTO_RAGGIO + "px");
-    var fasce = DATI.eta.filter(function (f) { return p.eta.indexOf(f.id) >= 0; });
-    var stops = fasce.map(function (f, i) {
-      return "var(" + f.colore + ") " + (i / fasce.length * 360) + "deg " + ((i + 1) / fasce.length * 360) + "deg";
+    var stops = voci.map(function (f, i) {
+      return "var(" + f.colore + ") " + (i / voci.length * 360) + "deg " + ((i + 1) / voci.length * 360) + "deg";
     });
     nodo.style.setProperty("--reti-spicchi", stops.length ? "conic-gradient(" + stops.join(", ") + ")" : "var(--color-light)");
     return {
@@ -1974,9 +2141,17 @@
     };
   }
 
-  var CREA_SPICCHI = { territorio: creaRetiMarker, eta: creaEtaMarker, indici: creaIndiciMarker };
+  function creaEtaMarker(p) {
+    return creaSpicchiUguali(p, DATI.eta.filter(function (f) { return p.eta.indexOf(f.id) >= 0; }));
+  }
 
-  // Bolle divise in spicchi dei passi "territorio", "eta" e "indici" (una
+  function creaTipiMarker(p) {
+    return creaSpicchiUguali(p, DATI.tipi.filter(function (t) { return p.tipi.indexOf(t.id) >= 0; }));
+  }
+
+  var CREA_SPICCHI = { tipologia: creaTipiMarker, territorio: creaRetiMarker, eta: creaEtaMarker, indici: creaIndiciMarker };
+
+  // Bolle divise in spicchi dei passi "tipologia", "territorio", "eta" e "indici" (una
   // serie per passo: chiave passo + ente)
   function aggiornaRetiMappa(singoli) {
     var attivo = !!CREA_SPICCHI[currentStep];
@@ -2046,8 +2221,11 @@
   // contiene il link alla scheda
   function popupHTML(p, conLink) {
     var dato;
-    if (currentStep === "potenziale") dato = "Potenziale " + numero(p.potenziale) + " / 100 — " + classeDi(p.potenziale).etichetta;
-    else if (currentStep === "tipologia") dato = (tipiById[p.tipo] || {}).etichetta || "";
+    if (currentStep === "potenziale") {
+      var leva = DATI.indici.filter(function (i) { return i.id === p.leva; })[0];
+      dato = leva ? "Più potenziale: " + leva.etichetta + " " + numero(p.potenziali[leva.id]) : "";
+    }
+    else if (currentStep === "tipologia") dato = p.tipi.map(function (t) { return (tipiById[t] || {}).etichetta; }).join(", ");
     else if (currentStep === "territorio") dato = "Reti attive: " + DATI.reti.map(function (r) {
       return p.reti[r.id] + " " + r.etichetta.toLowerCase();
     }).join(", ");
