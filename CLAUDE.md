@@ -52,7 +52,7 @@ Prototipo (Figma + HTML/CSS/JS) su casi studio di patrimonio automotive della Mo
 - **Ecosistema**: siti, stakeholder (righe, soglia 6), patrimoni collegati (opzioni, soglia 4), eventi (righe, soglia 5), area di influenza (scala), 20% ciascuno.
 - **Utenti**: fruitori 30% (soglia 7), fasce di età 25% (soglia 5), comunicazione 25% (soglia 8), monitoraggio visitatori 20% (scala).
 - La sostenibilità (riga 43) è fuori da tutti gli indici: resta dato descrittivo.
-- Scala dei periodi di apertura: tutto l'anno 1, una stagione 0,5, festività e ricorrenze 0,3, date specifiche 0,2 (modificabile in Indici_Scale).
+- Scala dei periodi di apertura: tutto l'anno 1, ogni stagione 0,25 (più periodi si sommano fino a 1), festività e ricorrenze 0,3, date specifiche 0,2 (modificabile in Indici_Scale).
 
 ## Note tecniche sul foglio (Google Sheets, it_IT)
 - Non usare `NUMBERVALUE` (dà `#NAME?`): usare `VALUE(SUBSTITUTE(x;".";","))`.
