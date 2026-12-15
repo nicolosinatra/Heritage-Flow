@@ -8,7 +8,7 @@
              tipologia   → punti per tipo di patrimonio (Figma: Dataviz-3)
              territorio  → reti attive di ogni ente (bolle a spicchi)
              eta         → punti divisi per fasce di età del pubblico
-             indici      → punti per indice più alto + profilo degli indici
+             indici      → spicchi per potenziale di ogni indice + profilo dei potenziali
              aziende     → realtà del settore automotive (foglio
                            "Mappatura contesto"): punti per tipologia,
                            province con trama per numero di realtà,
@@ -803,8 +803,9 @@
   }
 
   /* Profilo degli indici: una riga per ente, una colonna per indice; il
-     cerchio è grande quanto il punteggio (area), quello dell'indice più
-     alto ha il bordo spesso */
+     cerchio è grande quanto il potenziale di miglioramento dell'indice
+     (potenziale_<indice>, area, il più alto del flow riempie la cella),
+     quello dell'indice con più potenziale ha il bordo spesso */
   function renderGraficoIndici() {
     var fig = root.querySelector('[data-grafico="indici"]');
     if (!fig) return;
@@ -812,7 +813,11 @@
     if (!DATI.patrimoni.length) return;
     var tabella = el("div", "profilo");
     tabella.setAttribute("role", "table");
-    tabella.setAttribute("aria-label", "Punteggio dei cinque indici per ciascun ente");
+    tabella.setAttribute("aria-label", "Potenziale di miglioramento dei cinque indici per ciascun ente");
+    var massimo = 0;
+    DATI.patrimoni.forEach(function (p) {
+      DATI.indici.forEach(function (ind) { massimo = Math.max(massimo, p.potenziali[ind.id] || 0); });
+    });
     var testa = el("div", "profilo__riga profilo__riga--testa");
     testa.setAttribute("role", "row");
     testa.appendChild(el("span", "profilo__nome"));
@@ -843,12 +848,14 @@
       DATI.indici.forEach(function (ind) {
         var cella = el("span", "profilo__cella");
         cella.setAttribute("role", "cell");
-        var v = p.indici[ind.id];
-        cella.setAttribute("aria-label", ind.etichetta + ": " + (v == null ? "n.d." : Math.round(v)));
-        cella.title = ind.etichetta + ": " + (v == null ? "n.d." : Math.round(v));
+        var v = p.potenziali[ind.id];
+        var testo = ind.etichetta + ": potenziale " + (v == null ? "n.d." : numero(v)) +
+          (p.indici[ind.id] == null ? "" : " (punteggio " + numero(p.indici[ind.id]) + ")");
+        cella.setAttribute("aria-label", testo);
+        cella.title = testo;
         if (v != null) {
-          var punto = el("span", "profilo__punto" + (ind.id === p.forte ? " is-forte" : ""));
-          punto.style.setProperty("--v", Math.sqrt(Math.max(v, 0) / 100));
+          var punto = el("span", "profilo__punto" + (ind.id === p.leva ? " is-forte" : ""));
+          punto.style.setProperty("--v", massimo ? Math.sqrt(Math.max(v, 0) / massimo) : 0);
           punto.style.background = "var(" + ind.colore + ")";
           cella.appendChild(punto);
         }
@@ -1111,8 +1118,8 @@
         DATI.reti.forEach(function (r) { props["rete_" + r.id] = p.reti[r.id] || 0; });
         // una proprietà 1/0 per fascia di età (somme nei gruppi)
         DATI.eta.forEach(function (f, i) { props["eta_" + i] = p.eta.indexOf(f.id) >= 0 ? 1 : 0; });
-        // punteggio di ogni indice (somme nei gruppi)
-        DATI.indici.forEach(function (ind) { props["ind_" + ind.id] = Math.max(p.indici[ind.id] || 0, 0); });
+        // potenziale di ogni indice (somme nei gruppi)
+        DATI.indici.forEach(function (ind) { props["ind_" + ind.id] = Math.max(p.potenziali[ind.id] || 0, 0); });
         return {
           type: "Feature",
           geometry: { type: "Point", coordinates: p.coordinate },
@@ -1306,7 +1313,7 @@
       return { lineOpacity: 0, color: coloreUnico("--color-light"), raggio: SPICCHI_RAGGIO, nascosti: true };
     },
     // Indici: come le fasce di età, ogni ente è una bolla divisa in spicchi,
-    // uno per indice, in proporzione al punteggio
+    // uno per indice, in proporzione al potenziale di miglioramento
     indici: function () {
       return { lineOpacity: 0, color: coloreUnico("--color-light"), raggio: SPICCHI_RAGGIO, nascosti: true };
     },
@@ -2082,17 +2089,17 @@
   }
 
   // Passo "indici": bolla di raggio SPICCHI_RAGGIO, uno spicchio per indice
-  // in proporzione al punteggio
+  // in proporzione al potenziale di miglioramento (potenziale_<indice>)
   function creaIndiciMarker(p) {
     var nodo = el("div", "mappa__reti");
     nodo.dataset.id = p.id;
     nodo.setAttribute("aria-hidden", "true");
     nodo.style.setProperty("--reti-lato", 2 * SPICCHI_RAGGIO + "px");
-    var totale = DATI.indici.reduce(function (t, ind) { return t + Math.max(p.indici[ind.id] || 0, 0); }, 0);
+    var totale = DATI.indici.reduce(function (t, ind) { return t + Math.max(p.potenziali[ind.id] || 0, 0); }, 0);
     var stops = [];
     var da = 0;
     DATI.indici.forEach(function (ind) {
-      var v = Math.max(p.indici[ind.id] || 0, 0);
+      var v = Math.max(p.potenziali[ind.id] || 0, 0);
       if (!v) return;
       var a = da + v / totale * 360;
       stops.push("var(" + ind.colore + ") " + da + "deg " + a + "deg");
@@ -2198,8 +2205,8 @@
       return p.eta.indexOf(f.id) >= 0;
     }).map(function (f) { return f.etichetta; }).join(", ") || "non indicate");
     else if (currentStep === "indici") {
-      var forte = DATI.indici.filter(function (i) { return i.id === p.forte; })[0];
-      dato = forte ? "Indice più alto: " + forte.etichetta + " " + Math.round(p.indici[forte.id]) : "";
+      var piu = DATI.indici.filter(function (i) { return i.id === p.leva; })[0];
+      dato = piu ? "Più potenziale: " + piu.etichetta + " " + numero(p.potenziali[piu.id]) : "";
     }
     else dato = "Tappa " + (DATI.flow.indexOf(p.id) + 1) + " del flow";
 
