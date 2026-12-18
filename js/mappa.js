@@ -2286,18 +2286,18 @@
     map.flyTo({ center: vista.center, zoom: vista.zoom, speed: 1.2, essential: true });
   }
 
-  /* Passo "aziende": la mappa inquadra tutte le realtà automotive invece del
+  /* Passo "aziende": la mappa inquadra tutta l'Emilia-Romagna invece del
      flow; tornando a un passo del flow si torna alla vista iniziale. Il
      passaggio è un volo con un lieve salto (curva bassa) */
-  var AZIENDE_MARGINE = 60;
-  var AZIENDE_MARGINE_PICCOLO = 24;
+  // riquadro dei confini di dati/province-er.geojson e margine attorno
+  var EMILIA_ROMAGNA = [[9.198, 43.732], [12.754, 45.139]];
+  var AZIENDE_MARGINE = 48;
+  var AZIENDE_MARGINE_PICCOLO = 16;
   var SALTO_CURVA = 1.1;      // flyTo: 1.42 è il salto standard di Mapbox
   var SALTO_DURATA = 1400;
 
   function vistaAziende() {
-    if (!realta.length) return null;
-    var bounds = new mapboxgl.LngLatBounds();
-    realta.forEach(function (r) { bounds.extend(r.coordinate); });
+    var bounds = new mapboxgl.LngLatBounds(EMILIA_ROMAGNA[0], EMILIA_ROMAGNA[1]);
     var grande = window.matchMedia("(min-width: 992px)").matches;
     var cam = map.cameraForBounds(bounds, { padding: grande ? AZIENDE_MARGINE : AZIENDE_MARGINE_PICCOLO });
     return cam ? { center: cam.center, zoom: cam.zoom } : null;
@@ -2827,8 +2827,6 @@
     renderLegendaRealta();
     renderGraficoAziende();
     aggiornaRealtaMappa();
-    // realtà arrivate (o cambiate) mentre si è già nel passo "aziende"
-    if (mapReady && currentStep === "aziende") saltaAllaVista("aziende");
   }).catch(function (errore) {
     console.error("Mappa: realtà automotive non disponibili.", errore);
     var fig = root.querySelector('[data-grafico="aziende"]');
