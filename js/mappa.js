@@ -2280,9 +2280,40 @@
   };
 
   function tornaAllaVistaIniziale() {
-    if (!vistaBase) return;
+    var vista = vistaDelPasso(currentStep);
+    if (!vista) return;
     chiudiPopup();
-    map.flyTo({ center: vistaBase.center, zoom: vistaBase.zoom, speed: 1.2, essential: true });
+    map.flyTo({ center: vista.center, zoom: vista.zoom, speed: 1.2, essential: true });
+  }
+
+  /* Passo "aziende": la mappa inquadra tutte le realtà automotive invece del
+     flow; tornando a un passo del flow si torna alla vista iniziale. Il
+     passaggio è un volo con un lieve salto (curva bassa) */
+  var AZIENDE_MARGINE = 60;
+  var AZIENDE_MARGINE_PICCOLO = 24;
+  var SALTO_CURVA = 1.1;      // flyTo: 1.42 è il salto standard di Mapbox
+  var SALTO_DURATA = 1400;
+
+  function vistaAziende() {
+    if (!realta.length) return null;
+    var bounds = new mapboxgl.LngLatBounds();
+    realta.forEach(function (r) { bounds.extend(r.coordinate); });
+    var grande = window.matchMedia("(min-width: 992px)").matches;
+    var cam = map.cameraForBounds(bounds, { padding: grande ? AZIENDE_MARGINE : AZIENDE_MARGINE_PICCOLO });
+    return cam ? { center: cam.center, zoom: cam.zoom } : null;
+  }
+
+  function vistaDelPasso(step) {
+    return (step === "aziende" && vistaAziende()) || vistaBase;
+  }
+
+  function saltaAllaVista(step) {
+    var vista = vistaDelPasso(step);
+    if (!vista) return;
+    chiudiPopup();
+    var ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (ridotto) { map.jumpTo(vista); return; }
+    map.flyTo({ center: vista.center, zoom: vista.zoom, curve: SALTO_CURVA, duration: SALTO_DURATA, essential: true });
   }
 
   // Senza casi studio: l'Emilia-Romagna
@@ -2318,7 +2349,8 @@
     );
     var lngLat = new mapboxgl.MercatorCoordinate(centro.x, centro.y).toLngLat();
     vistaBase = { center: lngLat, zoom: zoom };
-    map.jumpTo(vistaBase);
+    // nel passo "aziende" la mappa resta sulle realtà
+    map.jumpTo(vistaDelPasso(currentStep));
   }
 
   function initMap() {
@@ -2639,6 +2671,7 @@
   }
   function setStep(step) {
     if (!step || step === currentStep) return;
+    var prima = currentStep;
     currentStep = step;
     root.dataset.step = step;
     root.querySelectorAll(".step").forEach(function (s) {
@@ -2647,6 +2680,8 @@
     applyStepToMap(step);
     // il pallino scelto è grande solo nei passi a spicchi: popup al suo posto
     if (mapReady) segnaScelto(enteScelto);
+    // entrando nelle aziende o uscendone la mappa cambia inquadratura
+    if (mapReady && prima && (step === "aziende") !== (prima === "aziende")) saltaAllaVista(step);
   }
 
   function observeSteps() {
@@ -2792,6 +2827,8 @@
     renderLegendaRealta();
     renderGraficoAziende();
     aggiornaRealtaMappa();
+    // realtà arrivate (o cambiate) mentre si è già nel passo "aziende"
+    if (mapReady && currentStep === "aziende") saltaAllaVista("aziende");
   }).catch(function (errore) {
     console.error("Mappa: realtà automotive non disponibili.", errore);
     var fig = root.querySelector('[data-grafico="aziende"]');
